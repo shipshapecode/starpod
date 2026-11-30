@@ -20,7 +20,8 @@
  * video plays and floats in a corner (the glow is the only thing that shows
  * it): sampled once a second from a 16×16 frame made asynchronously and read
  * back in a worker, then eased and stepped coarsely, so it writes only when
- * the scene changes.
+ * the scene changes, and written as `oklch()`. Nothing is sampled until the media
+ * plays, and a pause stops it with the last colour held.
  * `video-color` itself reads the frame back synchronously, which stalled the
  * main thread 24–41ms per sample here (once 900ms).
  *
@@ -88,13 +89,30 @@ type Rgb = Array<number>;
 // Coarse enough that a glow only changes with the scene, not the noise.
 const STEP = 16;
 
+const PAUSES = ['pause', 'ended', 'emptied'];
+
 /** Halfway from the last colour to the new one, in coarse steps, so
     the colour drifts rather than flickers and small changes write nothing. */
 export function ease(from: Rgb | undefined, to: Rgb): Rgb {
   return to.map((c, i) => Math.round((from ? (from[i] + c) / 2 : c) / STEP) * STEP);
 }
 
-const css = (c: Rgb) => `rgb(${c.join(' ')})`;
+/** An sRGB colour (0–255 a channel, clamped as CSS would) as `oklch()`. */
+export function oklch(rgb: Rgb) {
+  const [r, g, b] = rgb.map((c) => {
+    const v = Math.min(Math.max(c, 0), 255) / 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+  const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  const C = Math.hypot(A, B);
+  const H = C < 0.0001 ? 0 : (Math.atan2(B, A) * 180) / Math.PI;
+  return `oklch(${+L.toFixed(4)} ${+C.toFixed(4)} ${+((H + 360) % 360).toFixed(2)})`;
+}
 
 export function toneSource(media: HTMLVideoElement): Source {
   const listeners = new Set<(tones: Tones) => void>();
@@ -109,7 +127,7 @@ export function toneSource(media: HTMLVideoElement): Source {
     }
     const video = ease(eased.video, data.video);
     const accent = ease(eased.accent, data.accent);
-    const next = { video: css(video), 'video-accent': css(accent) };
+    const next = { video: oklch(video), 'video-accent': oklch(accent) };
     if (`${next.video}${next['video-accent']}` !== eased.css) {
       eased = { video, accent, css: `${next.video}${next['video-accent']}` };
       listeners.forEach((listen) => listen(next));
@@ -151,6 +169,11 @@ export function toneSource(media: HTMLVideoElement): Source {
     }
     worker.postMessage(frame, [frame]);
   };
+  const run = () => (timer ||= window.setInterval(sample, 1000));
+  const rest = () => {
+    window.clearInterval(timer);
+    timer = 0;
+  };
   return {
     key: 'video-tone',
     scope: 'element',
@@ -166,14 +189,21 @@ export function toneSource(media: HTMLVideoElement): Source {
       };
       listeners.add(listen);
       if (eased.css) {
-        listen({ video: css(eased.video!), 'video-accent': css(eased.accent!) });
+        listen({ video: oklch(eased.video!), 'video-accent': oklch(eased.accent!) });
       }
-      timer ||= window.setInterval(sample, 1000);
+      if (listeners.size === 1) {
+        media.addEventListener('play', run);
+        PAUSES.forEach((type) => media.addEventListener(type, rest));
+        if (!media.paused) {
+          run();
+        }
+      }
       return () => {
         listeners.delete(listen);
         if (!listeners.size) {
-          window.clearInterval(timer);
-          timer = 0;
+          media.removeEventListener('play', run);
+          PAUSES.forEach((type) => media.removeEventListener(type, rest));
+          rest();
           eased = {};
         }
       };
