@@ -26,6 +26,7 @@ export default function Scrubber({ duration, episode, time }: Props) {
   const [cues, setCues] = useState<Array<TranscriptCue> | null>(null);
   const [preview, setPreview] = useState<{ at: number; x: number; top: number } | null>(null);
   const dragging = useRef(false);
+  const [dock] = useState(() => document.querySelector('.dock') ?? document.body);
 
   const slug = useRef(episode.slug);
   slug.current = episode.slug;
@@ -139,7 +140,7 @@ export default function Scrubber({ duration, episode, time }: Props) {
             </span>
           )}
         </div>,
-        document.querySelector('.dock') ?? document.body
+        dock
       )}
     </>
   );
