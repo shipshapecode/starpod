@@ -1335,13 +1335,11 @@
     translate calc(0.35s * var(--slomo)) var(--ease-out);
 }
 
-/* Rows arrive and re-sort top to bottom, by their place among the results.
-   Together without typed attr(). */
+/* Rows arrive and re-sort top to bottom, by their place among the results
+   (--i, set per row: the rows sit in groups, so sibling-index() can't
+   count across them). */
 .sp-row {
-  transition-delay: 0s;
-  transition-delay: calc(
-    min(attr(data-index type(<integer>)) * 18ms, 126ms) * var(--slomo)
-  );
+  transition-delay: calc(min(var(--i, 0) * 18ms, 126ms) * var(--slomo));
 }
 
 @starting-style {

@@ -435,6 +435,7 @@ export default function SearchDialog({
                             id={optionId(item)}
                             data-id={item.key}
                             data-index={index}
+                            style={{ '--i': index }}
                             class={
                               // Whole class strings: the Tailwind Prettier plugin
                               // trims the space a template would join them by.
