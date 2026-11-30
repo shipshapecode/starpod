@@ -199,9 +199,9 @@ const publicationLinkTag =
 
     <div class="app grid min-h-dvh grid-cols-[minmax(0,1fr)] content-start lg:grid-cols-[var(--rail-w)_minmax(0,1fr)]">
       <!-- The divider between the rail and the page, and the only anchor the
-           layout hangs on (demos/split.html): drag it, fling it, double-click
-           it, or step it with the arrow keys. It comes first: a fixed box can
-           only anchor to a fixed box laid out before it. -->
+           layout hangs on: drag it, fling it, double-click it, or step it
+           with the arrow keys. It comes first: a fixed box can only anchor
+           to a fixed box laid out before it. -->
       <div
         aria-controls="rail"
         aria-label="Resize sidebar"
@@ -562,9 +562,9 @@ const publicationLinkTag =
     <SpeedInsights />
 
     <script>
-      // The sidebar is held by one divider (demos/split.html). While it is
-      // held the layout is one number: the divider's x, written to the line
-      // and to the page's column, and the rail (anchored to the line) follows
+      // The sidebar is held by one divider. While it is held the layout is
+      // one number: the divider's x, written to the line and to the page's
+      // column, and the rail (anchored to the line) follows
       // in CSS, re-forming by its own width. Letting go projects the throw,
       // picks a stop and PropFLIPs only the divider there; the rail rides it,
       // the page re-lays once and glides, and other areas' registered boxes

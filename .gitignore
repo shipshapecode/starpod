@@ -28,3 +28,6 @@ test-results/
 # macOS-specific files
 .DS_Store
 package-lock.json
+
+# Impeccable hook cache
+packages/starpod/.impeccable/hook.cache.json
