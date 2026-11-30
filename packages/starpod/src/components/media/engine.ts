@@ -23,6 +23,7 @@ import type Hls from 'hls.js';
 import { flipFrom, registerFlipTargets } from '../../motion/propflip';
 import {
   activeMedium,
+  anchorPositioning,
   currentEpisode,
   currentTime,
   isBuffering,
@@ -83,6 +84,8 @@ let generation = 0;
 let stoppedAt = 0;
 /** The episode whose playhead the element holds, once its source is ready. */
 let playhead: string | null = null;
+/** Where the source being loaded starts; a seek or skip meanwhile moves it. */
+let startAt = 0;
 /** Fired on the element when a source is ready and its playhead placed. */
 const READY = 'starpod:ready';
 /**
@@ -268,7 +271,7 @@ async function loadSource(
   const sameEpisode = loaded?.id === episode.id;
   // Switching medium mid-episode keeps the visitor's place; a new episode
   // resumes where they left it last time; a retry, where it stopped.
-  const startAt =
+  startAt =
     retry?.at ??
     (sameEpisode ? video.currentTime : resumePoint(episode.id));
   if (retry) {
@@ -281,8 +284,10 @@ async function loadSource(
   playhead = null;
   delete video.dataset.ready;
   if (video.currentSrc) {
-    // The old source's pause on the way out is not the visitor's.
+    // The old source's pause on the way out is not the visitor's. Paused
+    // now, it can't play on past startAt while hls.js loads.
     swapping = true;
+    video.pause();
   }
   if (!sameEpisode && video.currentSrc) {
     // Let go of the last episode before anything waits (hls.js is imported
@@ -340,7 +345,7 @@ async function loadSource(
       return;
     }
     swapping = false;
-    if (startAt > 0 && Math.abs(video.currentTime - startAt) > 1) {
+    if (Math.abs(video.currentTime - startAt) > 1) {
       video.currentTime = startAt;
     }
     playhead = episode.id;
@@ -389,21 +394,28 @@ function setMediaSession(episode: PlayableEpisode) {
   }
 }
 
+/** Is the current episode's source still loading (its playhead is startAt)? */
+const loading = () => playhead !== currentEpisode.peek()?.id;
+
 export function skip(seconds: number) {
   if (!element) {
     return;
   }
   const max = Number.isFinite(element.duration) ? element.duration : Infinity;
-  element.currentTime = Math.max(0, Math.min(max, element.currentTime + seconds));
-  currentTime.value = element.currentTime;
+  seek(Math.max(0, Math.min(max, (loading() ? startAt : element.currentTime) + seconds)));
 }
 
 /** Seek without changing play/pause (the scrubber). */
 export function seek(seconds: number) {
-  if (element) {
-    element.currentTime = seconds;
-    currentTime.value = seconds;
+  if (!element) {
+    return;
   }
+  if (loading()) {
+    startAt = seconds;
+  } else {
+    element.currentTime = seconds;
+  }
+  currentTime.value = seconds;
 }
 
 /** Is the media element (or its container) showing fullscreen right now? */
@@ -503,8 +515,6 @@ function decideStation(fresh = false): Station {
     : 'corner';
 }
 
-// Flights and anchors need anchor positioning to target a home that scrolls.
-const canAnchor = () => globalThis.CSS?.supports?.('anchor-name: --a') ?? false;
 let flight = 0;
 // Where the picture was on the page being navigated away from.
 let departure: DOMRect | null = null;
@@ -577,9 +587,10 @@ export function placeMedia(mode?: 'again') {
     park(outer, station);
     return;
   }
-  // With nowhere to fly from, the box would only grow on its new home from
-  // the size it was parked at.
-  if (home && (!canAnchor() || !from?.width)) {
+  // Flights need anchor positioning to target a home that scrolls. With
+  // nowhere to fly from, the box would only grow on its new home from the
+  // size it was parked at.
+  if (home && (!anchorPositioning.value || !from?.width)) {
     moveInto(home);
     park(outer, station);
     return;
