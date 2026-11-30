@@ -625,14 +625,22 @@ test.describe('desktop rail', () => {
     return back! - out!;
   };
 
-  test('a re-form holds its pieces out while they travel', async ({ page }) => {
+  // Wall-clock holds: headless WebKit and Firefox frame too unevenly (two
+  // idle frames can take over 500ms) for the reduced-motion bound to mean
+  // anything there. slomo() itself is unit tested.
+  test('a re-form holds its pieces out while they travel', async ({
+    page,
+    browserName
+  }) => {
+    test.skip(browserName !== 'chromium', 'frame timing is only steady in Chromium');
     expect(await reformHold(page)).toBeGreaterThan(600);
   });
 
   test.describe('with reduced motion', () => {
     test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
-    test('a re-form settles at once', async ({ page }) => {
+    test('a re-form settles at once', async ({ page, browserName }) => {
+      test.skip(browserName !== 'chromium', 'frame timing is only steady in Chromium');
       expect(await reformHold(page)).toBeLessThan(200);
     });
   });
