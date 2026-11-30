@@ -31,6 +31,7 @@ import {
   onFlip,
   registerFlipTargets,
   reducedMotion,
+  slomo,
   type FlipRect
 } from '../../motion/propflip';
 import { readPosition, resumePoint } from '../media/position';
@@ -133,14 +134,6 @@ const ANCHORED =
 // `fly`), where the browser has a clip to widen.
 const GLIDE_CLIP =
   typeof CSS !== 'undefined' && CSS.supports('overflow-clip-margin', '1px');
-
-function slomo() {
-  return (
-    Number(
-      getComputedStyle(document.documentElement).getPropertyValue('--slomo')
-    ) || 1
-  );
-}
 
 /** The archive's sizes when it was last live, and what they depend on. */
 let lastSize: { key: string; width: string; bar: string } | undefined;

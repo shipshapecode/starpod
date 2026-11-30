@@ -565,7 +565,7 @@ const publicationLinkTag =
       // the page re-lays once and glides, and other areas' registered boxes
       // flip. The toggle, "[", double-click and the arrow keys take the same
       // glide. Also runs the collapsed rail's travelling tooltip.
-      import { flipLayout, nudge, reducedMotion } from '../motion/propflip';
+      import { flipLayout, nudge, reducedMotion, slomo } from '../motion/propflip';
 
       const root = document.documentElement;
       const wide = window.matchMedia('(min-width: 1024px)');
@@ -668,15 +668,14 @@ const publicationLinkTag =
         void getComputedStyle(rail).transitionDuration;
         delete rail.dataset.anchoring;
         clearTimeout(reforming);
-        const slomo =
-          parseFloat(getComputedStyle(root).getPropertyValue('--slomo')) || 1;
+        const s = slomo();
         const at = ++reformed;
         requestAnimationFrame(() =>
           requestAnimationFrame(() => {
             if (at === reformed) {
               reforming = window.setTimeout(
                 () => delete rail.dataset.reforming,
-                760 * slomo
+                760 * s
               );
             }
           })
@@ -1179,8 +1178,7 @@ const publicationLinkTag =
           apply();
           return;
         }
-        const slomo = parseFloat(root.style.getPropertyValue('--slomo')) || 1;
-        hoverRelease.set(el, window.setTimeout(apply, 700 * slomo));
+        hoverRelease.set(el, window.setTimeout(apply, 700 * slomo()));
       }
       for (const [type, on] of [
         ['pointerenter', true],

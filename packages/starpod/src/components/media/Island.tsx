@@ -3,7 +3,7 @@ import { computed } from '@preact/signals';
 import { createPortal } from 'preact/compat';
 import { useLayoutEffect, useRef } from 'preact/hooks';
 
-import { flip } from '../../motion/propflip';
+import { flip, slomo } from '../../motion/propflip';
 import {
   ArrowOutIcon,
   BackIcon,
@@ -302,9 +302,9 @@ export function go(home: IslandHome) {
   // Reads happen where flip() has just measured (style and layout clean) and
   // writes inside its update, so go() forces no layout of its own (bar
   // WebKit's one read of where the island is going).
-  let slomo = 0;
+  let s = 0;
   const moves = flip([...island.children] as Array<HTMLElement>, () => {
-    slomo = parseFloat(getComputedStyle(island).getPropertyValue('--slomo')) || 0;
+    s = slomo(island);
     // The cascade runs from the far end on the way back to a smaller home.
     island.dataset.going = ISLAND_HOMES.indexOf(to) === 1 ? 'out' : 'in';
     // Its own tween runs only for the journey (and the rail slot's growth);
@@ -325,7 +325,7 @@ export function go(home: IslandHome) {
     island.style.removeProperty('width');
     island.style.removeProperty('height');
     syncPage();
-  }, 900 * slomo + 50);
+  }, 900 * s + 50);
   // Parts at rest take their delay from CSS (sibling-index()); parts already
   // in flight keep the zero flip() gave them, so an interrupt never freezes.
   for (const move of moves) {
