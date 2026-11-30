@@ -11,6 +11,7 @@ import { flipFrom, layoutRect, nudge, reducedMotion } from '../motion/propflip';
 import { isSearchOpen, islandAt, islandBack } from './state';
 import { personFact } from '../lib/cast';
 import { loadPaletteEpisodes, type PaletteEpisode } from './palette-episodes';
+import { matchesWords } from './explorer/query';
 
 /** A host or guest, as the explorer's With filter lists them. */
 export interface PalettePerson {
@@ -106,23 +107,28 @@ export default function SearchDialog({
       key: `e:${episode.id}`,
       episode
     });
-    const lowerQuery = query.trim().toLowerCase();
-    if (!lowerQuery) {
+    const typed = query.trim();
+    if (!typed) {
       return people.length
         ? people.slice(0, 6).map(asPerson)
         : (episodes ?? []).slice(0, 8).map(asEpisode);
     }
     return [
       ...people
-        .filter((person) => person.label.toLowerCase().includes(lowerQuery))
+        .filter((person) => matchesWords(person.label, typed))
         .slice(0, 3)
         .map(asPerson),
       ...(episodes ?? [])
-        .filter(
-          (episode) =>
-            episode.title.toLowerCase().includes(lowerQuery) ||
-            episode.description.toLowerCase().includes(lowerQuery) ||
-            (episode.episodeNumber?.toLowerCase().includes(lowerQuery) ?? false)
+        .filter((episode) =>
+          matchesWords(
+            [
+              episode.episodeNumber,
+              episode.title,
+              episode.description,
+              ...episode.people
+            ].join(' '),
+            typed
+          )
         )
         .slice(0, 8)
         .map(asEpisode)

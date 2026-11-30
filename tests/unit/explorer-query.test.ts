@@ -5,6 +5,7 @@ import {
   isFiltered,
   isStateHash,
   matches,
+  matchesWords,
   parseState,
   toHash,
   type ExplorerEntry
@@ -74,6 +75,15 @@ describe('explorer query', () => {
   it('matches every word of a search, in any order', () => {
     expect(matches(entry(), { ...DEFAULT_STATE, q: 'Coyier CSS' })).toBe(true);
     expect(matches(entry(), { ...DEFAULT_STATE, q: 'css grid' })).toBe(false);
+  });
+
+  it('matches text holding every word, in any order and any case', () => {
+    const text = 'Svelte and React, with Chris Coyier';
+    expect(matchesWords(text, 'react svelte')).toBe(true);
+    expect(matchesWords(text, 'COYIER chris')).toBe(true);
+    expect(matchesWords(text, '  svelte   react ')).toBe(true);
+    expect(matchesWords(text, 'svelte vue')).toBe(false);
+    expect(matchesWords(text, '')).toBe(true);
   });
 
   it('filters by kind, year, person and progress', () => {
