@@ -80,9 +80,8 @@ connection is configured in `db/index.ts`.
   `data-props-for="media-clock"` (`src/components/media/publish.ts`).
 - Styling: `src/styles/global.css` imports everything in cascade order:
   tokens in `tokens.css`, the people identity in `people.css`, the app shell
-  in `shell.css`, the episode stage in `stage.css` and `worlds.css` (rules
-  still scoped to `<html data-world="stage">`), hover/press states in
-  `interactions.css`, then the rail, explorer, player and episode page
+  in `shell.css`, the episode stage in `stage.css` and `worlds.css`,
+  hover/press states in `interactions.css`, then the rail, explorer, player and episode page
   (`rail.css`, `explorer.css`, `player.css`, `episode.css`). Prefer Tailwind
   utilities for new work; the palette is exposed as Tailwind colors via
   `@theme inline` in `tailwind.css`. The type, leading, measure, blur,
