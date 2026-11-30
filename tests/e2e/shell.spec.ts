@@ -267,6 +267,35 @@ test.describe('desktop rail', () => {
     expect(await state(page)).toBe('expanded');
   });
 
+  test('takes hold on the first press, before its code has loaded', async ({
+    page
+  }) => {
+    // Holding the divider loads when first wanted; hold that load back
+    // until the hand has dragged and let go.
+    let loaded!: () => void;
+    const held = new Promise<void>((done) => (loaded = done));
+    await page.route(/rail-drag\.ts/, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto('/');
+    await hydrated(page);
+    const box = (await divider(page).boundingBox())!;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(box.x, y);
+    await page.mouse.down();
+    await page.mouse.move(120, y, { steps: 6 });
+    await page.waitForTimeout(250);
+    await page.mouse.up();
+    expect(await state(page)).toBe('expanded');
+    loaded();
+    await expect.poll(() => state(page)).toBe('collapsed');
+    await expect(divider(page)).toHaveAttribute('aria-valuenow', '72');
+    expect(await page.evaluate(() => String(window.getSelection() ?? ''))).toBe(
+      ''
+    );
+  });
+
   test('can be caught mid-glide', async ({ page }) => {
     await page.goto('/');
     test.skip(!(await anchors(page)), 'The glide needs anchor positioning.');
@@ -772,6 +801,27 @@ test.describe('search palette', () => {
     expect(asked).toEqual(['/api/palette.json']);
   });
 
+  test('opens with ⌘K pressed before it has hydrated', async ({ page }) => {
+    // The palette hydrates once the page is idle; hold it back until the
+    // shortcut has been pressed.
+    let loaded!: () => void;
+    const held = new Promise<void>((done) => (loaded = done));
+    await page.route(/SearchDialog\.tsx/, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.keyboard.press('ControlOrMeta+k');
+    await expect(
+      page.locator('astro-island[component-url*="SearchDialog"][ssr]')
+    ).toBeAttached();
+    loaded();
+    await expect(
+      page.getByRole('dialog', { name: 'Search episodes' })
+    ).toBeVisible();
+    await expect(page.getByPlaceholder('Search episodes...')).toBeFocused();
+  });
+
   test('opens from the rail, filters, and returns focus on close', async ({
     page
   }) => {
@@ -924,6 +974,22 @@ test.describe('search palette', () => {
 
 test.describe('phone shell', () => {
   test.use({ viewport: { width: 390, height: 844 } });
+
+  test('never loads the code that moves the sidebar', async ({ page }) => {
+    const asked: Array<string> = [];
+    page.on('request', (request) => {
+      if (/rail-drag/.test(request.url())) {
+        asked.push(request.url());
+      }
+    });
+    await page.goto('/');
+    await hydrated(page);
+    await page.mouse.move(20, 400);
+    await page.mouse.move(200, 400);
+    await page.keyboard.press('[');
+    await page.waitForLoadState('networkidle');
+    expect(asked).toEqual([]);
+  });
 
   test('searches from the tab bar and keeps the top bar', async ({ page }) => {
     await page.goto('/');
