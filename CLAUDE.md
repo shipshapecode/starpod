@@ -100,11 +100,12 @@ connection is configured in `db/index.ts`.
 - `src/content/transcripts/` — Markdown transcript files named by episode
   number. When one is absent, the site falls back to the transcript referenced
   by the feed's `<podcast:transcript>` tag (fetched/parsed in
-  `src/lib/transcript.ts`). Both sources render with clickable timestamps that
-  seek the player: RSS paragraphs via the `episode/Transcript` island, and
-  markdown `[HH:MM:SS]` timestamps via the `rehype-transcript-timestamps`
-  plugin (registered in `astro.config.mjs`) plus the `episode/MarkdownTranscript`
-  island. Note: changing that rehype plugin needs a dev server restart to take
+  `src/lib/transcript.ts`). Both sources are rendered on the server, with
+  timestamp chips that seek the player through one delegated handler in the
+  `episode/MarkdownTranscript` island: RSS paragraphs via the static
+  `episode/Transcript` component, and markdown `[HH:MM:SS]` timestamps via the
+  `rehype-transcript-timestamps` plugin (registered in `astro.config.mjs`).
+  Note: changing that rehype plugin needs a dev server restart to take
   effect, since Astro's content render cache doesn't reload it on hot-reload.
 - `src/layouts/Layout.astro` — Single shared layout.
 - `db/` — Database schema (`schema.ts`), connection (`index.ts`), seed script
