@@ -1,3 +1,4 @@
+import { useComputed } from '@preact/signals';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 
 import { startEngine } from './media/engine';
@@ -31,8 +32,9 @@ export default function FullPlayButton({ episode, look = 'row' }: Props) {
   const button = useRef<HTMLButtonElement>(null);
   const [resumeAt, setResumeAt] = useState(0);
 
-  const isCurrent =
-    Boolean(episode) && episode!.id === currentEpisode.value?.id;
+  const isCurrent = useComputed(
+    () => Boolean(episode) && episode!.id === currentEpisode.value?.id
+  ).value;
 
   // Read again when it stops being current: it has just been played.
   useLayoutEffect(() => {

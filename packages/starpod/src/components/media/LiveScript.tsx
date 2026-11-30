@@ -1,4 +1,5 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useComputed, useSignal } from '@preact/signals';
+import { useLayoutEffect, useMemo, useRef } from 'preact/hooks';
 
 import type { TranscriptCue } from '../../lib/cues';
 import { formatClock } from '../../utils/playable';
@@ -103,29 +104,42 @@ function useFlip(
  * lines already spoken shrink back into the page. Any line seeks.
  */
 export default function LiveScript({ episode }: Props) {
-  const [cues, setCues] = useState<Array<TranscriptCue> | null>(null);
+  const loaded = useSignal<Array<TranscriptCue> | null>(null);
 
   // Fetched as hydration completes, not after the next frame; again for a
   // new episode, whose lines replace the last one's (a reply for the old one
   // arriving late is dropped).
   useLayoutEffect(() => {
     if (!episode.slug) {
-      setCues([]);
+      loaded.value = [];
       return;
     }
     let current = true;
-    setCues(null);
-    void loadCues(episode.slug).then((next) => current && setCues(next));
+    loaded.value = null;
+    void loadCues(episode.slug).then((next) => {
+      if (current) {
+        loaded.value = next;
+      }
+    });
     return () => {
       current = false;
     };
   }, [episode.slug]);
 
   const list = useRef<HTMLOListElement>(null);
-  const isCurrent = currentEpisode.value?.id === episode.id;
-  const live = useMemo(
-    () => (cues?.length && isCurrent ? cueIndexAt(cues, currentTime.value + 0.25) : -1),
-    [cues, isCurrent, Math.floor(currentTime.value * 4)]
+  // Only the playing episode's stage reads the clock, and it re-renders only
+  // when the live line moves.
+  const live = useComputed(() => {
+    const lines = loaded.value;
+    if (!lines?.length || currentEpisode.value?.id !== episode.id) {
+      return -1;
+    }
+    return cueIndexAt(lines, currentTime.value + 0.25);
+  }).value;
+  const cues = loaded.value;
+  const speakers = useMemo(
+    () => new Set(cues?.map((cue) => cue.n).filter(Boolean)).size,
+    [cues]
   );
 
   // Idle (not this episode, or not started): the opening line already holds
@@ -145,7 +159,6 @@ export default function LiveScript({ episode }: Props) {
   const start = idle ? 0 : Math.max(0, anchor - BEFORE);
   const end = Math.min(cues.length, anchor + (idle ? 4 : AFTER + 1));
   const visible = cues.slice(start, end);
-  const speakers = new Set(cues.map((cue) => cue.n).filter(Boolean)).size;
 
   return (
     <ol
