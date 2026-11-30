@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   factGivesCount,
+  hostVoices,
   matchEach,
   matchNames,
   matchPageNames,
@@ -260,6 +261,19 @@ describe('matchEach', () => {
     );
     expect(Object.fromEntries(records)).toEqual({
       'Adam Argyle': 'Adam Argyle'
+    });
+  });
+});
+
+describe('hostVoices', () => {
+  it('gives the first two configured hosts their voices under the names the episodes use', () => {
+    const voices = hostVoices(
+      ['Robbie Wagner', 'Chuck Carpenter', 'Adam Argyle'],
+      ['RobbieTheWagner', 'Chuck Carpenter', 'Adam Argyle', 'Travis Wagner']
+    );
+    expect(Object.fromEntries(voices)).toEqual({
+      RobbieTheWagner: 0,
+      'Chuck Carpenter': 1
     });
   });
 });
