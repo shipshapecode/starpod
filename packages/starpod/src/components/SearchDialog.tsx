@@ -10,7 +10,7 @@ import { navigate } from 'astro:transitions/client';
 import { flipFrom, layoutRect, nudge, reducedMotion } from '../motion/propflip';
 import { isSearchOpen, islandAt, islandBack } from './state';
 import { personFact } from '../lib/cast';
-import type { Episode } from '../lib/rss';
+import { loadPaletteEpisodes, type PaletteEpisode } from './palette-episodes';
 
 /** A host or guest, as the explorer's With filter lists them. */
 export interface PalettePerson {
@@ -25,7 +25,7 @@ export interface PalettePerson {
 
 type Item =
   | { kind: 'person'; key: string; person: PalettePerson }
-  | { kind: 'episode'; key: string; episode: Episode };
+  | { kind: 'episode'; key: string; episode: PaletteEpisode };
 
 /** A row's element id, stable across re-filters, for the input's
  * aria-activedescendant. */
@@ -73,7 +73,7 @@ export default function SearchDialog({
   people?: Array<PalettePerson>;
 }) {
   const [query, setQuery] = useState('');
-  const [episodes, setEpisodes] = useState<Episode[]>([]);
+  const [episodes, setEpisodes] = useState<PaletteEpisode[]>();
   const [selectedIndex, setSelectedIndex] = useState(0);
   // Mounted from opening until the panel has flown back into its trigger.
   const [mounted, setMounted] = useState(false);
@@ -85,13 +85,13 @@ export default function SearchDialog({
   const leaving = useRef(false);
   const open = isSearchOpen.value;
 
-  // Load episodes as the island hydrates (not after a painted frame).
+  // Load episodes when the palette first opens. Whatever was typed by the
+  // time they land is matched against them then.
   useLayoutEffect(() => {
-    fetch('/api/episodes/search.json')
-      .then((res) => res.json())
-      .then((data) => setEpisodes(data))
-      .catch(console.error);
-  }, []);
+    if (open) {
+      loadPaletteEpisodes().then(setEpisodes).catch(console.error);
+    }
+  }, [open]);
 
   // Before typing: the people most on the show. Typing: up to three people
   // whose names match, then up to eight episodes.
@@ -101,7 +101,7 @@ export default function SearchDialog({
       key: `p:${person.value}`,
       person
     });
-    const asEpisode = (episode: Episode): Item => ({
+    const asEpisode = (episode: PaletteEpisode): Item => ({
       kind: 'episode',
       key: `e:${episode.id}`,
       episode
@@ -110,14 +110,14 @@ export default function SearchDialog({
     if (!lowerQuery) {
       return people.length
         ? people.slice(0, 6).map(asPerson)
-        : episodes.slice(0, 8).map(asEpisode);
+        : (episodes ?? []).slice(0, 8).map(asEpisode);
     }
     return [
       ...people
         .filter((person) => person.label.toLowerCase().includes(lowerQuery))
         .slice(0, 3)
         .map(asPerson),
-      ...episodes
+      ...(episodes ?? [])
         .filter(
           (episode) =>
             episode.title.toLowerCase().includes(lowerQuery) ||
@@ -382,7 +382,11 @@ export default function SearchDialog({
           >
             {items.length === 0 ? (
               <div class="text-text p-4 text-center">
-                {query ? 'Nothing found' : 'Start typing to search episodes...'}
+                {query
+                  ? episodes
+                    ? 'Nothing found'
+                    : 'Searching...'
+                  : 'Start typing to search episodes...'}
               </div>
             ) : (
               <>

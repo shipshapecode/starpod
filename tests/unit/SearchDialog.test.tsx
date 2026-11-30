@@ -68,6 +68,38 @@ describe('SearchDialog', () => {
     vi.mocked(navigate).mockClear();
   });
 
+  it('fetches episodes only once opened, and answers what was typed meanwhile', async () => {
+    // A fresh module graph, so no earlier test has loaded the episodes.
+    vi.resetModules();
+    const { default: FreshDialog } = await import(
+      'starpod/src/components/SearchDialog'
+    );
+    const { isSearchOpen: freshOpen } = await import(
+      'starpod/src/components/state'
+    );
+    let land = (_episodes: typeof mockEpisodes) => {};
+    global.fetch = vi.fn().mockResolvedValue({
+      json: () => new Promise((resolve) => (land = resolve))
+    });
+    freshOpen.value = false;
+    render(<FreshDialog />);
+    expect(global.fetch).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(document, { key: 'k', metaKey: true });
+    const input = await screen.findByPlaceholderText('Search episodes...');
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+    fireEvent.input(input, { target: { value: 'Different' } });
+    expect(await screen.findByText('Searching...')).toBeInTheDocument();
+
+    land(mockEpisodes);
+    await waitFor(() =>
+      expect(
+        screen.getAllByRole('option').map((option) => option.textContent)
+      ).toEqual([expect.stringContaining('Different Title')])
+    );
+    freshOpen.value = false;
+  });
+
   it('renders nothing when search is closed', () => {
     isSearchOpen.value = false;
     const { container } = render(<SearchDialog />);
