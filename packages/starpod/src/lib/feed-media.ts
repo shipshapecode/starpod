@@ -25,7 +25,6 @@ export interface FeedPerson {
 }
 
 const HLS_TYPES = ['application/x-mpegurl', 'application/vnd.apple.mpegurl'];
-const FETCH_TIMEOUT_MS = 10_000;
 
 // Attribute names are fixed by this module, never taken from the feed.
 const ATTRIBUTE_PATTERNS = {
@@ -132,32 +131,4 @@ export function extractPeopleByGuid(
   }
 
   return people;
-}
-
-/**
- * Fetch the feed and extract its videos and people. A failure here must never
- * break the build: the site simply falls back to audio-first everywhere, and
- * to whoever the guests database names.
- */
-export async function fetchFeedExtras(feedUrl: string): Promise<{
-  videos: Map<string, FeedVideo>;
-  people: Map<string, Array<FeedPerson>>;
-}> {
-  try {
-    // A deadline on the whole request, body included: a stalled response
-    // must not hold up the build, which then falls back to audio.
-    const response = await fetch(feedUrl, {
-      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS)
-    });
-    if (!response.ok) {
-      return { videos: new Map(), people: new Map() };
-    }
-    const xml = await response.text();
-    return {
-      videos: extractVideosByGuid(xml),
-      people: extractPeopleByGuid(xml)
-    };
-  } catch {
-    return { videos: new Map(), people: new Map() };
-  }
 }
