@@ -188,6 +188,33 @@ describe('the Up next board', () => {
     await waitFor(() => expect(fetched).toHaveBeenCalledTimes(1));
   });
 
+  it('asks for a shelf that failed again each time the card opens, not while it stays open', async () => {
+    stop();
+    document.body.replaceChildren();
+    const fetched = vi.fn(async () => ({ ok: false, status: 503 }));
+    vi.stubGlobal('fetch', fetched);
+    vi.resetModules();
+    const fresh = await import('starpod/src/components/media/board');
+    const state = await import('starpod/src/components/state');
+    state.currentEpisode.value = episode(1);
+    state.currentTime.value = 1;
+    state.islandHome.value = 'card';
+    const host = document.createElement('div');
+    document.body.append(host);
+    stop = fresh.mountBoard(host).stop;
+    await waitFor(() => expect(fetched).toHaveBeenCalledTimes(1));
+    await new Promise((done) => setTimeout(done, 500));
+    expect(fetched).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      state.islandHome.value = 'dock';
+    });
+    act(() => {
+      state.islandHome.value = 'card';
+    });
+    await waitFor(() => expect(fetched).toHaveBeenCalledTimes(2));
+  });
+
   it('gives every episode one cover that fills a slot by name, and never moves it in the DOM', async () => {
     await waitFor(() => expect(fill('ep-5')).toBe('--slot-s0'));
     expect(fill('ep-1')).toBe('--slot-now');
