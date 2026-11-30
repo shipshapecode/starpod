@@ -88,7 +88,7 @@ export default function ContactForm() {
           class={`${FIELD} min-h-40 resize-y`}
           id="message"
           name="message"
-          placeholder="A question, a topic for the show, a whiskey we should try…"
+          placeholder="A question, a topic for the show, a guest we should invite…"
           required
         />
       </div>
