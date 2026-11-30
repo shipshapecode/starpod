@@ -1,4 +1,4 @@
-import { Fragment, type TargetedEvent, type TargetedMouseEvent } from 'preact';
+import { type TargetedEvent, type TargetedMouseEvent } from 'preact';
 import {
   useEffect,
   useLayoutEffect,
@@ -322,7 +322,6 @@ export default function SearchDialog({
         e.preventDefault();
         isSearchOpen.value = false;
       }}
-      aria-modal="true"
       aria-label="Search episodes"
     >
       <div ref={boxRef} class="sp-box PropFLIP fix-kids w-full max-w-xl overflow-clip bg-surface shadow-float outline-1 -outline-offset-1 outline-line [--r:20px]">
@@ -391,108 +390,135 @@ export default function SearchDialog({
             ) : (
               <>
                 <i class="sp-hl" aria-hidden="true" />
-                {items.map((item, index) => {
-                  const selected = index === selectedIndex;
-                  const caption =
-                    index === 0 && hasPeople
-                      ? 'People'
-                      : index === firstEpisode && hasPeople
-                        ? 'Episodes'
-                        : null;
+                {(
+                  [
+                    [
+                      'person',
+                      'People',
+                      'sp-group mx-2 mt-1.5 mb-1 text-xs font-semibold text-muted'
+                    ],
+                    [
+                      'episode',
+                      'Episodes',
+                      'sp-group mx-2 mt-3 mb-1 text-xs font-semibold text-muted'
+                    ]
+                  ] as const
+                ).map(([kind, caption, captionClass]) => {
+                  // Both wrappers always render, so a row keeps its element
+                  // (and its glide) when people join or leave the results.
+                  const named =
+                    hasPeople && (kind === 'person' || firstEpisode !== -1);
                   return (
-                    <Fragment key={item.key}>
-                      {caption && (
-                        <p aria-hidden="true" class="sp-group mx-2 mt-1.5 mb-1 not-nth-2:mt-3 text-xs font-semibold text-muted">
+                    <div
+                      key={kind}
+                      role={named ? 'group' : undefined}
+                      aria-labelledby={named ? `sp-group-${kind}` : undefined}
+                    >
+                      {named && (
+                        <p
+                          aria-hidden="true"
+                          class={captionClass}
+                          id={`sp-group-${kind}`}
+                        >
                           {caption}
                         </p>
                       )}
-                      <a
-                        href={hrefFor(item)}
-                        id={optionId(item)}
-                        data-id={item.key}
-                        data-index={index}
-                        class={
-                          // Whole class strings: the Tailwind Prettier plugin
-                          // trims the space a template would join them by.
-                          item.kind === 'person'
-                            ? 'sp-row PropFLIP sp-person relative z-1 box-border flex min-h-11 cursor-pointer items-center gap-3 p-2 py-1 text-inherit no-underline decoration-auto [--r:var(--r-tile)]'
-                            : 'sp-row PropFLIP relative z-1 flex cursor-pointer items-center gap-3 p-2 text-inherit no-underline decoration-auto [--r:var(--r-tile)]'
+                      {items.map((item, index) => {
+                        if (item.kind !== kind) {
+                          return null;
                         }
-                        role="option"
-                        aria-selected={selected}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          choose(item);
-                        }}
-                        onPointerMove={() =>
-                          !selected && setSelectedIndex(index)
-                        }
-                      >
-                        {item.kind === 'person' ? (
-                          <>
-                            <span
-                              class="person-face"
-                              data-voice={item.person.voice}
-                              style="--person-size: 32px"
-                            >
-                              <img
-                                alt=""
-                                height="32"
-                                loading="lazy"
-                                src={item.person.avatar}
-                                width="32"
-                              />
-                            </span>
-                            <span class="grid min-w-0 flex-1 gap-0.5">
-                              <span class="sp-name min-w-0 truncate text-md leading-4.5 font-medium text-ink">
-                                <Completion
-                                  query={query}
-                                  text={item.person.label}
-                                />
-                              </span>
-                              <span class="person-fact text-sm leading-4.5 font-medium text-muted tabular-nums">
-                                {personFact({
-                                  host: Boolean(item.person.host),
-                                  count: item.person.count
-                                })}
-                              </span>
-                            </span>
-                          </>
-                        ) : (
-                          <>
-                            <img
-                              alt=""
-                              class="sp-thumb size-10 flex-none rounded-thumb object-cover outline-1 -outline-offset-1 outline-hairline"
-                              height="40"
-                              loading="lazy"
-                              src={item.episode.episodeThumbnail}
-                              width="40"
-                            />
-                            <span class="grid min-w-0 flex-1 gap-0.5">
-                              <span class="flex min-w-0 items-baseline gap-2">
-                                <span class="text-xs font-medium text-muted">
-                                  #{item.episode.episodeNumber}
-                                </span>
-                                <span class="sp-title truncate text-md font-medium text-ink max-sm:line-clamp-2 max-sm:whitespace-normal">
-                                  <Completion
-                                    query={query}
-                                    text={item.episode.title}
+                        const selected = index === selectedIndex;
+                        return (
+                          <a
+                            key={item.key}
+                            href={hrefFor(item)}
+                            id={optionId(item)}
+                            data-id={item.key}
+                            data-index={index}
+                            class={
+                              // Whole class strings: the Tailwind Prettier plugin
+                              // trims the space a template would join them by.
+                              item.kind === 'person'
+                                ? 'sp-row PropFLIP sp-person relative z-1 box-border flex min-h-11 cursor-pointer items-center gap-3 p-2 py-1 text-inherit no-underline decoration-auto [--r:var(--r-tile)]'
+                                : 'sp-row PropFLIP relative z-1 flex cursor-pointer items-center gap-3 p-2 text-inherit no-underline decoration-auto [--r:var(--r-tile)]'
+                            }
+                            role="option"
+                            aria-selected={selected}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              choose(item);
+                            }}
+                            onPointerMove={() =>
+                              !selected && setSelectedIndex(index)
+                            }
+                          >
+                            {item.kind === 'person' ? (
+                              <>
+                                <span
+                                  class="person-face"
+                                  data-voice={item.person.voice}
+                                  style="--person-size: 32px"
+                                >
+                                  <img
+                                    alt=""
+                                    height="32"
+                                    loading="lazy"
+                                    src={item.person.avatar}
+                                    width="32"
                                   />
                                 </span>
-                              </span>
-                              <span class="truncate text-xs text-text">
-                                {item.episode.description}
-                              </span>
-                            </span>
-                          </>
-                        )}
-                        {selected && (
-                          <kbd class="text-text bg-surface border-line hidden items-center rounded border px-2 py-1 text-xs leading-4 sm:inline-flex">
-                            ↵
-                          </kbd>
-                        )}
-                      </a>
-                    </Fragment>
+                                <span class="grid min-w-0 flex-1 gap-0.5">
+                                  <span class="sp-name min-w-0 truncate text-md leading-4.5 font-medium text-ink">
+                                    <Completion
+                                      query={query}
+                                      text={item.person.label}
+                                    />
+                                  </span>
+                                  <span class="person-fact text-sm leading-4.5 font-medium text-muted tabular-nums">
+                                    {personFact({
+                                      host: Boolean(item.person.host),
+                                      count: item.person.count
+                                    })}
+                                  </span>
+                                </span>
+                              </>
+                            ) : (
+                              <>
+                                <img
+                                  alt=""
+                                  class="sp-thumb size-10 flex-none rounded-thumb object-cover outline-1 -outline-offset-1 outline-hairline"
+                                  height="40"
+                                  loading="lazy"
+                                  src={item.episode.episodeThumbnail}
+                                  width="40"
+                                />
+                                <span class="grid min-w-0 flex-1 gap-0.5">
+                                  <span class="flex min-w-0 items-baseline gap-2">
+                                    <span class="text-xs font-medium text-muted">
+                                      #{item.episode.episodeNumber}
+                                    </span>
+                                    <span class="sp-title truncate text-md font-medium text-ink max-sm:line-clamp-2 max-sm:whitespace-normal">
+                                      <Completion
+                                        query={query}
+                                        text={item.episode.title}
+                                      />
+                                    </span>
+                                  </span>
+                                  <span class="truncate text-xs text-text">
+                                    {item.episode.description}
+                                  </span>
+                                </span>
+                              </>
+                            )}
+                            {selected && (
+                              <kbd class="text-text bg-surface border-line hidden items-center rounded border px-2 py-1 text-xs leading-4 sm:inline-flex">
+                                ↵
+                              </kbd>
+                            )}
+                          </a>
+                        );
+                      })}
+                    </div>
                   );
                 })}
               </>

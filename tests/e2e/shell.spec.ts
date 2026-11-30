@@ -712,7 +712,7 @@ test.describe('skip links', () => {
     await page.goto('/');
     await expect(page.locator('[data-explorer][data-live]')).toBeAttached();
     // A search moves the address to #q=, through the router.
-    await page.getByRole('searchbox', { name: 'Search episodes' }).fill('css');
+    await page.getByRole('searchbox', { name: 'Filter episodes' }).fill('css');
     await expect(page).toHaveURL(/#q=css$/);
     await page.evaluate(() => {
       (window as Window & { routed?: number }).routed = 0;
@@ -743,7 +743,7 @@ test.describe('skip links', () => {
     ).toBe(0);
     await expect(page.locator('[data-explorer][data-kept]')).toBeAttached();
     await expect(
-      page.getByRole('searchbox', { name: 'Search episodes' })
+      page.getByRole('searchbox', { name: 'Filter episodes' })
     ).toHaveValue('css');
   });
 });
