@@ -144,7 +144,7 @@ function split(
   const root = document.documentElement;
   const held = () => root.hasAttribute('data-rail-held');
   const gauge = document.createElement('i');
-  gauge.className = 'ep-split-gauge';
+  gauge.className = 'ep-split-gauge pointer-events-none invisible absolute inset-x-0 top-0 h-0';
   gauge.setAttribute('aria-hidden', 'true');
   stage.append(gauge);
   const parts = Array.from(side.children);

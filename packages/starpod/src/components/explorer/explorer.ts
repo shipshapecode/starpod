@@ -780,13 +780,13 @@ export function startExplorer() {
     }
     const frame = at ?? stage.getBoundingClientRect();
     const layer = document.createElement('div');
-    layer.className = 'xp-fading-text';
+    layer.className = 'xp-fading-text pointer-events-none absolute inset-0';
     layer.dataset.view = view;
     layer.inert = true;
     layer.setAttribute('aria-hidden', 'true');
     for (const [el, , first] of texts) {
       const li = document.createElement('div');
-      li.className = 'xp-fading-card';
+      li.className = 'xp-fading-card contents';
       li.toggleAttribute(
         'data-current',
         el.closest<HTMLElement>('.xp-card')?.dataset.current !== undefined
@@ -1587,7 +1587,7 @@ export function startExplorer() {
           const item = document.createElement('li');
           item.dataset.speaksAs = name;
           item.innerHTML =
-            '<a class="person-chip"><span class="person-face" style="--person-size: 32px"><img alt="" decoding="async" height="32" width="32"></span><span class="xp-person grid"><span class="xp-person-name"></span><span class="person-fact"></span></span></a>';
+            '<a class="person-chip inline-flex items-center gap-2 text-md leading-4.5 font-semibold text-ink no-underline"><span class="person-face" style="--person-size: 32px"><img alt="" decoding="async" height="32" width="32"></span><span class="xp-person grid"><span class="xp-person-name"></span><span class="person-fact text-sm leading-4.5 font-medium text-muted tabular-nums"></span></span></a>';
           item.querySelector('a')!.href = `/#guest=${encodeURIComponent(id)}`;
           item.querySelector('img')!.src = photo;
           item.querySelector('.xp-person-name')!.textContent = name;

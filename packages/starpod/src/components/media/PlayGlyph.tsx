@@ -30,7 +30,7 @@ export default function PlayGlyph({ onAir = false, playing, size }: Props) {
 
   const glyph = (
     <span
-      class="glyph"
+      class="glyph grid place-items-center"
       data-swap={changed.current ? '' : undefined}
       key={shown ? 'pause' : 'play'}
     >

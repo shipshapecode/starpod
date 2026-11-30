@@ -1,4 +1,11 @@
-/* The home explorer: toolbar, filters, sorting, grid and list views, expanding cards. */
+@reference './tailwind.css';
+
+/* The home explorer: toolbar, filters, sorting, grid and list views, expanding cards.
+
+   Only the home page loads this sheet, and Astro links a page's own CSS
+   ahead of the shared sheet (global.css). A rule here that overrides a
+   shared class (.icon-button, .person-face, .PropFLIP) therefore names that
+   class too, to outrank it rather than rely on coming later. */
 
 /* The stage's width, in pixels (the script measures it). Not inherited: it
    is written only where something sizes from it. */
@@ -238,25 +245,6 @@
   line-height: --spacing(4);
 }
 
-/* ---------- Glass chips over media ----------
-   Tinted, not blurred: a backdrop filter made every chip on every card a
-   composited layer of its own (two a card, about sixty on the archive),
-   and a stuck toolbar's blur over them more. */
-
-.xp-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: var(--xp-glass);
-  color: var(--xp-on-glass);
-  font-size: var(--text-2xs);
-  font-weight: var(--font-weight-demibold);
-  line-height: var(--leading-snug);
-  font-variant-numeric: tabular-nums;
-}
-
 /* ---------- The archive ---------- */
 
 .xp {
@@ -356,7 +344,7 @@
   /* The narrowest phones keep the toolbar to two rows, without its back
      to the top button (a flick does the same). */
   @media (max-width: 22rem) {
-    .xp-top {
+    .icon-button.xp-top {
       display: none;
     }
   }
@@ -507,7 +495,7 @@
 
 /* The With chip wears the chosen person's face (the shared identity, at
    20px: a 1px ring, 1px clear). */
-.xp-pick-face {
+.person-face.xp-pick-face {
   --person-size: 20px;
   --person-ring: color-mix(in oklch, var(--on-ink) 45%, transparent);
   margin-inline-start: -0.45rem;
@@ -515,7 +503,7 @@
   border-width: 1px;
 }
 
-.xp-pick-face::before {
+.person-face.xp-pick-face::before {
   inset: 1px;
 }
 
@@ -561,7 +549,7 @@
 /* Back to the top: it shows up only once you're well into the archive. A
    scroll position triggers a timed animation, and scrolling back reverses
    it. */
-.xp-top {
+.icon-button.xp-top {
   flex: none;
   border: 1px solid var(--line);
   background: var(--surface);
@@ -599,18 +587,6 @@
 /* ---------- Segmented controls: the thumb rides an anchor ----------
    The checked label is the anchor; the thumb fills it (anchored auto
    layout's data-⚓️-fill) and glides to whichever label is checked next. */
-.xp-seg {
-  position: relative;
-  display: inline-flex;
-  flex: none;
-  margin: 0;
-  padding: 3px;
-  min-inline-size: 0;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  background: var(--ground);
-}
-
 .xp-seg label {
   position: relative;
   z-index: 1;
@@ -1522,8 +1498,6 @@
   min-width: 0;
   padding-inline: 4px;
   block-size: var(--xp-text-h);
-  /* It travels; it never scales. */
-  transform: translate(calc(var(--tx) * 1px), calc(var(--ty) * 1px));
   /* Opacity only: a visibility transition would restyle the whole
      subtree on every frame of the flight. */
   --also: opacity calc(0.3s * var(--slomo)) ease;
@@ -1531,11 +1505,15 @@
   container-type: inline-size;
 }
 
+/* It travels; it never scales. */
+.PropFLIP.xp-text {
+  transform: translate(calc(var(--tx) * 1px), calc(var(--ty) * 1px));
+}
+
 /* The facts line and the title travel too, in the close-up. They only
    translate; the title grows as type on the way. In the wall they carry no
    transform at all (their text block travels for them). */
-.xp-facts,
-.xp-title {
+.PropFLIP:is(.xp-facts, .xp-title) {
   transform: none;
 }
 
@@ -2295,18 +2273,6 @@
   left: anchor(left);
   margin: 0;
   position-visibility: anchors-visible;
-}
-
-/* Copies of re-wrapped text fading where they stood (explorer.ts), out of
-   every flow, styled as the list they left (data-view). */
-.xp-fading-text {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.xp-fading-card {
-  display: contents;
 }
 
 /* A copy of the detail fading where it stood as the close-up closes

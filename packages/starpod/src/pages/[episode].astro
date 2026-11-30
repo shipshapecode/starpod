@@ -22,6 +22,7 @@ import { generateDocumentLinkTag } from '@bryanguffey/astro-standard-site';
 import starpodConfig, { database } from 'virtual:starpod/config';
 
 import Layout from '../layouts/Layout.astro';
+import '../styles/episode.css';
 import { factGivesCount, matchNames, personFact, sortCast } from '../lib/cast';
 import { getEpisodeCues } from '../lib/episode-cues';
 import { optimizeImage } from '../lib/optimize-episode-image';
@@ -511,7 +512,7 @@ const documentLinkTag =
             </button>
           </div>
         ) : (
-          <div class="empty">
+          <div class="empty flex flex-col items-center gap-4 pt-8 pb-12 text-center text-text">
             <div class="empty-art">
               <UFOIllustration />
             </div>

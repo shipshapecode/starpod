@@ -22,11 +22,7 @@ const sorts = [
 // Anchored auto layout attributes have an emoji in their name, which JSX
 // can't spell; spread them in.
 const segRoot = { 'data-⚓️-root': '', 'data-⚓️-scope-name': '--xp-on' };
-const segThumb = {
-  'data-⚓️-to': '--xp-on',
-  'data-⚓️-fill': '',
-  'data-⚓️-transition': 'glide'
-};
+const segThumb = { 'data-⚓️-to': '--xp-on', 'data-⚓️-fill': '' };
 ---
 
 <div
@@ -58,7 +54,7 @@ const segThumb = {
           <span class="xp-count-unit">episodes</span>
         </span>
       </label>
-      <fieldset class="xp-seg xp-views" {...segRoot}>
+      <fieldset class="xp-seg xp-views relative m-0 inline-flex min-w-0 flex-none rounded-full border border-line-strong bg-ground p-0.75" {...segRoot}>
         <legend class="sr-only">View</legend>
         <span aria-hidden="true" class="xp-seg-thumb" {...segThumb}></span>
         <label>
@@ -81,7 +77,7 @@ const segThumb = {
     <div
       class="xp-chips -my-1.5 -mx-gutter flex scroll-px-gutter items-center gap-2 overflow-x-auto overscroll-x-contain px-gutter py-1.5 [container:xp-chips/scroll-state] [scrollbar-width:none]"
     >
-      <fieldset class="xp-seg" {...segRoot}>
+      <fieldset class="xp-seg relative m-0 inline-flex min-w-0 flex-none rounded-full border border-line-strong bg-ground p-0.75" {...segRoot}>
         <legend class="sr-only">Kind</legend>
         <span aria-hidden="true" class="xp-seg-thumb" {...segThumb}></span>
         <label

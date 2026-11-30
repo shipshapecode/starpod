@@ -66,7 +66,7 @@ const number =
       src={art}
       width="960"
     />
-    <span class="xp-chip xp-hero-kind absolute top-[clamp(12px,2vw,20px)] left-[clamp(12px,2vw,20px)]">
+    <span class="xp-chip xp-hero-kind inline-flex items-center gap-1.25 rounded-full bg-(--xp-glass) px-2 py-0.75 text-2xs leading-snug font-demibold text-(--xp-on-glass) tabular-nums absolute top-[clamp(12px,2vw,20px)] left-[clamp(12px,2vw,20px)]">
       {episode.video ? <VideoIcon size={14} /> : <HeadphonesIcon size={14} />}
       {episode.video ? 'Video' : 'Audio'}
     </span>
@@ -132,7 +132,7 @@ const number =
               )}
             >
               <a
-                class="person-chip"
+                class="person-chip inline-flex items-center gap-2 text-md leading-4.5 font-semibold text-ink no-underline"
                 href={`/#guest=${encodeURIComponent(person.id)}`}
               >
                 <PersonFace size={32} src={person.avatar} />
