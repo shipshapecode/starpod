@@ -59,6 +59,7 @@ describe('SearchDialog', () => {
   beforeEach(() => {
     isSearchOpen.value = false;
     global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
       json: () => Promise.resolve(mockEpisodes)
     });
   });
@@ -79,6 +80,7 @@ describe('SearchDialog', () => {
     );
     let land = (_episodes: typeof mockEpisodes) => {};
     global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
       json: () => new Promise((resolve) => (land = resolve))
     });
     freshOpen.value = false;
