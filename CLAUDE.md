@@ -22,6 +22,8 @@ Whatnot podcast).
 - **Unit tests only:** `pnpm test:unit` (Vitest)
 - **Single unit test:** `pnpm exec vitest run tests/unit/Island.test.tsx`
 - **E2E tests only:** `pnpm test:e2e` (Playwright, auto-starts dev server)
+- **E2E on another port:** `E2E_PORT=4340 pnpm test:e2e` (default 4321, where
+  outside CI Playwright reuses whatever server is running; use a free port in a worktree)
 - **Seed remote DB:** `pnpm db:seed`
 - **Push schema to DB:** `pnpm db:push`
 - **Drizzle Studio:** `pnpm db:studio`
