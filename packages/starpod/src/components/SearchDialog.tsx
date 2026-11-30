@@ -32,23 +32,35 @@ type Item =
  * aria-activedescendant. */
 const optionId = (item: Item) => `sp-option-${item.key}`;
 
-/** The text with what the visitor typed left plain and the rest in bold:
- * the completion carries the weight, as in a search suggestion. */
+/** The text with each word the visitor typed left plain wherever it appears
+ * and the rest in bold: the completion carries the weight, as in a search
+ * suggestion. */
 function Completion({ text, query }: { text: string; query: string }) {
-  const typed = query.trim();
-  if (!typed) {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) {
     return <>{text}</>;
   }
-  const at = text.toLowerCase().indexOf(typed.toLowerCase());
-  if (at < 0) {
-    return <b class="font-bold">{text}</b>;
+  const lower = text.toLowerCase();
+  const typed = new Array<boolean>(text.length).fill(false);
+  for (const word of words) {
+    for (let at = lower.indexOf(word); at >= 0; at = lower.indexOf(word, at + 1)) {
+      typed.fill(true, at, at + word.length);
+    }
   }
-  const end = at + typed.length;
+  const runs: Array<{ plain: boolean; text: string }> = [];
+  typed.forEach((plain, i) => {
+    const last = runs.at(-1);
+    if (last?.plain === plain) {
+      last.text += text[i];
+    } else {
+      runs.push({ plain, text: text[i] });
+    }
+  });
   return (
     <>
-      {at > 0 && <b class="font-bold">{text.slice(0, at)}</b>}
-      {text.slice(at, end)}
-      {end < text.length && <b class="font-bold">{text.slice(end)}</b>}
+      {runs.map((run) =>
+        run.plain ? run.text : <b class="font-bold">{run.text}</b>
+      )}
     </>
   );
 }

@@ -185,6 +185,17 @@ describe('SearchDialog', () => {
         screen.getAllByRole('option').map((option) => option.textContent)
       ).toEqual([expect.stringContaining('Episode Two')])
     );
+
+    // Each typed word stays plain where it appears; only the rest is bold.
+    fireEvent.input(input, { target: { value: 'tw episode' } });
+    await waitFor(() => {
+      const title = screen
+        .getAllByRole('option')[0]!
+        .querySelector('.sp-title')!;
+      expect(
+        [...title.querySelectorAll('b')].map((b) => b.textContent)
+      ).toEqual([' ', 'o']);
+    });
   });
 
   it('shows no results message when no matches found', async () => {
