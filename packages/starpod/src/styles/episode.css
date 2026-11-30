@@ -379,32 +379,10 @@
 
 /* ---------- Reveals ---------- */
 
-/* Cards and headings rise in as they enter, scrubbed by scroll. The range
-   is the first 120px past the entry edge, so anything you land on by a link
-   or find-in-page is already whole, tall cards are never left half faded,
-   and nothing waits on a scroll it can't get. Bars on a chart (ep-grow) fill
-   to their value the same way. */
+/* .ep-reveal and .ep-grow live in global.css: the reference site's sponsor
+   page uses them without this sheet. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .ep-reveal,
-    .ep-grow {
-      animation: ep-reveal linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 120px;
-    }
-
-    .ep-grow {
-      animation-name: ep-grow;
-      transform-origin: left;
-    }
-
-    /* Siblings that enter together, a row of cards, arrive one after
-       another: each starts a little further into its entry. */
-    .ep-reveal {
-      animation-range: entry calc(min(sibling-index() - 1, 3) * 16px) entry
-        calc(120px + min(sibling-index() - 1, 3) * 16px);
-    }
-
     /* Related cards sit in a sideways scroller, so they reveal on the
        shelf's own view timeline in the page. Fade and scale only: a
        translate would grow the scroller's overflow. */
@@ -419,19 +397,6 @@
       animation-range: entry calc(min(sibling-index() - 1, 4) * 24px) entry
         calc(160px + min(sibling-index() - 1, 4) * 24px);
     }
-  }
-}
-
-@keyframes ep-reveal {
-  from {
-    opacity: 0;
-    translate: 0 24px;
-  }
-}
-
-@keyframes ep-grow {
-  from {
-    scale: 0 1;
   }
 }
 
