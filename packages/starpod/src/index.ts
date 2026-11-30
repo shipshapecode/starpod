@@ -203,7 +203,7 @@ export default function starpod(
 
         updateConfig({
           build: {
-            inlineStylesheets: 'always'
+            inlineStylesheets: 'auto'
           },
           experimental: {
             clientPrerender: true

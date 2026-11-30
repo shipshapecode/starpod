@@ -1,8 +1,15 @@
+@reference './tailwind.css';
+
 /* =====================================================================
    Episode page (and the standalone pages that share its patterns)
    One sticky bar that tracks where you are, scroll-driven reading aids,
    a transcript you can navigate by, people you can open, and onward
    journeys. Every effect degrades to a plain, complete page.
+
+   Only those pages load this sheet, and Astro links a page's own CSS ahead
+   of the shared sheet (global.css). A rule here that overrides a shared
+   class (.button-secondary, .PropFLIP) therefore names that class too, to
+   outrank it rather than rely on coming later.
    ===================================================================== */
 
 @property --ep-arc {
@@ -508,7 +515,6 @@
   --r: var(--r-card);
   --p: 0px;
   --also: --live-local-pointer-inside 300ms var(--ease-out);
-  border-radius: var(--r-card);
   background-color: var(--surface);
   box-shadow:
     inset 0 0 0 1px var(--line),
@@ -517,6 +523,10 @@
      over its neighbours mid-flight. The margin keeps focus rings whole. */
   overflow: clip;
   overflow-clip-margin: 5px;
+}
+
+.PropFLIP.ep-person {
+  border-radius: var(--r-card);
 }
 
 /* Their share of the talking: a 4px bar in their voice along the card's
@@ -721,7 +731,7 @@ button.ep-person-who:focus-visible::after {
 }
 
 @container style(--live-truncated: 0) {
-  .ep-more {
+  .button-secondary.ep-more {
     display: none;
   }
 }
@@ -962,8 +972,11 @@ button.ep-person-who:focus-visible::after {
   --also:
     opacity calc(200ms * var(--slomo)) var(--ease-out),
     translate calc(300ms * var(--slomo)) var(--ease-out);
-  border-radius: var(--r-card);
   box-shadow: var(--shadow-float);
+}
+
+.PropFLIP.ep-who-box {
+  border-radius: var(--r-card);
 }
 
 .ep-who:not(:popover-open) .ep-who-box {
@@ -1256,16 +1269,6 @@ button.ep-person-who:focus-visible::after {
   display: none;
 }
 
-/* split.ts reads the stage's width from this: across the stage, and no
-   taller with it. */
-.ep-split-gauge {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-
 /* Outside the split, the side is no box: the room and the meta stay grid
    items of the stage. */
 .stage-side {
@@ -1445,7 +1448,9 @@ button.ep-person-who:focus-visible::after {
       display: none;
     }
 
-    :root[data-world='stage'] .stage-script .script-line[data-d='0'] {
+    /* .stage outranks worlds.css's long-line size, which loads after this
+       page's sheet. */
+    :root[data-world='stage'] .stage .stage-script .script-line[data-d='0'] {
       --size: clamp(1.6rem, 8.5cqi, 2.6rem);
     }
   }
@@ -1462,7 +1467,7 @@ button.ep-person-who:focus-visible::after {
       display: none;
     }
 
-    :root[data-world='stage'] .stage-script .script-line[data-d='0'] {
+    :root[data-world='stage'] .stage .stage-script .script-line[data-d='0'] {
       --size: clamp(1.35rem, 10cqi, 2rem);
     }
   }

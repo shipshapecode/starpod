@@ -446,7 +446,7 @@ export default function SearchDialog({
                                   text={item.person.label}
                                 />
                               </span>
-                              <span class="person-fact">
+                              <span class="person-fact text-sm leading-4.5 font-medium text-muted tabular-nums">
                                 {personFact({
                                   host: Boolean(item.person.host),
                                   count: item.person.count

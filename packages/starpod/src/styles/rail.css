@@ -1198,13 +1198,6 @@
   }
 }
 
-.rail-fly-title {
-  margin: 6px 10px 4px;
-  color: var(--muted);
-  font-size: var(--text-xs);
-  font-weight: var(--font-weight-semibold);
-}
-
 /* Every flyout row is the same list row: 44px, a 32px leading circle (a
    ringed face, or a platform's glyph on Ground), the name, a pill-shaped
    hover 8px inside the flyout's corners. */

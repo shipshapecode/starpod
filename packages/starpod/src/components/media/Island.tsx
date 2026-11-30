@@ -575,7 +575,7 @@ function More({ docked, episode, following }: { docked: boolean; episode: Playab
         <MoveIcon class="island-more-move" size={20} />
         <MoreIcon class="island-more-dots" size={20} />
       </button>
-      <div class="island-more-pop" id="island-more" popover="auto">
+      <div class="island-more-pop fixed top-auto right-6 bottom-[calc(var(--dock-h)+20px)] left-auto m-0 overflow-visible border-0 bg-transparent bg-none p-0" id="island-more" popover="auto">
         <div class="island-more-in relative grid justify-items-start gap-3 rounded-tray border border-hairline bg-surface p-3 text-ink shadow-float">
           <p class="island-more-times m-0 ml-1 gap-2 text-xs text-muted tabular-nums">
             <span>{elapsed}</span>

@@ -84,10 +84,12 @@ const ids = (people: typeof card.people) =>
               srcset={card.art.srcset}
               width="320"
             />
-            <span aria-hidden="true" class="xp-chip xp-chip-kind absolute top-2 left-2"
+            <!-- Tinted glass, not blurred: a backdrop filter made every chip a
+                 composited layer of its own (about sixty on the archive). -->
+            <span aria-hidden="true" class="xp-chip xp-chip-kind absolute top-2 left-2 inline-flex items-center gap-1.25 rounded-full bg-(--xp-glass) px-2 py-0.75 text-2xs leading-snug font-demibold text-(--xp-on-glass) tabular-nums"
               >{episode.video ? 'Video' : 'Audio'}</span
             >
-            <span aria-hidden="true" class="xp-chip absolute bottom-2 left-2"
+            <span aria-hidden="true" class="xp-chip absolute bottom-2 left-2 inline-flex items-center gap-1.25 rounded-full bg-(--xp-glass) px-2 py-0.75 text-2xs leading-snug font-demibold text-(--xp-on-glass) tabular-nums"
               >{length}</span
             >
             <span aria-hidden="true" class="xp-progress"></span>
@@ -141,7 +143,7 @@ const ids = (people: typeof card.people) =>
       class="play-toggle row-play halo"
       data-static
       type="button"
-      ><span class="glyph"
+      ><span class="glyph grid place-items-center"
         ><svg aria-hidden="true" height="18" viewBox="0 0 24 24" width="18"
           ><path
             d="M7.5 4.8v14.4a.8.8 0 0 0 1.2.7l11.6-7.2a.8.8 0 0 0 0-1.4L8.7 4.1a.8.8 0 0 0-1.2.7Z"

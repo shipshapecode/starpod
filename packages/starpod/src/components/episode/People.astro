@@ -56,13 +56,13 @@ const hosts = guests.length ? people.filter((person) => !person.guest) : [];
           <PersonFace size={64} src={person.src} />
           <span class="flex min-w-0 flex-col gap-0.5">
             <span class="truncate text-xl leading-5.5 font-demibold text-ink max-sm:line-clamp-2 max-sm:whitespace-normal">{person.name}</span>
-            <span class="person-fact">{person.fact}</span>
+            <span class="person-fact text-sm leading-4.5 font-medium text-muted tabular-nums">{person.fact}</span>
             {person.share !== undefined && (
               <span class="sr-only">
                 , {Math.round(person.share * 100)}% of the talking
               </span>
             )}
-            <span class="person-speaking">Speaking</span>
+            <span class="person-speaking hidden items-center gap-1 text-xs leading-none font-demibold text-accent-ink">Speaking</span>
           </span>
         </>
       );
@@ -172,14 +172,14 @@ const hosts = guests.length ? people.filter((person) => !person.guest) : [];
       <span class="text-sm font-semibold text-muted">Hosted by</span>
       {hosts.map((host) => (
         <a
-          class="person-chip"
+          class="person-chip inline-flex items-center gap-2 text-md leading-4.5 font-semibold text-ink no-underline"
           data-speaks-as={host.speaksAs}
           data-voice={host.voice}
           href={`/#guest=${encodeURIComponent(host.id)}`}
         >
           <PersonFace size={32} src={host.src} />
           {host.name}
-          <span class="person-speaking">Speaking</span>
+          <span class="person-speaking hidden items-center gap-1 text-xs leading-none font-demibold text-accent-ink">Speaking</span>
         </a>
       ))}
     </p>

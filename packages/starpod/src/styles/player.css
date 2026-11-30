@@ -1302,17 +1302,6 @@
   display: block;
 }
 
-/* Without anchor positioning it sits above the dock's right end. */
-.island-more-pop {
-  position: fixed;
-  inset: auto 24px calc(var(--dock-h) + 20px) auto;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  overflow: visible;
-}
-
 @supports (anchor-name: --a) {
   .island-more-pop {
     position-anchor: --island-more;

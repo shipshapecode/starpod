@@ -10,9 +10,7 @@
 @import './worlds.css';
 @import './interactions.css';
 @import './rail.css';
-@import './explorer.css';
 @import './player.css';
-@import './episode.css';
 
 @view-transition {
   navigation: auto;

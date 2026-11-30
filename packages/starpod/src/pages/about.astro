@@ -3,6 +3,7 @@ import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
 
 import Layout from '../layouts/Layout.astro';
+import '../styles/episode.css';
 import PageHeader from '../components/PageHeader.astro';
 import Tiles from '../components/episode/Tiles.astro';
 import { ArrowOutIcon, GithubIcon, LinkIcon, XIcon } from '../components/icons';
@@ -195,7 +196,7 @@ const voiceName: Record<number, string> = {
                   {host.name}
                 </h3>
               </div>
-              {host.stats && <p class="person-fact row-start-3 mx-6">{host.stats}</p>}
+              {host.stats && <p class="person-fact row-start-3 mx-6 text-sm leading-4.5 font-medium text-muted tabular-nums">{host.stats}</p>}
               {host.bio && <p class="row-start-4 mx-6 max-w-bio text-text">{host.bio}</p>}
 
               {together.length === 0 && host.recent.length > 0 && (

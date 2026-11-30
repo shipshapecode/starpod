@@ -247,18 +247,6 @@
   }
 }
 
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
 /* Reduced motion: no transitions at all. (A 1ms duration would make every
    element transition every property that changes, since transition-property
    defaults to all: one rail toggle made 173 transitions in Chrome and 9,778
