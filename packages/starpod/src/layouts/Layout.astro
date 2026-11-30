@@ -23,6 +23,7 @@ import {
   RailIcon
 } from '../components/icons';
 
+import { hostVoices } from '../lib/cast';
 import { getShowInfo } from '../lib/rss';
 import starpodConfig from 'virtual:starpod/config';
 
@@ -37,13 +38,15 @@ const show = await getShowInfo();
 // Only built pages gather them: an on-demand page such as the 404 would fetch
 // the feed and query the database on every request, so its palette starts
 // with episodes instead.
-const hostNames = starpodConfig.hosts.map((host) => host.name);
-const people = Astro.isPrerendered
-  ? (await loadPeople()).map((person) => {
-      const voice = hostNames.indexOf(person.label);
-      return voice === 0 || voice === 1 ? { ...person, voice } : person;
-    })
-  : [];
+const everyone = Astro.isPrerendered ? await loadPeople() : [];
+const voices = hostVoices(
+  starpodConfig.hosts.map((host) => host.name),
+  everyone.map((person) => person.label)
+);
+const people = everyone.map((person) => {
+  const voice = voices.get(person.label);
+  return voice === undefined ? person : { ...person, voice };
+});
 
 export interface Props {
   /**
