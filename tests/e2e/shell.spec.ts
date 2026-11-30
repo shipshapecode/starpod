@@ -751,6 +751,27 @@ test.describe('skip links', () => {
 test.describe('search palette', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
+  test('loads its episodes only once it opens', async ({ page }) => {
+    const asked: Array<string> = [];
+    page.on('request', (request) => {
+      if (/\/api\/(palette|episodes\/search)\.json/.test(request.url())) {
+        asked.push(new URL(request.url()).pathname);
+      }
+    });
+    for (const path of ['/about', '/']) {
+      await page.goto(path);
+      await hydrated(page);
+      await page.waitForLoadState('networkidle');
+    }
+    expect(asked).toEqual([]);
+
+    await page.keyboard.press('ControlOrMeta+k');
+    const input = page.getByPlaceholder('Search episodes...');
+    await input.fill('css');
+    await expect(page.getByRole('option').first()).toContainText(/css/i);
+    expect(asked).toEqual(['/api/palette.json']);
+  });
+
   test('opens from the rail, filters, and returns focus on close', async ({
     page
   }) => {

@@ -1,10 +1,14 @@
 import { SearchIcon } from './icons';
+import { loadPaletteEpisodes } from './palette-episodes';
 import { isSearchOpen } from './state';
 
 type Props = { variant?: 'rail' | 'tab' };
 
 // Every trigger is marked so the palette can grow out of whichever is on
-// screen, and return to it.
+// screen, and return to it. Pointing at one or focusing it fetches the
+// palette's episodes, so they are usually there by the time it opens.
+const prefetch = () => void loadPaletteEpisodes().catch(() => {});
+
 export default function SearchButton({ variant = 'rail' }: Props) {
   if (variant === 'tab') {
     return (
@@ -12,6 +16,8 @@ export default function SearchButton({ variant = 'rail' }: Props) {
         aria-label="Search episodes"
         data-search-trigger
         onClick={() => (isSearchOpen.value = true)}
+        onFocus={prefetch}
+        onPointerEnter={prefetch}
         type="button"
       >
         <SearchIcon />
@@ -26,6 +32,8 @@ export default function SearchButton({ variant = 'rail' }: Props) {
       class="search-trigger halo flex w-full cursor-pointer items-center gap-[0.6rem] rounded-full border border-line bg-ground px-3 py-[0.6rem] text-md text-muted transition-[color] duration-200 ease-out hover:text-text"
       data-search-trigger
       onClick={() => (isSearchOpen.value = true)}
+      onFocus={prefetch}
+      onPointerEnter={prefetch}
       type="button"
     >
       <SearchIcon size={18} />

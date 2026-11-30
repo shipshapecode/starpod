@@ -148,7 +148,8 @@ const ROUTES: Array<{ pattern: string; entrypoint: string }> = [
   {
     pattern: '/api/episodes/search.json',
     entrypoint: 'api/episodes/search.json.ts'
-  }
+  },
+  { pattern: '/api/palette.json', entrypoint: 'api/palette.json.ts' }
 ];
 
 const MISSING_CONFIG_MESSAGE = `[starpod] Missing podcast config.
