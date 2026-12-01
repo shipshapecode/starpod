@@ -43,15 +43,6 @@ export interface FlipOptions {
   order?: (a: HTMLElement, b: HTMLElement) => number;
 }
 
-export interface WatchJumpsOptions {
-  threshold?: number;
-  onJump?: (el: HTMLElement) => void;
-  /** Milliseconds after the last wake() before the watcher sleeps. */
-  idle?: number;
-}
-
-export type StopWatching = (() => void) & { wake: () => void };
-
 function setProps(el: HTMLElement, { tx, ty, sx, sy }: FlipProps) {
   el.style.setProperty('--tx', String(tx));
   el.style.setProperty('--ty', String(ty));
@@ -67,6 +58,15 @@ export function reducedMotion(): boolean {
     globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ||
     document.documentElement.dataset.motion === 'reduce'
   );
+}
+
+/**
+ * The page's `--slomo`, the factor every duration is scaled by: 0 under
+ * reduced motion (propflip.css), so a wait timed to a transition ends at once.
+ */
+export function slomo(el: Element = document.documentElement): number {
+  const s = parseFloat(getComputedStyle(el).getPropertyValue('--slomo'));
+  return Number.isNaN(s) ? 1 : s;
 }
 
 /** The current (possibly mid-transition) values of the four props. */
@@ -122,7 +122,6 @@ function inFlight(p: FlipProps) {
 
 type FlipListener = (moves: FlipMove[]) => void;
 const listeners = new Set<FlipListener>();
-const resynced = new WeakSet<Element>();
 
 /** Hear about every committed flip. Returns the unsubscribe. */
 export function onFlip(fn: FlipListener) {
@@ -150,7 +149,6 @@ function commit(moves: FlipMove[]) {
     el.style.transition = '';
     el.style.setProperty('--flip-delay', `${delay || 0}ms`);
     setProps(el, IDENTITY);
-    resynced.add(el);
   }
   listeners.forEach((fn) => fn(moves));
 }
@@ -241,95 +239,6 @@ export function nudge(el: HTMLElement, p: FlipProps) {
   setProps(el, p);
 }
 
-/**
- * Watch for layout jumps nobody asked for: a position-try fallback flipping,
- * the anchor changing size, a container query re-laying content. Layout is
- * tracked relative to the anchor, so an anchor being dragged (the target
- * following it every frame) is not a jump, but a fallback flip is.
- *
- * Measuring every frame is not free. Pass `idle` (ms) and the watcher sleeps
- * that long after the last wake(); call wake() from whatever can cause a jump
- * (a drag, a toggle, a resize).
- */
-export function watchJumps(
-  getEl: () => HTMLElement | null | undefined,
-  getAnchor: () => Element | null | undefined,
-  { threshold = 4, onJump, idle }: WatchJumpsOptions = {}
-): StopWatching {
-  type Snapshot = { rel: FlipRect; vis: FlipRect };
-  let prev: Snapshot | null = null;
-  let prevEl: Element | null = null;
-  let stopped = false;
-  let until = 0;
-  let running = true;
-
-  const measure = (now: number) => {
-    const el = getEl();
-    const anchor = getAnchor();
-    if (!el?.isConnected || !anchor?.isConnected) {
-      prev = null;
-      return;
-    }
-    const a = anchor.getBoundingClientRect();
-    const p = props(el);
-    // Never fall asleep on a box that is still in flight: its pixels would be
-    // stale on waking.
-    if (inFlight(p)) {
-      until = now + (idle || 0);
-    }
-    const v = el.getBoundingClientRect();
-    const l = strip(v, p);
-    const cur: Snapshot = {
-      rel: { left: l.left - a.left, top: l.top - a.top, width: l.width, height: l.height },
-      vis: { left: v.left - a.left, top: v.top - a.top, width: v.width, height: v.height }
-    };
-    if (el !== prevEl || resynced.has(el) || el.dataset.held != null || reducedMotion()) {
-      resynced.delete(el);
-      prevEl = el;
-      prev = cur;
-      return;
-    }
-    if (prev && !close(prev.rel, cur.rel, threshold) && l.width && l.height && prev.vis.width) {
-      const first = {
-        left: prev.vis.left + a.left,
-        top: prev.vis.top + a.top,
-        width: prev.vis.width,
-        height: prev.vis.height
-      };
-      commit([{ el, first, last: l }]);
-      resynced.delete(el);
-      cur.vis = { ...prev.vis };
-      onJump?.(el);
-    }
-    prev = cur;
-  };
-
-  const tick = (now: number) => {
-    running = false;
-    if (stopped) {
-      return;
-    }
-    measure(now);
-    if (!idle || now < until) {
-      running = true;
-      requestAnimationFrame(tick);
-    }
-  };
-  requestAnimationFrame(tick);
-
-  const stop = (() => {
-    stopped = true;
-  }) as StopWatching;
-  stop.wake = () => {
-    until = performance.now() + (idle || 0);
-    if (!running && !stopped) {
-      running = true;
-      requestAnimationFrame(tick);
-    }
-  };
-  return stop;
-}
-
 /*
   Layout flips across features. A feature registers a collector for the boxes
   it wants carried through any shell-level layout change (visible episode
@@ -385,17 +294,3 @@ export function flipLayout(
     { ...opts, frame: (el) => (inViewport.has(el) ? null : opts.frame?.(el)) }
   );
 }
-
-/** The kit under its original name. */
-export const PropFLIP = {
-  reducedMotion,
-  props,
-  strip,
-  layoutRect,
-  onFlip,
-  flip,
-  flipFrom,
-  hold,
-  nudge,
-  watchJumps
-};

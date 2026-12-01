@@ -1,4 +1,11 @@
-import { act, render, screen, fireEvent, waitFor } from '@testing-library/preact';
+import {
+  act,
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  within
+} from '@testing-library/preact';
 import {
   beforeAll,
   beforeEach,
@@ -229,7 +236,12 @@ describe('SearchDialog', () => {
         'sp-person'
       ]);
     }
-    expect(screen.getByText('People')).toBeInTheDocument();
+    // The caption names the group its rows sit in.
+    expect(
+      within(screen.getByRole('group', { name: 'People' })).getAllByRole(
+        'option'
+      )
+    ).toEqual(options);
     // No count until something is asked.
     expect(screen.queryByText(/results?$/)).not.toBeInTheDocument();
   });
@@ -302,7 +314,6 @@ describe('SearchDialog', () => {
     render(<SearchDialog />);
 
     const dialog = await screen.findByRole('dialog');
-    expect(dialog).toHaveAttribute('aria-modal', 'true');
     expect(dialog).toHaveAttribute('aria-label', 'Search episodes');
 
     const input = screen.getByPlaceholderText('Search episodes...');

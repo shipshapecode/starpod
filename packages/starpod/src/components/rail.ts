@@ -1,13 +1,12 @@
-// The sidebar is held by one divider (demos/split.html). While it is held
-// the layout is one number: the divider's x, written to the line and to the
-// page's column, and the rail (anchored to the line) follows in CSS,
+// The sidebar is held by one divider. While it is held the layout is one
+// number: the divider's x, written to the line and to the page's column, and the rail (anchored to the line) follows in CSS,
 // re-forming by its own width. Letting go projects the throw, picks a stop
 // and PropFLIPs only the divider there; the rail rides it, the page re-lays
 // once and glides, and other areas' registered boxes flip. The toggle, "[",
 // double-click and the arrow keys take the same glide. Holding it
 // (rail-drag.ts) loads when first wanted. Also runs the collapsed rail's
 // travelling tooltip.
-import { flipLayout, reducedMotion } from '../motion/propflip';
+import { flipLayout, reducedMotion, slomo } from '../motion/propflip';
 
 type RailDrag = typeof import('./rail-drag');
 let loaded: RailDrag | undefined;
@@ -193,15 +192,14 @@ function reform() {
   void getComputedStyle(rail).transitionDuration;
   delete rail.dataset.anchoring;
   clearTimeout(reforming);
-  const slomo =
-    parseFloat(getComputedStyle(root).getPropertyValue('--slomo')) || 1;
+  const s = slomo();
   const at = ++reformed;
   requestAnimationFrame(() =>
     requestAnimationFrame(() => {
       if (at === reformed) {
         reforming = window.setTimeout(
           () => delete rail.dataset.reforming,
-          760 * slomo
+          760 * s
         );
       }
     })

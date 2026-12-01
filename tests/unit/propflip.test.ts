@@ -2,8 +2,27 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   flip,
   flipLayout,
-  registerFlipTargets
+  registerFlipTargets,
+  slomo
 } from 'starpod/src/motion/propflip';
+
+describe('slomo', () => {
+  afterEach(() => document.documentElement.style.removeProperty('--slomo'));
+
+  it('keeps 0 under reduced motion, so waits timed to transitions end at once', () => {
+    document.documentElement.style.setProperty('--slomo', '0');
+    expect(slomo()).toBe(0);
+  });
+
+  it('scales by the page value', () => {
+    document.documentElement.style.setProperty('--slomo', '2');
+    expect(slomo()).toBe(2);
+  });
+
+  it('runs at normal speed when nothing sets it', () => {
+    expect(slomo()).toBe(1);
+  });
+});
 
 // A box whose rect is whatever the test says it is right now.
 function box(rect: { left: number; top: number }, log?: string[], name = '') {

@@ -199,9 +199,9 @@ const publicationLinkTag =
 
     <div class="app grid min-h-dvh grid-cols-[minmax(0,1fr)] content-start lg:grid-cols-[var(--rail-w)_minmax(0,1fr)]">
       <!-- The divider between the rail and the page, and the only anchor the
-           layout hangs on (demos/split.html): drag it, fling it, double-click
-           it, or step it with the arrow keys. It comes first: a fixed box can
-           only anchor to a fixed box laid out before it. -->
+           layout hangs on: drag it, fling it, double-click it, or step it
+           with the arrow keys. It comes first: a fixed box can only anchor
+           to a fixed box laid out before it. -->
       <div
         aria-controls="rail"
         aria-label="Resize sidebar"
@@ -585,6 +585,7 @@ const publicationLinkTag =
         tipSoon,
         wide
       } from '../components/rail';
+      import { slomo } from '../motion/propflip';
 
       // Icons are named while collapsed, and the toggle always is. Open, a
       // link is named only when prop-for-that reports its label clipped.
@@ -765,8 +766,7 @@ const publicationLinkTag =
           apply();
           return;
         }
-        const slomo = parseFloat(root.style.getPropertyValue('--slomo')) || 1;
-        hoverRelease.set(el, window.setTimeout(apply, 700 * slomo));
+        hoverRelease.set(el, window.setTimeout(apply, 700 * slomo()));
       }
       for (const [type, on] of [
         ['pointerenter', true],
