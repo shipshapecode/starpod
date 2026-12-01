@@ -13,20 +13,30 @@ Whatnot podcast).
 ## Commands
 
 - **Dev server:** `pnpm dev` (runs on localhost:4321)
-- **Build:** `pnpm build` (runs `astro check`, `astro build`, then
-  `scripts/vercel-md-negotiation.mjs`, which injects `Accept: text/markdown`
-  content-negotiation routes into the Vercel build output)
+- **Build:** `pnpm build` (runs `astro check` and `astro build`; the
+  integration's `astro:build:done` hook then runs
+  `packages/starpod/src/vercel-md-negotiation.mjs`, which injects
+  `Accept: text/markdown` content-negotiation routes into the Vercel build
+  output)
 - **Lint:** `pnpm lint` (ESLint with caching)
 - **Lint fix:** `pnpm lint:fix`
 - **All tests:** `pnpm test` (runs unit + e2e concurrently)
 - **Unit tests only:** `pnpm test:unit` (Vitest)
 - **Single unit test:** `pnpm exec vitest run tests/unit/Island.test.tsx`
 - **E2E tests only:** `pnpm test:e2e` (Playwright, auto-starts dev server)
+- **E2E on another port:** `E2E_PORT=4340 pnpm test:e2e` (default 4321, where
+  outside CI Playwright reuses whatever server is running; use a free port in a worktree)
 - **Seed remote DB:** `pnpm db:seed`
 - **Push schema to DB:** `pnpm db:push`
 - **Drizzle Studio:** `pnpm db:studio`
 
 ## Architecture
+
+Starpod ships as the `starpod` Astro integration in `packages/starpod/`. The
+repo root is the whiskey.fm reference site that consumes it: its config files,
+`db/seed.ts` and `db/data/`, and a `src/` holding only the sponsor page,
+images and transcripts. Below, `src/...` means `packages/starpod/src/...`
+unless it says the site's `src/`.
 
 ### Framework Stack
 
@@ -53,9 +63,9 @@ Each episode's hosts and guests come from the database where it lists the
 episode, else from the feed's `<podcast:person>` tags (`src/lib/people.ts`);
 with neither, the pieces that show people leave themselves out.
 Guest/sponsor data lives in `db/data/` as TypeScript files and is seeded to
-Turso via `db/seed.ts`. The DB schema is in `db/schema.ts` (Drizzle ORM) with
-tables: Episode, Person, HostOrGuest, Sponsor, SponsorForEpisode. The DB
-connection is configured in `db/index.ts`.
+Turso via `db/seed.ts`. The DB schema is in `src/db/schema.ts` (Drizzle ORM)
+with tables: Episode, Person, HostOrGuest, Sponsor, SponsorForEpisode. The DB
+connection is configured in `src/db/index.ts`.
 
 ### Source Structure
 
@@ -68,7 +78,7 @@ connection is configured in `db/index.ts`.
   routes return structured JSON errors via `src/lib/api-errors.ts`.
 - `src/components/` — Mix of `.astro` (static) and `.tsx` (Preact interactive)
   components. The media player (`src/components/media/`) and search dialog are
-  Preact.
+  Preact. `src/components/explorer/` is the home page's episode explorer.
 - `src/components/state.ts` — Preact signals for shared player state
   (current episode, Watch/Listen preference, playback readouts).
 - `src/components/media/engine.ts` — one persistent `<video>` element for the
@@ -78,12 +88,20 @@ connection is configured in `db/index.ts`.
   `<html data-*>` attributes so CSS can react without islands; progress is
   the media clock's `--live-progress`, written on elements that opt in with
   `data-props-for="media-clock"` (`src/components/media/publish.ts`).
-- Styling: `src/styles/global.css` imports everything in cascade order:
-  tokens in `tokens.css`, the people identity in `people.css`, the app shell
-  in `shell.css`, the episode stage in `stage.css` and `worlds.css` (rules
+- `src/motion/propflip.ts` and `propflip.css` — the FLIP motion layer, a port
+  of PropFLIP: the invert goes to typed custom properties and plays as a CSS
+  transition.
+- `prop-for-that` (a dependency) publishes live values, such as pointer
+  position and the media clock, as CSS custom properties.
+- Styling: `src/styles/global.css` imports the shared styles in cascade order:
+  `tailwind.css`, `anchored-auto-layout`, `motion/propflip.css`, `tilt.css`
+  and `search-icon.css` first, then tokens in `tokens.css`, the people
+  identity in `people.css`, the app shell in `shell.css`, the episode stage
+  in `stage.css` and `worlds.css` (rules
   still scoped to `<html data-world="stage">`), hover/press states in
-  `interactions.css`, then the rail, explorer, player and episode page
-  (`rail.css`, `explorer.css`, `player.css`, `episode.css`). Prefer Tailwind
+  `interactions.css`, then the rail and player (`rail.css`, `player.css`).
+  Pages import their own: `index.astro` imports `explorer.css`, and the
+  episode and standalone pages import `episode.css`. Prefer Tailwind
   utilities for new work; the palette is exposed as Tailwind colors via
   `@theme inline` in `tailwind.css`. The type, leading, measure, blur,
   tracking, weight, shadow and radius scales are Starpod's own (`text-sm`
@@ -97,19 +115,21 @@ connection is configured in `db/index.ts`.
   live transcript (`src/lib/cues.ts`).
 - `src/lib/` — Core utilities: RSS fetching, image optimization, LLM content
   generation.
-- `src/content/transcripts/` — Markdown transcript files named by episode
-  number. When one is absent, the site falls back to the transcript referenced
-  by the feed's `<podcast:transcript>` tag (fetched/parsed in
+- The site's `src/content/transcripts/` — Markdown transcript files named by
+  episode number. When one is absent, the site falls back to the transcript
+  referenced by the feed's `<podcast:transcript>` tag (fetched/parsed in
   `src/lib/transcript.ts`). Both sources are rendered on the server, with
   timestamp chips that seek the player through one delegated handler in the
   `episode/MarkdownTranscript` island: RSS paragraphs via the static
   `episode/Transcript` component, and markdown `[HH:MM:SS]` timestamps via the
-  `rehype-transcript-timestamps` plugin (registered in `astro.config.mjs`).
-  Note: changing that rehype plugin needs a dev server restart to take
-  effect, since Astro's content render cache doesn't reload it on hot-reload.
+  `rehype-transcript-timestamps` plugin (registered by the integration in
+  `src/index.ts`). Note: changing that rehype plugin needs a dev server
+  restart to take effect, since Astro's content render cache doesn't reload
+  it on hot-reload.
 - `src/layouts/Layout.astro` — Single shared layout.
-- `db/` — Database schema (`schema.ts`), connection (`index.ts`), seed script
-  (`seed.ts`), and static data files (`data/`).
+- `src/db/` — Database schema (`schema.ts`) and connection (`index.ts`). The
+  site's `db/` holds the seed script (`seed.ts`) and static data files
+  (`data/`).
 
 ### Testing
 
@@ -120,8 +140,9 @@ connection is configured in `db/index.ts`.
 
 ### TypeScript
 
-Strict mode with `baseUrl: "."` allowing bare `src/...` imports. JSX is
-configured for Preact (`jsxImportSource: "preact"`).
+Strict mode. The root `tsconfig.json` maps `starpod/src/*` to
+`packages/starpod/src/*`. JSX is configured for Preact
+(`jsxImportSource: "preact"`).
 
 ## Environment Variables
 
