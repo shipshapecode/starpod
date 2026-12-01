@@ -1,7 +1,7 @@
 /*
   The collapsible sidebar (desktop, ≥1024px), held by one divider: the line
   between the rail and the page is an anchor (--rail-edge) you can drag,
-  fling, double-click or step with the arrow keys (demos/split.html).
+  fling, double-click or step with the arrow keys.
 
   Contract: at rest, <html data-rail="expanded|collapsed"> and --rail-w (the
   rail's width, published where it is read: on the dock and the player's
@@ -1336,12 +1336,10 @@
 }
 
 /* Rows arrive and re-sort top to bottom, by their place among the results
-   (the highlight is the first child). Together without sibling-index(). */
-.sp-results > .sp-row {
-  transition-delay: 0s;
-  transition-delay: calc(
-    min((sibling-index() - 2) * 18ms, 126ms) * var(--slomo)
-  );
+   (--i, set per row: the rows sit in groups, so sibling-index() can't
+   count across them). */
+.sp-row {
+  transition-delay: calc(min(var(--i, 0) * 18ms, 126ms) * var(--slomo));
 }
 
 @starting-style {

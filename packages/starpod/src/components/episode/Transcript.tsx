@@ -1,77 +1,59 @@
-import { useRef } from 'preact/hooks';
-
 import {
   LONG_TURN,
   TURNS_PER_GROUP
 } from '../../lib/rehype-transcript-timestamps.mjs';
-import { currentEpisode, seekToEpisode } from '../state';
+import { seekChipAttributes } from '../../lib/seek-chip.mjs';
 import type { TranscriptParagraph } from '../../lib/transcript';
-import LiveTurn from './LiveTurn';
-import SeekChip from './SeekChip';
 
-type Props = {
-  episode: NonNullable<(typeof currentEpisode)['value']>;
-  paragraphs: Array<TranscriptParagraph>;
-};
+type Props = { paragraphs: Array<TranscriptParagraph> };
 
 /**
- * Renders an RSS-sourced transcript as turns, each headed by a clickable
- * timestamp that jumps the audio player to that moment (starting the
- * episode first if it isn't the one currently loaded). Long transcripts come
- * in groups of turns, as markdown ones do (see the rehype plugin).
+ * An RSS-sourced transcript as turns, each headed by a seek chip, in the
+ * shape the rehype plugin gives markdown ones (long transcripts in groups).
+ * Rendered on the server only, as children of `MarkdownTranscript`, whose
+ * one delegated handler makes every chip seek.
  */
-export default function Transcript({ episode, paragraphs }: Props) {
-  const root = useRef<HTMLElement>(null);
-
-  function jumpTo(start: number) {
-    seekToEpisode(episode, start);
-  }
-
-  const turn = (paragraph: TranscriptParagraph, index: number) =>
-    paragraph.start === undefined ? (
-      <p key={index}>{paragraph.text}</p>
-    ) : (
+export default function Transcript({ paragraphs }: Props) {
+  const turn = (paragraph: TranscriptParagraph, index: number) => {
+    if (paragraph.start === undefined) {
+      return <p key={index}>{paragraph.text}</p>;
+    }
+    const { label, ...chip } = seekChipAttributes(paragraph.start);
+    return (
       <p
         class="ep-turn"
         data-long={paragraph.text.length > LONG_TURN ? '' : undefined}
         key={index}
       >
         <span class="ep-turn-head">
-          <SeekChip onSeek={jumpTo} seconds={paragraph.start} />
+          <button {...chip}>{label}</button>
         </span>
         <span class="ep-turn-text">{paragraph.text}</span>
       </p>
     );
-  const groups = Array.from(
-    { length: Math.ceil(paragraphs.length / TURNS_PER_GROUP) },
-    (_, index) => index * TURNS_PER_GROUP
-  );
+  };
 
+  if (paragraphs.length <= TURNS_PER_GROUP) {
+    return <>{paragraphs.map(turn)}</>;
+  }
   return (
-    <article
-      class="transcript text-xl leading-relaxed wrap-anywhere text-text"
-      data-clamped
-      data-props-for="truncated"
-      data-props-to=".transcript-section"
-      ref={root}
-      style="--ep-gutter: 5.5rem"
-    >
-      {paragraphs.length > TURNS_PER_GROUP
-        ? groups.map((from) => (
-            // Past the first group the preview shows none of it (see
-            // rehype-transcript-timestamps): hidden until found or opened.
-            <div
-              class="ep-turns"
-              key={from}
-              {...(from ? { hidden: 'until-found' } : {})}
-            >
-              {paragraphs
-                .slice(from, from + TURNS_PER_GROUP)
-                .map((paragraph, index) => turn(paragraph, from + index))}
-            </div>
-          ))
-        : paragraphs.map(turn)}
-      <LiveTurn episode={episode} root={root} />
-    </article>
+    <>
+      {Array.from(
+        { length: Math.ceil(paragraphs.length / TURNS_PER_GROUP) },
+        (_, group) => group * TURNS_PER_GROUP
+      ).map((from) => (
+        // Past the first group the preview shows none of it (see
+        // rehype-transcript-timestamps): hidden until found or opened.
+        <div
+          class="ep-turns"
+          key={from}
+          {...(from ? { hidden: 'until-found' } : {})}
+        >
+          {paragraphs
+            .slice(from, from + TURNS_PER_GROUP)
+            .map((paragraph, index) => turn(paragraph, from + index))}
+        </div>
+      ))}
+    </>
   );
 }

@@ -26,12 +26,12 @@ const { label, sections } = Astro.props;
       )
     }
     <nav aria-label={label} class="ep-nav relative min-w-0 flex-1 overflow-x-auto overscroll-x-contain" data-ep-nav>
-      <ol class="flex w-max scroll-target-group gap-0.5 py-1">
+      <ol class="flex w-max gap-0.5 py-1">
         {
           sections.map((section) => (
             <li>
               <a
-                class="relative z-1 block rounded-full px-[0.85rem] py-[0.45rem] text-md font-demibold whitespace-nowrap text-muted no-underline transition-[color] duration-300 ease-out hover:text-ink target-current:text-accent-ink target-current:anchor-name-[--ep-here] pointer-coarse:flex pointer-coarse:min-h-11 pointer-coarse:items-center"
+                class="relative z-1 block rounded-full px-[0.85rem] py-[0.45rem] text-md font-demibold whitespace-nowrap text-muted no-underline transition-[color] duration-300 ease-out hover:text-ink aria-current:text-accent-ink aria-current:anchor-name-[--ep-here] pointer-coarse:flex pointer-coarse:min-h-11 pointer-coarse:items-center"
                 href={`#${section.id}`}>{section.label}</a>
             </li>
           ))
@@ -49,10 +49,10 @@ const { label, sections } = Astro.props;
 
   let tracking: AbortController | undefined;
 
-  // CSS shows where you are (`:target-current`); this mirrors it into
-  // `aria-current` once scrolling settles, keeps the current link in view
-  // when the links overflow, and stands in for `scroll-target-group` in
-  // browsers without it.
+  // Marks the current section's link with `aria-current` (the indicator
+  // anchors to it) and keeps that link in view when the links overflow.
+  // Not `scroll-target-group`: under load Chromium stopped updating
+  // `:target-current`, leaving the mark on a section scrolled away from.
   function track() {
     tracking?.abort();
     const nav = document.querySelector<HTMLElement>('[data-ep-nav]');
@@ -203,25 +203,10 @@ const { label, sections } = Astro.props;
       requestAnimationFrame(tick);
     }
 
-    if (CSS.supports('scroll-target-group', 'auto')) {
-      const sync = () =>
-        show(links.find((link) => link.matches(':target-current')));
-      sync();
-      // :target-current catches up with a scroll two frames after it ends
-      // (read at once, a jump, as with reduced motion, left aria-current one
-      // section behind the indicator).
-      addEventListener(
-        'scrollend',
-        () => requestAnimationFrame(() => requestAnimationFrame(sync)),
-        { signal }
-      );
-      return;
-    }
-
-    // Without it: the last section whose top has reached the line a link
-    // lands it on, just under the bar (its scroll margin plus the page's
-    // scroll padding), rechecked whenever a section crosses that line. (A
-    // looser line marked the section after a short one that a link had
+    // The current section is the last one whose top has reached the line a
+    // link lands it on, just under the bar (its scroll margin plus the
+    // page's scroll padding), rechecked whenever a section crosses that line.
+    // (A looser line marked the section after a short one that a link had
     // just landed on.)
     const targets = links.map((link) =>
       document.getElementById(decodeURIComponent(link.hash.slice(1)))

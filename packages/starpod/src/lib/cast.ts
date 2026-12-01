@@ -77,20 +77,6 @@ function shareSurname(aRest: Array<string>, bRest: Array<string>, firsts = false
 }
 
 /**
- * Do these two names refer to the same person? Loosely: their first names
- * start the same way ("Robbie" ~ "RobbieTheWagner"), or they share a surname
- * ("Chuck Carpenter" ~ "Charles William Carpenter III").
- */
-export function sameName(a: string, b: string) {
-  const [aFirst = '', ...aRest] = tokens(a);
-  const [bFirst = '', ...bRest] = tokens(b);
-  if (aFirst.length >= 3 && bFirst.length >= 3 && (aFirst.startsWith(bFirst) || bFirst.startsWith(aFirst))) {
-    return true;
-  }
-  return shareSurname(aRest, bRest);
-}
-
-/**
  * How surely two names are one person, 0 when they aren't:
  * 4  the same name ("Shruti Kapoor");
  * 3  first names that agree and a shared surname ("Rob Wagner" ~ "Robbie

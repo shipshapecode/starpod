@@ -250,8 +250,10 @@ import Layout from 'starpod/layout';
 ```
 
 Supported imports for custom pages: `starpod/layout`,
-`starpod/components/AdPackageCard`, and `starpod/rss` (feed data). Link
-custom pages from the nav via `links` in your config. See
+`starpod/components/AdPackageCard`, `starpod/components/PageHeader` (a
+standalone page's display heading, with an optional lede in its slot), and
+`starpod/rss` (feed data). Link custom pages from the nav via `links` in your
+config. See
 [whiskey.fm's sponsor page](https://github.com/shipshapecode/starpod/blob/main/src/pages/sponsor.astro)
 for a full reference.
 
@@ -307,7 +309,8 @@ except that negotiation; the `.html.md` URLs are always available.
 alias). Note that `starpod/src/*` is internal API — it can change in any
 release. The stable surface is `starpod`, `starpod/config`,
 `starpod/content`, `starpod/db`, `starpod/db/schema`, `starpod/layout`,
-`starpod/components/AdPackageCard`, and `starpod/rss`.
+`starpod/components/AdPackageCard`, `starpod/components/PageHeader`, and
+`starpod/rss`.
 
 ## License
 

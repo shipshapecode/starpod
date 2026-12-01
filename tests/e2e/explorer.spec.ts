@@ -53,7 +53,7 @@ test('opens on the latest episode, ready to play', async ({ page }) => {
 
 test('searches titles and descriptions as you type', async ({ page }) => {
   const total = await cards(page).count();
-  await page.getByRole('searchbox', { name: 'Search episodes' }).fill('css');
+  await page.getByRole('searchbox', { name: 'Filter episodes' }).fill('css');
   await expect(page).toHaveURL(/#q=css$/);
   const results = await cards(page).count();
   expect(results).toBeGreaterThan(0);
@@ -62,6 +62,64 @@ test('searches titles and descriptions as you type', async ({ page }) => {
   for (const text of await cards(page).allTextContents()) {
     expect(text.toLowerCase()).toContain('css');
   }
+});
+
+test('leaves the search box holding what was typed', async ({ page }) => {
+  // Every time the page itself sets the box, with what the box held then.
+  await page.evaluate(() => {
+    const { get, set } = Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      'value'
+    )!;
+    const writes: Array<{ from: string; to: string }> = [];
+    (window as unknown as { writes: typeof writes }).writes = writes;
+    Object.defineProperty(HTMLInputElement.prototype, 'value', {
+      configurable: true,
+      get,
+      set(this: HTMLInputElement, value: string) {
+        if (this.name === 'q' && this.closest('[data-xp-bar]')) {
+          writes.push({ from: get!.call(this), to: value });
+        }
+        set!.call(this, value);
+      }
+    });
+  });
+  const writes = () =>
+    page.evaluate(
+      () =>
+        (window as unknown as { writes: Array<{ from: string; to: string }> })
+          .writes
+    );
+  const box = page.getByRole('searchbox', { name: 'Filter episodes' });
+  await box.pressSequentially('javascript');
+  await expect(page).toHaveURL(/#q=javascript$/);
+  await expect(box).toHaveValue('javascript');
+  expect((await writes()).filter(({ from, to }) => from !== to)).toEqual([]);
+  // The log does see the page set the box: a reset empties it.
+  await page.getByRole('button', { name: 'Reset' }).click();
+  await expect(box).toHaveValue('');
+  expect(await writes()).toContainEqual({ from: 'javascript', to: '' });
+});
+
+test('keeps the typed words when a filter changes before they apply', async ({
+  page
+}) => {
+  // In one task, so the filter changes before the search's frame runs.
+  await page.evaluate(() => {
+    const bar = document.querySelector('[data-xp-bar]')!;
+    const search = bar.querySelector<HTMLInputElement>('input[name=q]')!;
+    search.value = 'css';
+    search.dispatchEvent(new Event('input', { bubbles: true }));
+    bar
+      .querySelector<HTMLInputElement>('input[name=kind][value=video]')!
+      .click();
+  });
+  await expect(page).toHaveURL(/#q=css&kind=video$/);
+  await expect(
+    page.getByRole('searchbox', { name: 'Filter episodes' })
+  ).toHaveValue('css');
+  const results = await shown(page);
+  expect(results.every((card) => card.video)).toBe(true);
 });
 
 test('filters by video and audio', async ({ page }) => {
@@ -89,7 +147,7 @@ test('filters by year', async ({ page }) => {
 
 test('a set filter turns solid, and its × clears it', async ({ page }) => {
   const year = page.locator('[popovertarget="xp-year"]');
-  const clear = page.getByRole('button', { name: 'Any year' });
+  const clear = page.getByRole('button', { name: 'Clear year filter' });
   await expect(clear).toBeHidden();
   await pick(page, 'xp-year', '2024');
   await expect(year).toHaveAttribute('data-on', '');
@@ -311,7 +369,7 @@ test('arrives filtered from a link, and steps back and forward', async ({
   await page.goto('/#q=ai&kind=audio&sort=oldest&view=list');
   await expect(page.locator('[data-explorer][data-live]')).toBeAttached();
   await expect(
-    page.getByRole('searchbox', { name: 'Search episodes' })
+    page.getByRole('searchbox', { name: 'Filter episodes' })
   ).toHaveValue('ai');
   await expect(page.locator('input[name=kind][value=audio]')).toBeChecked();
   await expect(page.locator('[data-xp-label="sort"]')).toHaveText(
@@ -332,7 +390,7 @@ test('arrives filtered from a link, and steps back and forward', async ({
   await page.getByRole('button', { name: 'Reset' }).click();
   await expect(page).toHaveURL(/#sort=oldest$/);
   await expect(
-    page.getByRole('searchbox', { name: 'Search episodes' })
+    page.getByRole('searchbox', { name: 'Filter episodes' })
   ).toHaveValue('');
 });
 
@@ -340,7 +398,7 @@ test('says so when nothing matches, and offers a way back', async ({
   page
 }) => {
   await page
-    .getByRole('searchbox', { name: 'Search episodes' })
+    .getByRole('searchbox', { name: 'Filter episodes' })
     .fill('zzqx nothing at all');
   await expect(cards(page)).toHaveCount(0);
   await expect(page.locator('[data-xp-empty]')).toBeVisible();
@@ -606,7 +664,7 @@ test('leaves keys to the widgets that take them', async ({ page }) => {
   await on.locator('.xp-art').focus();
   await page.keyboard.press('ArrowRight');
   // Escape in the search field is the field's.
-  await page.getByRole('searchbox', { name: 'Search episodes' }).focus();
+  await page.getByRole('searchbox', { name: 'Filter episodes' }).focus();
   await page.keyboard.press('Escape');
   await expect(on).toHaveAttribute('data-index', String(first.index));
   await expect(on).toHaveCount(1);
@@ -625,7 +683,7 @@ test('finds a host or guest by name', async ({ page }) => {
   const person = await option.locator('input').getAttribute('value');
   const name = (await option.locator('span:not([class])').textContent())!;
   await page
-    .getByRole('searchbox', { name: 'Search episodes' })
+    .getByRole('searchbox', { name: 'Filter episodes' })
     .fill(name.toLowerCase());
   const results = await shown(page);
   const theirs = results.filter((card) =>

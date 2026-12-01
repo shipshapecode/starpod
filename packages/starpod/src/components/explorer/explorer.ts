@@ -31,6 +31,7 @@ import {
   onFlip,
   registerFlipTargets,
   reducedMotion,
+  slomo,
   type FlipRect
 } from '../../motion/propflip';
 import { readPosition, resumePoint } from '../media/position';
@@ -133,14 +134,6 @@ const ANCHORED =
 // `fly`), where the browser has a clip to widen.
 const GLIDE_CLIP =
   typeof CSS !== 'undefined' && CSS.supports('overflow-clip-margin', '1px');
-
-function slomo() {
-  return (
-    Number(
-      getComputedStyle(document.documentElement).getPropertyValue('--slomo')
-    ) || 1
-  );
-}
 
 /** The archive's sizes when it was last live, and what they depend on. */
 let lastSize: { key: string; width: string; bar: string } | undefined;
@@ -762,6 +755,23 @@ export function startExplorer() {
   /* ---------- Motion ---------- */
 
   const flying = new Map<HTMLElement, number>();
+  // Frames and timers still to come when the page swaps out.
+  const frames = new Set<number>();
+  const timers = new Set<number>();
+  function nextFrame(fn: () => void) {
+    const id = requestAnimationFrame(() => {
+      frames.delete(id);
+      fn();
+    });
+    frames.add(id);
+  }
+  function later(fn: () => void, ms: number) {
+    const id = window.setTimeout(() => {
+      timers.delete(id);
+      fn();
+    }, ms);
+    timers.add(id);
+  }
   const refitting = new WeakMap<HTMLElement, Animation>();
   /**
    * Copies of text blocks as they were (in `view`, at their old boxes),
@@ -1145,12 +1155,15 @@ export function startExplorer() {
     {
       keep,
       place,
-      anchor
+      anchor,
+      now
     }: {
       keep?: Card | null;
       place?: () => void;
       /** The card the window must hold when `place` places the reader. */
       anchor?: Card | null;
+      /** Called from a frame, before it paints. */
+      now?: boolean;
     } = {}
   ) {
     // On screen now: in the viewport (read in one pass over the cards the
@@ -1273,9 +1286,7 @@ export function startExplorer() {
       settleAway(320 * scale);
     }
     // Let the browser's anchoring forget the old layout before it resumes.
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => delete list.dataset.moving)
-    );
+    nextFrame(() => nextFrame(() => delete list.dataset.moving));
 
     if (reducedMotion()) {
       return;
@@ -1283,8 +1294,8 @@ export function startExplorer() {
     // Cards that were shown but far away and now slide into view rise in.
     // Found at the start of the next frame (still before it paints), where
     // the layout this read needs is computed once, with the frame's own,
-    // rather than forced a second time inside the handler. Where cards on
-    // screen are leaving, they rise once those have cleared their text
+    // rather than forced a second time inside the handler (a change made in
+    // a frame finds them at once). Where cards on screen are leaving, they rise once those have cleared their text
     // (explorer.css), so the two never read over each other.
     const s = scale;
     const clearing = leaving.some(
@@ -1293,13 +1304,13 @@ export function startExplorer() {
     )
       ? LEAVE_MS
       : 0;
-    requestAnimationFrame(() =>
+    const rise = () =>
       onScreen()
         .filter((card) => !before.has(card) && shownBefore.has(card))
         .forEach((card, i) => {
           // (Arriving, its picture fades in once loaded: explorer.css.)
           card.li.dataset.join = '';
-          window.setTimeout(() => delete card.li.dataset.join, 700 * s);
+          later(() => delete card.li.dataset.join, 700 * s);
           card.li.animate(
             [
               { opacity: 0, translate: '0 32px' },
@@ -1312,8 +1323,12 @@ export function startExplorer() {
               fill: 'backwards'
             }
           );
-        })
-    );
+        });
+    if (now) {
+      rise();
+    } else {
+      nextFrame(rise);
+    }
   }
 
   /* ---------- State ---------- */
@@ -1333,8 +1348,11 @@ export function startExplorer() {
     const joined: Array<HTMLElement> = [];
     for (const card of cards) {
       const was = card.li.hidden;
-      card.li.hidden = !visible.has(card);
-      if (!card.li.hidden) {
+      const hide = !visible.has(card);
+      if (hide !== was) {
+        card.li.hidden = hide;
+      }
+      if (!hide) {
         card.li.removeAttribute('data-exit');
         if (was) {
           card.li.dataset.join = '';
@@ -1343,7 +1361,7 @@ export function startExplorer() {
       }
     }
     if (joined.length) {
-      window.setTimeout(
+      later(
         () => joined.forEach((li) => delete li.dataset.join),
         700 * slomo()
       );
@@ -1449,6 +1467,7 @@ export function startExplorer() {
   }
 
   let lastParam = '';
+  let writing = 0;
   function remember(next: ExplorerState, param: string) {
     const hash = toHash(next) || ALL;
     if (location.hash === hash || (!location.hash && hash === ALL)) {
@@ -1457,9 +1476,17 @@ export function startExplorer() {
     // To the router, a change of hash alone is a move within the page.
     // Consecutive changes to one control (typing, arrowing through a menu)
     // are one step in history; switching controls starts a new one.
-    void navigate(location.pathname + location.search + hash, {
+    // On its way to the new address the router rewrites the entry it is
+    // leaving, which reads as a move back to the old cut: the address is
+    // followed again only once the router has settled.
+    writing++;
+    const settled = () => {
+      writing--;
+      fromAddress();
+    };
+    navigate(location.pathname + location.search + hash, {
       history: param === lastParam ? 'replace' : 'push'
-    });
+    }).then(settled, settled);
     lastParam = param;
   }
 
@@ -1493,16 +1520,37 @@ export function startExplorer() {
       String(started);
   }
 
-  function commit(next: ExplorerState, param: string | null) {
+  // Typing is one change a frame, however many keys land before it.
+  let typing = 0;
+  function commit(next: ExplorerState, param: string | null, now = false) {
+    if (typing) {
+      // A control changed before the typing's frame keeps what was typed;
+      // a reset or an address replaces it.
+      cancelAnimationFrame(typing);
+      typing = 0;
+      if (param && param !== 'reset') {
+        next = { ...next, q: search.value.trim() };
+      }
+    }
     if (toHash(next) === toHash(state)) {
       return;
     }
-    readProgress(next);
+    if (param === 'q') {
+      // Only the loaded episode's place moves while it plays; every other
+      // card's is current (a pause updates it).
+      if (live) {
+        showProgress(live, readPosition(live.li.dataset.id!));
+      }
+      countProgress(next);
+    } else {
+      readProgress(next);
+    }
     if (open) {
       swap(open);
     }
     change(() => render(next), {
-      keep: next.sort === state.sort ? undefined : null
+      keep: next.sort === state.sort ? undefined : null,
+      now
     });
     state = next;
     syncControls(next);
@@ -2056,8 +2104,11 @@ export function startExplorer() {
   form.addEventListener(
     'input',
     (event) => {
-      if (event.target === search) {
-        commit({ ...state, q: search.value.trim() }, 'q');
+      if (event.target === search && !typing) {
+        typing = requestAnimationFrame(() => {
+          typing = 0;
+          commit({ ...state, q: search.value.trim() }, 'q', true);
+        });
       }
     },
     { signal }
@@ -2365,7 +2416,7 @@ export function startExplorer() {
   // with the Navigation API, and with hashchange for a step through history.
   const path = location.pathname;
   function fromAddress() {
-    if (location.pathname !== path || !isStateHash(location.hash)) {
+    if (writing || location.pathname !== path || !isStateHash(location.hash)) {
       return;
     }
     const next = known(parseState(location.hash));
@@ -2420,6 +2471,11 @@ export function startExplorer() {
       clocked.forEach((el) => delete el.dataset.propsFor);
       unregister();
       swapping.forEach((timer) => clearTimeout(timer));
+      flying.forEach((timer) => clearTimeout(timer));
+      timers.forEach((timer) => clearTimeout(timer));
+      frames.forEach((frame) => cancelAnimationFrame(frame));
+      cancelAnimationFrame(typing);
+      clearTimeout(announce);
       clearTimeout(folded);
       clearTimeout(settling);
       cancelAnimationFrame(following);
