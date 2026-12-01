@@ -1,10 +1,5 @@
 ---
 import { getEntry, render } from 'astro:content';
-import { count, eq, inArray } from 'drizzle-orm';
-
-import { createDb } from '../db';
-import { Episode as DbEpisode, Sponsor, SponsorForEpisode } from '../db/schema';
-
 import { Schema } from 'astro-seo-schema';
 
 import BarPlay from '../components/episode/BarPlay';
@@ -19,7 +14,7 @@ import ShowNotes from '../components/episode/ShowNotes';
 import UFOIllustration from '../components/illustrations/UFOIllustration.astro';
 import { generateDocumentLinkTag } from '@bryanguffey/astro-standard-site';
 
-import starpodConfig, { database } from 'virtual:starpod/config';
+import starpodConfig from 'virtual:starpod/config';
 
 import Layout from '../layouts/Layout.astro';
 import '../styles/episode.css';
@@ -28,6 +23,7 @@ import { getEpisodeCues } from '../lib/episode-cues';
 import { optimizeImage } from '../lib/optimize-episode-image';
 import { faceOf, peopleBySlug } from '../lib/people';
 import { getAllEpisodes, getShowInfo, type Episode } from '../lib/rss';
+import { episodeSponsors } from '../lib/sponsors';
 import {
   getRssTranscriptParagraphs,
   type TranscriptParagraph
@@ -113,35 +109,12 @@ const playerEpisode = toPlayable(episode, show);
 
 const canonicalURL = new URL(`/${episode.episodeSlug}`, Astro.url);
 
-// The guests/sponsors database is opt-in via the integration's `database`
-// option; without it the page renders with those sections absent.
-const db = database
-  ? createDb(
-      import.meta.env.ASTRO_DB_REMOTE_URL,
-      import.meta.env.ASTRO_DB_APP_TOKEN
-    )
-  : null;
-
 // Its hosts and guests: the database's, else the feed's (src/lib/people.ts).
 const castBySlug = await peopleBySlug();
 const hostsAndGuests = castBySlug.get(episode.episodeSlug) ?? [];
 
-const sponsors = !db
-  ? []
-  : await db
-      .select({
-        id: Sponsor.id,
-        img: Sponsor.img,
-        name: Sponsor.name,
-        url: Sponsor.url
-      })
-      .from(SponsorForEpisode)
-      .innerJoin(
-        DbEpisode,
-        eq(SponsorForEpisode.episodeSlug, DbEpisode.episodeSlug)
-      )
-      .innerJoin(Sponsor, eq(SponsorForEpisode.sponsorId, Sponsor.id))
-      .where(eq(DbEpisode.episodeSlug, episode.episodeSlug));
+const { bySlug: sponsorsBySlug, presented } = await episodeSponsors();
+const sponsors = sponsorsBySlug.get(episode.episodeSlug) ?? [];
 
 const title = `${episode.title} - ${show.title} - Episode ${episode.episodeNumber}`;
 
@@ -159,23 +132,6 @@ const episodesOf = (personId: string) =>
     .map(([slug]) => bySlug.get(slug))
     .filter((item): item is Episode => Boolean(item))
     .sort((a, b) => b.published - a.published);
-
-const presented = new Map(
-  !db || !sponsors.length
-    ? []
-    : (
-        await db
-          .select({ id: SponsorForEpisode.sponsorId, episodes: count() })
-          .from(SponsorForEpisode)
-          .where(
-            inArray(
-              SponsorForEpisode.sponsorId,
-              sponsors.map((sponsor) => sponsor.id)
-            )
-          )
-          .groupBy(SponsorForEpisode.sponsorId)
-      ).map((row) => [row.id, row.episodes])
-);
 
 const numberOf = (item: Episode) =>
   item.episodeNumber === 'Bonus' ? 'Bonus' : `Ep ${item.episodeNumber}`;
@@ -461,7 +417,10 @@ const documentLinkTag =
       </h2>
       {
         hasTranscript ? (
-          <div class="ep-clamp-box relative">
+          <div
+            class="ep-clamp-box relative"
+            style={Transcript ? undefined : '--ep-gutter: 5.5rem'}
+          >
             <Schema
               item={{
                 '@context': 'https://schema.org',
@@ -487,21 +446,17 @@ const documentLinkTag =
                 }
               }}
             />
-            {Transcript ? (
-              <MarkdownTranscript
-                client:load
-                episode={playerEpisode}
-                speakers={speakers}
-              >
+            <MarkdownTranscript
+              client:load
+              episode={playerEpisode}
+              speakers={Transcript ? speakers : undefined}
+            >
+              {Transcript ? (
                 <Transcript />
-              </MarkdownTranscript>
-            ) : (
-              <RssTranscript
-                client:load
-                episode={playerEpisode}
-                paragraphs={rssTranscript!}
-              />
-            )}
+              ) : (
+                <RssTranscript paragraphs={rssTranscript!} />
+              )}
+            </MarkdownTranscript>
 
             <button
               class="button-secondary halo ep-more"

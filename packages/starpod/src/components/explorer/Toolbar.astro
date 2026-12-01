@@ -39,7 +39,7 @@ const segThumb = { 'data-⚓️-to': '--xp-on', 'data-⚓️-fill': '' };
         class="xp-search border-line-strong bg-surface text-muted focus-within:border-accent focus-within:ring-4 focus-within:ring-accent-soft flex h-10 min-w-0 flex-[1_1_10rem] items-center gap-2 rounded-full border px-4 transition-[border-color,box-shadow]"
       >
         <SearchIcon size={18} />
-        <span class="sr-only">Search episodes</span>
+        <span class="sr-only">Filter episodes</span>
         <input
           class="text-ink placeholder:text-muted h-full min-w-0 flex-1 border-0 bg-transparent p-0 text-base leading-[inherit] font-[inherit] shadow-none outline-none [font-family:inherit] focus:ring-0 pointer-coarse:text-[max(1rem,16px)]"
           autocomplete="off"
@@ -122,7 +122,7 @@ const segThumb = { 'data-⚓️-to': '--xp-on', 'data-⚓️-fill': '' };
           class="xp-unset bg-on-ink/16 text-on-ink hover:bg-on-ink/30 focus-visible:outline-accent absolute inset-y-2 end-2 grid w-6 cursor-pointer place-items-center rounded-[50%] border-0 p-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
           data-xp-unset="year" hidden type="button">
           <CloseIcon size={14} />
-          <span class="sr-only">Any year</span>
+          <span class="sr-only">Clear year filter</span>
         </button>
       </span>
       {
@@ -145,7 +145,7 @@ const segThumb = { 'data-⚓️-to': '--xp-on', 'data-⚓️-fill': '' };
           class="xp-unset bg-on-ink/16 text-on-ink hover:bg-on-ink/30 focus-visible:outline-accent absolute inset-y-2 end-2 grid w-6 cursor-pointer place-items-center rounded-[50%] border-0 p-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
           data-xp-unset="guest" hidden type="button">
               <CloseIcon size={14} />
-              <span class="sr-only">Anyone</span>
+              <span class="sr-only">Clear person filter</span>
             </button>
           </span>
         )

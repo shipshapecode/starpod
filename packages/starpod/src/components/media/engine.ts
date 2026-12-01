@@ -169,9 +169,6 @@ function createElement(): HTMLVideoElement {
 
   video.addEventListener('timeupdate', () => {
     currentTime.value = video.currentTime;
-    // Only the episode whose source is ready owns the playhead: a source
-    // being reset reads 0, which is no one's progress.
-    const id = currentEpisode.value?.id;
     if (Math.abs(video.currentTime - lastSaved) > 5) {
       saveProgress();
     }
@@ -326,7 +323,7 @@ async function loadSource(
         return;
       }
       if (HlsClass?.isSupported()) {
-        hls = new HlsClass({ startPosition: startAt });
+        hls = new HlsClass({ startPosition: startAt, capLevelToPlayerSize: true });
         hls.on(HlsClass.Events.ERROR, (_event, data) => data.fatal && recover(source));
         hls.loadSource(episode.video.src);
         hls.attachMedia(video);

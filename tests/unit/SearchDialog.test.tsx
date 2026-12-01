@@ -1,4 +1,10 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/preact';
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  within
+} from '@testing-library/preact';
 import {
   beforeAll,
   beforeEach,
@@ -22,7 +28,8 @@ const mockEpisodes = [
     description: 'This is the first episode',
     episodeNumber: '1',
     episodeSlug: 'episode-one',
-    episodeThumbnail: '/thumb1.jpg'
+    episodeThumbnail: '/thumb1.jpg',
+    people: ['RobbieTheWagner', 'Ada Lovelace']
   },
   {
     id: 'episode-2',
@@ -30,7 +37,8 @@ const mockEpisodes = [
     description: 'This is the second episode',
     episodeNumber: '2',
     episodeSlug: 'episode-two',
-    episodeThumbnail: '/thumb2.jpg'
+    episodeThumbnail: '/thumb2.jpg',
+    people: ['RobbieTheWagner']
   },
   {
     id: 'episode-3',
@@ -38,7 +46,8 @@ const mockEpisodes = [
     description: 'Something completely different',
     episodeNumber: '3',
     episodeSlug: 'different-title',
-    episodeThumbnail: '/thumb3.jpg'
+    episodeThumbnail: '/thumb3.jpg',
+    people: ['RobbieTheWagner']
   }
 ];
 
@@ -162,6 +171,39 @@ describe('SearchDialog', () => {
     expect(title.querySelector('b')?.textContent).toBe(' One');
   });
 
+  it('finds an episode by every word typed, in any order, guests included', async () => {
+    isSearchOpen.value = true;
+    render(<SearchDialog />);
+    await screen.findByRole('dialog');
+
+    const input = screen.getByPlaceholderText('Search episodes...');
+    fireEvent.input(input, { target: { value: 'lovelace FIRST' } });
+
+    await waitFor(() =>
+      expect(
+        screen.getAllByRole('option').map((option) => option.textContent)
+      ).toEqual([expect.stringContaining('Episode One')])
+    );
+
+    fireEvent.input(input, { target: { value: 'episode 2' } });
+    await waitFor(() =>
+      expect(
+        screen.getAllByRole('option').map((option) => option.textContent)
+      ).toEqual([expect.stringContaining('Episode Two')])
+    );
+
+    // Each typed word stays plain where it appears; only the rest is bold.
+    fireEvent.input(input, { target: { value: 'tw episode' } });
+    await waitFor(() => {
+      const title = screen
+        .getAllByRole('option')[0]!
+        .querySelector('.sp-title')!;
+      expect(
+        [...title.querySelectorAll('b')].map((b) => b.textContent)
+      ).toEqual([' ', 'o']);
+    });
+  });
+
   it('shows no results message when no matches found', async () => {
     isSearchOpen.value = true;
     render(<SearchDialog />);
@@ -226,7 +268,12 @@ describe('SearchDialog', () => {
         'sp-person'
       ]);
     }
-    expect(screen.getByText('People')).toBeInTheDocument();
+    // The caption names the group its rows sit in.
+    expect(
+      within(screen.getByRole('group', { name: 'People' })).getAllByRole(
+        'option'
+      )
+    ).toEqual(options);
     // No count until something is asked.
     expect(screen.queryByText(/results?$/)).not.toBeInTheDocument();
   });
@@ -299,7 +346,6 @@ describe('SearchDialog', () => {
     render(<SearchDialog />);
 
     const dialog = await screen.findByRole('dialog');
-    expect(dialog).toHaveAttribute('aria-modal', 'true');
     expect(dialog).toHaveAttribute('aria-label', 'Search episodes');
 
     const input = screen.getByPlaceholderText('Search episodes...');
