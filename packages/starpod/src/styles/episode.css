@@ -1251,11 +1251,11 @@ button.ep-person-who:focus-visible::after {
   }
 
   /* The title sets to its side's width, not the window's. */
-  :root[data-world='stage'] .stage[data-split-on] .stage-title {
+  .stage[data-split-on] .stage-title {
     font-size: clamp(1.75rem, 8cqi, 4rem);
   }
 
-  :root[data-world='stage'] .stage[data-split-on] .stage-script {
+  .stage[data-split-on] .stage-script {
     position: absolute;
     top: 0;
     min-height: 0;
@@ -1263,7 +1263,7 @@ button.ep-person-who:focus-visible::after {
     container: ep-script / inline-size;
   }
 
-  :root[data-world='stage'] .stage[data-split-on] .script {
+  .stage[data-split-on] .script {
     position: sticky;
     top: var(--gutter);
     height: auto;
@@ -1394,8 +1394,7 @@ button.ep-person-who:focus-visible::after {
   /* The transcript re-forms by its own width: the full exchange, then a
      compact one, then only the line being heard. */
   @container ep-script (width < 28rem) {
-    :root[data-world='stage']
-      .stage-script
+    .stage-script
       .script-line:is(
         [data-d='-3'],
         [data-d='-4'],
@@ -1407,24 +1406,21 @@ button.ep-person-who:focus-visible::after {
 
     /* .stage outranks worlds.css's long-line size, which loads after this
        page's sheet. */
-    :root[data-world='stage'] .stage .stage-script .script-line[data-d='0'] {
+    .stage .stage-script .script-line[data-d='0'] {
       --size: clamp(1.6rem, 8.5cqi, 2.6rem);
     }
   }
 
   @container ep-script (width < 22rem) {
-    :root[data-world='stage'] .stage-script .script-line:not([data-d='0']) {
+    .stage-script .script-line:not([data-d='0']) {
       display: none;
     }
 
-    :root[data-world='stage']
-      .stage-script
-      .script[data-state='preview']
-      .script-line:not(:first-child) {
+    .stage-script .script[data-state='preview'] .script-line:not(:first-child) {
       display: none;
     }
 
-    :root[data-world='stage'] .stage .stage-script .script-line[data-d='0'] {
+    .stage .stage-script .script-line[data-d='0'] {
       --size: clamp(1.35rem, 10cqi, 2rem);
     }
   }

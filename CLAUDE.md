@@ -97,8 +97,7 @@ connection is configured in `src/db/index.ts`.
   `tailwind.css`, `anchored-auto-layout`, `motion/propflip.css`, `tilt.css`
   and `search-icon.css` first, then tokens in `tokens.css`, the people
   identity in `people.css`, the app shell in `shell.css`, the episode stage
-  in `stage.css` and `worlds.css` (rules
-  still scoped to `<html data-world="stage">`), hover/press states in
+  in `stage.css` and `worlds.css`, hover/press states in
   `interactions.css`, then the rail and player (`rail.css`, `player.css`).
   Pages import their own: `index.astro` imports `explorer.css`, and the
   episode and standalone pages import `episode.css`. Prefer Tailwind

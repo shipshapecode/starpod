@@ -2135,7 +2135,7 @@
       --player-stage play-forwards play-backwards;
   }
 
-  :root[data-world='stage'] .stage[data-playing][data-watching] .stage-light-canvas[data-lit] {
+  .stage[data-playing][data-watching] .stage-light-canvas[data-lit] {
     opacity: var(--player-presence);
   }
 }
