@@ -64,6 +64,64 @@ test('searches titles and descriptions as you type', async ({ page }) => {
   }
 });
 
+test('leaves the search box holding what was typed', async ({ page }) => {
+  // Every time the page itself sets the box, with what the box held then.
+  await page.evaluate(() => {
+    const { get, set } = Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      'value'
+    )!;
+    const writes: Array<{ from: string; to: string }> = [];
+    (window as unknown as { writes: typeof writes }).writes = writes;
+    Object.defineProperty(HTMLInputElement.prototype, 'value', {
+      configurable: true,
+      get,
+      set(this: HTMLInputElement, value: string) {
+        if (this.name === 'q' && this.closest('[data-xp-bar]')) {
+          writes.push({ from: get!.call(this), to: value });
+        }
+        set!.call(this, value);
+      }
+    });
+  });
+  const writes = () =>
+    page.evaluate(
+      () =>
+        (window as unknown as { writes: Array<{ from: string; to: string }> })
+          .writes
+    );
+  const box = page.getByRole('searchbox', { name: 'Search episodes' });
+  await box.pressSequentially('javascript');
+  await expect(page).toHaveURL(/#q=javascript$/);
+  await expect(box).toHaveValue('javascript');
+  expect((await writes()).filter(({ from, to }) => from !== to)).toEqual([]);
+  // The log does see the page set the box: a reset empties it.
+  await page.getByRole('button', { name: 'Reset' }).click();
+  await expect(box).toHaveValue('');
+  expect(await writes()).toContainEqual({ from: 'javascript', to: '' });
+});
+
+test('keeps the typed words when a filter changes before they apply', async ({
+  page
+}) => {
+  // In one task, so the filter changes before the search's frame runs.
+  await page.evaluate(() => {
+    const bar = document.querySelector('[data-xp-bar]')!;
+    const search = bar.querySelector<HTMLInputElement>('input[name=q]')!;
+    search.value = 'css';
+    search.dispatchEvent(new Event('input', { bubbles: true }));
+    bar
+      .querySelector<HTMLInputElement>('input[name=kind][value=video]')!
+      .click();
+  });
+  await expect(page).toHaveURL(/#q=css&kind=video$/);
+  await expect(
+    page.getByRole('searchbox', { name: 'Search episodes' })
+  ).toHaveValue('css');
+  const results = await shown(page);
+  expect(results.every((card) => card.video)).toBe(true);
+});
+
 test('filters by video and audio', async ({ page }) => {
   await page.locator('label:has(input[name=kind][value=video])').click();
   await expect(page).toHaveURL(/#kind=video$/);
