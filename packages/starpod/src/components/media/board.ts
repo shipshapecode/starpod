@@ -730,19 +730,24 @@ export function mountBoard(host: HTMLElement): Board {
   // A shelf that failed to load is asked for again each time the card
   // opens: never in a loop.
   let asked = false;
+  // Each opening of a failed card asks only through its own callback: one
+  // left waiting from an earlier opening goes quiet.
+  let opening = 0;
   const failed = signal(false);
   const stopAsking = effect(() => {
     const isOpen = open();
     if (failed.value && !isOpen) {
       asked = false;
+      opening++;
     }
     const due = failed.value || lean ? isOpen : currentTime.value > 0;
     if (asked || !due) {
       return;
     }
     asked = true;
+    const mine = opening;
     idle(() => {
-      if (stopped) {
+      if (stopped || mine !== opening) {
         return;
       }
       void loadShelf().then((ok) => {

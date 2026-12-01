@@ -266,11 +266,16 @@ async function loadSource(
   const video = element!;
   const source = ++generation;
   const sameEpisode = loaded?.id === episode.id;
-  // Switching medium mid-episode keeps the visitor's place; a new episode
-  // resumes where they left it last time; a retry, where it stopped.
+  // Switching medium mid-episode keeps the visitor's place (still pending in
+  // startAt if the source isn't ready yet); a new episode resumes where they
+  // left it last time; a retry, where it stopped.
   startAt =
     retry?.at ??
-    (sameEpisode ? video.currentTime : resumePoint(episode.id));
+    (sameEpisode
+      ? playhead === episode.id
+        ? video.currentTime
+        : startAt
+      : resumePoint(episode.id));
   if (retry) {
     isPlaying.value = retry.resume;
   }

@@ -263,6 +263,16 @@ describe('the engine', () => {
     expect(time).toBe(heard);
   });
 
+  it('keeps a scrub made while loading when Watch is chosen before it is ready', async () => {
+    currentEpisode.value = episode('scrub-watch', true);
+    time = 0;
+    seek(600);
+    setMedium('watch');
+    await vi.waitFor(() => expect(video.getAttribute('src')).toBe('blob:stream'));
+    arrive();
+    expect(time).toBe(600);
+  });
+
   it('keeps a skip made while the next episode loads', () => {
     localStorage.setItem(POSITION_PREFIX + 'skip-b', '200');
     currentEpisode.value = episode('skip-a');
