@@ -80,4 +80,16 @@ describe('the feed', () => {
     await expect(getAllEpisodes(config)).resolves.toHaveLength(1);
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
+
+  it('is fetched with a deadline, and says so when it runs out', async () => {
+    fetchMock.mockImplementation(async (_url: string, init?: RequestInit) => {
+      expect(init?.signal).toBeInstanceOf(AbortSignal);
+      throw new DOMException('The operation timed out.', 'TimeoutError');
+    });
+    const { getAllEpisodes } = await loadRss();
+
+    await expect(getAllEpisodes(config)).rejects.toThrow(
+      'Fetching the feed https://feed.example/podcast.xml timed out after 30s'
+    );
+  });
 });

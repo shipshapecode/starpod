@@ -42,14 +42,32 @@ function once<Args extends Array<unknown>, T>(
   };
 }
 
+// The deadline covers the whole request, body included, so a server that
+// stalls fails the build instead of hanging it. Every page needs the feed, so
+// it gets longer than the optional transcripts' 10s.
+const FEED_TIMEOUT_MS = 30_000;
+
 const fetchFeedXml = once(async (url: string) => {
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(
-      `[starpod] Fetching the feed ${url} failed: ${response.status}`
-    );
+  try {
+    const response = await fetch(url, {
+      signal: AbortSignal.timeout(FEED_TIMEOUT_MS)
+    });
+    if (!response.ok) {
+      throw new Error(
+        `[starpod] Fetching the feed ${url} failed: ${response.status}`
+      );
+    }
+    return await response.text();
+  } catch (error) {
+    // An abort is a DOMException, which isn't an Error in every runtime.
+    if ((error as { name?: unknown } | null)?.name === 'TimeoutError') {
+      throw new Error(
+        `[starpod] Fetching the feed ${url} timed out after ${FEED_TIMEOUT_MS / 1000}s`,
+        { cause: error }
+      );
+    }
+    throw error;
   }
-  return response.text();
 });
 
 // rss-to-json only takes a URL and fetches it with axios; an axios adapter
