@@ -142,11 +142,19 @@ export function matches(entry: ExplorerEntry, state: ExplorerState): boolean {
   if (state.progress && !inProgress(entry)) {
     return false;
   }
-  if (state.q) {
-    const words = state.q.toLowerCase().split(/\s+/);
-    return words.every((word) => entry.text.includes(word));
-  }
-  return true;
+  return matchesWords(entry.text, state.q);
+}
+
+/**
+ * Does the text hold every word of the query, in any order and any case?
+ * The explorer and the search palette both search this way.
+ */
+export function matchesWords(text: string, query: string): boolean {
+  const lower = text.toLowerCase();
+  return query
+    .toLowerCase()
+    .split(/\s+/)
+    .every((word) => lower.includes(word));
 }
 
 /** Started, by the engine's own rule: Play would pick up where it was left. */
