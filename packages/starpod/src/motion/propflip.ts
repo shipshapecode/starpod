@@ -60,6 +60,15 @@ export function reducedMotion(): boolean {
   );
 }
 
+/**
+ * The page's `--slomo`, the factor every duration is scaled by: 0 under
+ * reduced motion (propflip.css), so a wait timed to a transition ends at once.
+ */
+export function slomo(el: Element = document.documentElement): number {
+  const s = parseFloat(getComputedStyle(el).getPropertyValue('--slomo'));
+  return Number.isNaN(s) ? 1 : s;
+}
+
 /** The current (possibly mid-transition) values of the four props. */
 export function props(el: Element): FlipProps {
   const cs = getComputedStyle(el);
