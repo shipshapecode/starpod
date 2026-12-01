@@ -632,7 +632,7 @@
       ]
     },
     "engineState": [
-      "html: data-world=\"stage\" (fixed), data-medium (watch|listen), data-host (stage|dock), data-playing (true|false), data-has-video, data-episode, data-mini, data-picture, data-phone, data-island, data-unfolding",
+      "html: data-medium (watch|listen), data-host (stage|dock), data-playing (true|false), data-has-video, data-episode, data-mini, data-picture, data-phone, data-island, data-unfolding",
       "stage: data-current, data-playing, data-watching, data-buffering",
       "controls: data-buffering on .play-toggle, data-flash (keyboard acts as hover)",
       "script lines: data-v (voice), data-d (distance, -5 spoken to 2 upcoming), data-long, data-index",
@@ -724,7 +724,7 @@
   ],
   "narrative": {
     "northStar": "The Typeset Conversation",
-    "overview": "**Creative North Star: \"The Typeset Conversation\"**\n\nA podcast is people talking, so Starpod typesets the conversation. The episode stage puts the video (or the show's artwork) beside a live script in which each voice has its own face, the line being heard swells to display size, and spoken lines shrink and soften back into the page. Everything else (the list of episodes, the shell, the pages) speaks in the same condensed, uppercase display voice and a calm grotesque for UI.\n\nOne engine runs the whole visit. A single persistent `<video>` element plays the episode's HLS video or MP3, moves physically between the episode stage and the dock, and writes playback state onto `<html data-*>` so CSS can react without islands (progress is the media clock's `--live-progress`, on whatever opts into it). Light and dark are both first-class: day uses Iris, night uses Aqua. The styles are still scoped under `<html data-world=\"stage\">`, which is hardcoded; there is one world.\n\nThe system is generic by construction. Show artwork and cast photos supply the only imagery colour, shown in full colour, and every surface has to look deliberate for any show's art.",
+    "overview": "**Creative North Star: \"The Typeset Conversation\"**\n\nA podcast is people talking, so Starpod typesets the conversation. The episode stage puts the video (or the show's artwork) beside a live script in which each voice has its own face, the line being heard swells to display size, and spoken lines shrink and soften back into the page. Everything else (the list of episodes, the shell, the pages) speaks in the same condensed, uppercase display voice and a calm grotesque for UI.\n\nOne engine runs the whole visit. A single persistent `<video>` element plays the episode's HLS video or MP3, moves physically between the episode stage and the dock, and writes playback state onto `<html data-*>` so CSS can react without islands (progress is the media clock's `--live-progress`, on whatever opts into it). Light and dark are both first-class: day uses Iris, night uses Aqua. There is one world, so the styles carry no world scope.\n\nThe system is generic by construction. Show artwork and cast photos supply the only imagery colour, shown in full colour, and every surface has to look deliberate for any show's art.",
     "keyCharacteristics": [
       "One OKLCH palette, one shell, one Stage world.",
       "Light is computed, not painted: the scrubber, the dock edge, and the stage light all take their position or colour from real playback.",

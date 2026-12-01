@@ -333,16 +333,8 @@
   }
 }
 
-/* You are here: the browser tracks the current section (scroll-target-group)
-   and the link for it (target-current:) becomes the anchor. One indicator
-   glides between links on that anchor; nothing is measured. */
-@supports not (scroll-target-group: auto) {
-  .ep-nav a[aria-current] {
-    anchor-name: --ep-here;
-    color: var(--accent-ink);
-  }
-}
-
+/* You are here: the current link (aria-current:) is the anchor, and one
+   indicator glides between links on it. */
 .ep-nav-here {
   position: absolute;
   position-anchor: --ep-here;
@@ -1222,7 +1214,7 @@ button.ep-person-who:focus-visible::after {
   transition: scale 300ms var(--ease-out);
 }
 
-/* ---------- The stage, split (episode/split.ts, demos/split.html) ---------- */
+/* ---------- The stage, split (episode/split.ts) ---------- */
 
 /* One divider is the only anchor: the picture's side spans from the stage's
    leading edge to it, the transcript from it to the trailing edge

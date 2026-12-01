@@ -9,7 +9,10 @@ export type PaletteEpisode = Pick<
   | 'episodeNumber'
   | 'episodeSlug'
   | 'episodeThumbnail'
->;
+> & {
+  /** The names of its hosts and guests. */
+  people: Array<string>;
+};
 
 let loading: Promise<PaletteEpisode[]> | undefined;
 

@@ -1,7 +1,7 @@
 /*
-  The episode stage, split (demos/split.html): the picture and its meta on
-  one side, the live transcript on the other, and one divider between them
-  that is the only anchor. Both sides are anchored to the divider, so the
+  The episode stage, split: the picture and its meta on one side, the live
+  transcript on the other, and one divider between them that is the only
+  anchor. Both sides are anchored to the divider, so the
   only layout state is one number: where it is (--ep-x). Dragging writes that
   number and nothing animates; letting go projects the throw, picks the snap
   stop it was heading for and flip()s the DIVIDER there. The sides ride the

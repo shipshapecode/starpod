@@ -62,7 +62,7 @@
 }
 
 /* =====================================================================
-   The island (demos/island.html): one element, four homes.
+   The island: one element, four homes.
    The homes are empty stations. The island fills one by name
    (data-⚓️-fill + data-⚓️-to) and changing the name re-homes it: its own
    left, top, width and height tween to the new station (x and y each on a
@@ -1375,7 +1375,7 @@
   animation-play-state: paused;
 }
 
-/* ---------- Up next: the board (demos/queue.html) ----------
+/* ---------- Up next: the board ----------
    In the card the board spans every track as a subgrid, so its slots sit in
    the island's own areas: now playing exactly where the art is, Up next in
    the queue column, the shelf along the bottom. The covers are siblings at

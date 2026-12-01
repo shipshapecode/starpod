@@ -32,8 +32,8 @@ cannot express it; nothing show-specific in the package.
 Two directions were built for comparison as switchable worlds: Daylight
 Section (a building in section, poche walls, a light band) and Stage Page
 (the conversation typeset). The user chose **Stage**. Daylight was removed
-entirely (toggle, `?world=`, config, marks, rooms, shaft, limewash); `<html
-data-world="stage">` is now hardcoded. DESIGN.md records the shipped system.
+entirely (toggle, `?world=`, config, marks, rooms, shaft, limewash); the
+`data-world` attribute and its style scope are gone. DESIGN.md records the shipped system.
 
 ## Direction contract — Stage Page (shipped)
 
