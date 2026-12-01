@@ -3,7 +3,7 @@ import { computed } from '@preact/signals';
 import { createPortal } from 'preact/compat';
 import { useLayoutEffect, useRef } from 'preact/hooks';
 
-import { flip } from '../../motion/propflip';
+import { flip, slomo } from '../../motion/propflip';
 import {
   ArrowOutIcon,
   BackIcon,
@@ -89,7 +89,7 @@ const DOCK_ROOM: Array<[DockFit, number]> = [
   ['lean', 822]
 ];
 
-export function dockFit(width: number, art: number): DockFit {
+function dockFit(width: number, art: number): DockFit {
   return DOCK_ROOM.find(([, room]) => width - art >= room)?.[0] ?? 'tight';
 }
 
@@ -205,13 +205,6 @@ function trapTab(event: KeyboardEvent) {
 }
 
 /**
- * The card is modal: it all but fills the screen over a scrim, so while it
- * is open everything else on the page is inert (out of the tab order and out
- * of reach of assistive technology; the floating picture's layer too, which
- * still draws the picture in the card). A navigation swaps the page in under
- * an open card, so this runs again after every swap.
- */
-/**
  * Focus that reaches the page some other way while the card is open (a
  * browser that tabs only to form fields, say) is brought back into it.
  */
@@ -231,6 +224,13 @@ function cardStart(island: HTMLElement) {
   );
 }
 
+/**
+ * The card is modal: it all but fills the screen over a scrim, so while it
+ * is open everything else on the page is inert (out of the tab order and out
+ * of reach of assistive technology; the floating picture's layer too, which
+ * still draws the picture in the card). A navigation swaps the page in under
+ * an open card, so this runs again after every swap.
+ */
 function holdPage(card: HTMLElement | null) {
   if (card) {
     for (const el of document.body.children) {
@@ -302,9 +302,9 @@ export function go(home: IslandHome) {
   // Reads happen where flip() has just measured (style and layout clean) and
   // writes inside its update, so go() forces no layout of its own (bar
   // WebKit's one read of where the island is going).
-  let slomo = 0;
+  let s = 0;
   const moves = flip([...island.children] as Array<HTMLElement>, () => {
-    slomo = parseFloat(getComputedStyle(island).getPropertyValue('--slomo')) || 0;
+    s = slomo(island);
     // The cascade runs from the far end on the way back to a smaller home.
     island.dataset.going = ISLAND_HOMES.indexOf(to) === 1 ? 'out' : 'in';
     // Its own tween runs only for the journey (and the rail slot's growth);
@@ -325,7 +325,7 @@ export function go(home: IslandHome) {
     island.style.removeProperty('width');
     island.style.removeProperty('height');
     syncPage();
-  }, 900 * slomo + 50);
+  }, 900 * s + 50);
   // Parts at rest take their delay from CSS (sibling-index()); parts already
   // in flight keep the zero flip() gave them, so an interrupt never freezes.
   for (const move of moves) {
@@ -375,7 +375,7 @@ function keepFocus(island: HTMLElement, to: IslandHome) {
 let opener: HTMLElement | null = null;
 
 /** The island's body toggles the card and the home it came from. */
-export function toggleCard() {
+function toggleCard() {
   go(islandAt.value === 'card' ? islandBack.value : 'card');
 }
 

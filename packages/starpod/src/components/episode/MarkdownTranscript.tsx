@@ -13,10 +13,11 @@ type Props = {
 };
 
 /**
- * Wraps a server-rendered markdown transcript and makes its timestamp buttons
- * (injected by the `rehype-transcript-timestamps` plugin) seek the player.
+ * Wraps a server-rendered transcript and makes its timestamp buttons seek the
+ * player: a markdown one (chips injected by the `rehype-transcript-timestamps`
+ * plugin) or a feed one (`Transcript`).
  *
- * The markdown HTML is rendered by Astro and passed in as children, so a single
+ * The turns are rendered by Astro and passed in as children, so a single
  * delegated click handler on the container drives every `[data-seek]` button
  * rather than hydrating each one.
  */

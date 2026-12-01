@@ -202,9 +202,9 @@ const publicationLinkTag =
 
     <div class="app grid min-h-dvh grid-cols-[minmax(0,1fr)] content-start lg:grid-cols-[var(--rail-w)_minmax(0,1fr)]">
       <!-- The divider between the rail and the page, and the only anchor the
-           layout hangs on (demos/split.html): drag it, fling it, double-click
-           it, or step it with the arrow keys. It comes first: a fixed box can
-           only anchor to a fixed box laid out before it. -->
+           layout hangs on: drag it, fling it, double-click it, or step it
+           with the arrow keys. It comes first: a fixed box can only anchor
+           to a fixed box laid out before it. -->
       <div
         aria-controls="rail"
         aria-label="Resize sidebar"
@@ -565,15 +565,15 @@ const publicationLinkTag =
     <SpeedInsights />
 
     <script>
-      // The sidebar is held by one divider (demos/split.html). While it is
-      // held the layout is one number: the divider's x, written to the line
-      // and to the page's column, and the rail (anchored to the line) follows
+      // The sidebar is held by one divider. While it is held the layout is
+      // one number: the divider's x, written to the line and to the page's
+      // column, and the rail (anchored to the line) follows
       // in CSS, re-forming by its own width. Letting go projects the throw,
       // picks a stop and PropFLIPs only the divider there; the rail rides it,
       // the page re-lays once and glides, and other areas' registered boxes
       // flip. The toggle, "[", double-click and the arrow keys take the same
       // glide. Also runs the collapsed rail's travelling tooltip.
-      import { flipLayout, nudge, reducedMotion } from '../motion/propflip';
+      import { flipLayout, nudge, reducedMotion, slomo } from '../motion/propflip';
 
       const root = document.documentElement;
       const wide = window.matchMedia('(min-width: 1024px)');
@@ -676,15 +676,14 @@ const publicationLinkTag =
         void getComputedStyle(rail).transitionDuration;
         delete rail.dataset.anchoring;
         clearTimeout(reforming);
-        const slomo =
-          parseFloat(getComputedStyle(root).getPropertyValue('--slomo')) || 1;
+        const s = slomo();
         const at = ++reformed;
         requestAnimationFrame(() =>
           requestAnimationFrame(() => {
             if (at === reformed) {
               reforming = window.setTimeout(
                 () => delete rail.dataset.reforming,
-                760 * slomo
+                760 * s
               );
             }
           })
@@ -1187,8 +1186,7 @@ const publicationLinkTag =
           apply();
           return;
         }
-        const slomo = parseFloat(root.style.getPropertyValue('--slomo')) || 1;
-        hoverRelease.set(el, window.setTimeout(apply, 700 * slomo));
+        hoverRelease.set(el, window.setTimeout(apply, 700 * slomo()));
       }
       for (const [type, on] of [
         ['pointerenter', true],

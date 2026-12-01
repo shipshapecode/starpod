@@ -166,6 +166,8 @@ describe('Island', () => {
     currentEpisode.value = withVideo;
     const { rerender } = render(<Island />);
     const island = () => document.getElementById('player')!;
+    // Under reduced motion (propflip.css), so the island lands at once.
+    island().style.setProperty('--slomo', '0');
     const landed = () => new Promise((done) => setTimeout(done, 80));
     expect(island()).not.toHaveAttribute('role');
 
