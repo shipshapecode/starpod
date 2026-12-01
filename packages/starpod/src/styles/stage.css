@@ -1,0 +1,127 @@
+/* ---------- The episode stage ---------- */
+
+/* The radius stays here: .PropFLIP (propflip.css) sets one too, and an
+   unlayered rule would beat a utility. */
+.stage-frame {
+  border-radius: var(--radius-frame);
+}
+
+.stage[data-playing]:not([data-watching]) .stage-art {
+  scale: 1.04;
+}
+
+.stage-slot video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: transparent;
+}
+
+/* Until the picture has a frame to show (engine.ts marks it ready), the
+   artwork holds the stage; then the picture fades in over it. */
+.stage-slot video:not([data-ready]) {
+  opacity: 0;
+}
+
+.stage-slot video[data-ready] {
+  transition: opacity 300ms var(--ease-out);
+}
+
+/* Listening: the element plays sound, the artwork holds the stage. */
+:root[data-medium='listen'] .stage-slot video {
+  opacity: 0;
+}
+
+.stage[data-watching] .stage-slot video {
+  background: var(--media-ground);
+}
+
+.stage-play {
+  display: grid;
+  place-items: center;
+  width: clamp(56px, 6vw, 76px);
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 999px;
+  background: var(--on-media);
+  color: var(--on-media-ink);
+  box-shadow: var(--shadow-float);
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    opacity 400ms var(--ease-out),
+    transform 400ms var(--ease-spring);
+}
+
+.stage-play:hover {
+  transform: scale(1.06);
+}
+
+.stage[data-playing][data-watching] .stage-play {
+  opacity: 0;
+}
+
+.stage[data-playing][data-watching] .stage-frame:hover .stage-play,
+.stage[data-playing][data-watching] .stage-play:focus-visible {
+  opacity: 1;
+}
+
+/* "Episode 230 · Feb 5, 2026 · 1 hr 2 min · Video", as on the home hero:
+   each fact carries its separator in the gap before it, and the line clips
+   (overflow-hidden on the line), so whichever fact starts a line, wrapped or
+   not, loses its separator. */
+.stage-facts > * {
+  margin-inline-start: -1rem;
+}
+
+.stage-facts > ::before {
+  content: '·';
+  display: inline-block;
+  width: 1rem;
+  color: var(--muted);
+  font-weight: var(--font-weight-medium);
+  text-align: center;
+}
+
+.stage-kind::before {
+  margin-inline-end: -0.35rem;
+}
+
+/* Up next leaves the row once the episode plays: no taller than Play (its
+   border inside the same height), and it keeps its place unseen
+   (StageControls), so the page under the stage stays put even where it
+   had a line to itself. */
+.stage-actions .button-secondary {
+  padding-block: calc(0.75rem - 1px);
+}
+
+.stage-actions .button-secondary[inert] {
+  visibility: hidden;
+}
+
+/* The colour stays here: the global `a { color: inherit }` would beat a utility. */
+.link-on {
+  color: var(--accent-ink);
+}
+
+.link-on svg {
+  transition: translate 300ms var(--ease-spring);
+}
+
+.link-on:hover svg {
+  translate: 3px -3px;
+}
+
+/* Desktop composition is the worlds' call; see worlds.css. */
+
+/* ---------- Episode page body ---------- */
+
+.transcript p {
+  margin: 0 0 1.1rem;
+}
+
+/* The cast: shown by the Stage world, beside the voices they speak in. */
+.cast .person-face {
+  --person-size: 52px;
+}

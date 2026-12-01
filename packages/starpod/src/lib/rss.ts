@@ -1,16 +1,13 @@
 import { htmlToText } from 'html-to-text';
 import parseFeed from 'rss-to-json';
-import {
-  array,
-  number,
-  object,
-  optional,
-  parse,
-  string,
-  union
-} from 'valibot';
+import { array, number, object, optional, parse, string, union } from 'valibot';
 
-import { fetchFeedVideos, type FeedVideo } from './feed-media';
+import {
+  extractPeopleByGuid,
+  extractVideosByGuid,
+  type FeedPerson,
+  type FeedVideo
+} from './feed-media';
 import { optimizeImage } from './optimize-episode-image';
 import type { StarpodConfig } from '../utils/config';
 import { dasherize } from '../utils/dasherize';
@@ -20,12 +17,55 @@ import { truncate } from '../utils/truncate';
 // `exports.default` pointing at the same function, so what the default import
 // yields depends on whether the bundler externalized it. Normalize both
 // shapes to the parse function.
-type ParseFeedFn = (url: string) => Promise<unknown>;
+type ParseFeedFn = (
+  url: string,
+  config: { adapter: (config: unknown) => Promise<unknown> }
+) => Promise<unknown>;
 const parseFeedModule: unknown = parseFeed;
 const parseRssFeed: ParseFeedFn =
   typeof parseFeedModule === 'function'
     ? (parseFeedModule as ParseFeedFn)
     : (parseFeedModule as { parse: ParseFeedFn }).parse;
+
+// Shares one load among every caller in the process, concurrent ones
+// included. A failed load is forgotten so the next call tries again.
+function once<Args extends Array<unknown>, T>(
+  load: (...args: Args) => Promise<T>
+): (...args: Args) => Promise<T> {
+  let pending: Promise<T> | undefined;
+  return (...args) => {
+    if (!pending) {
+      pending = load(...args);
+      pending.catch(() => (pending = undefined));
+    }
+    return pending;
+  };
+}
+
+const fetchFeedXml = once(async (url: string) => {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(
+      `[starpod] Fetching the feed ${url} failed: ${response.status}`
+    );
+  }
+  return response.text();
+});
+
+// rss-to-json only takes a URL and fetches it with axios; an axios adapter
+// hands it the shared feed text instead.
+function parseFeedXml(url: string) {
+  return parseRssFeed(url, {
+    adapter: async (config) => ({
+      data: await fetchFeedXml(url),
+      status: 200,
+      statusText: 'OK',
+      headers: {},
+      config,
+      request: {}
+    })
+  });
+}
 
 // Inside Astro (dev, build, vitest) the config comes from the integration's
 // virtual module. Standalone scripts (e.g. `db/seed.ts` under tsx) have no
@@ -65,6 +105,9 @@ export interface Episode {
   // video or HLS type. When present the site leads with video and offers a
   // switch to audio.
   video?: FeedVideo;
+  // The episode's hosts and guests from its `<podcast:person>` tags, when the
+  // feed names them (src/lib/people.ts prefers the guests database).
+  people?: Array<FeedPerson>;
   // A transcript referenced by the feed's `<podcast:transcript>` tag, if any.
   // Used as a fallback when no explicit markdown transcript is provided for the
   // episode.
@@ -101,29 +144,16 @@ function pickTranscript(
   );
 }
 
-let showInfoCache: Show | null = null;
-
-export async function getShowInfo(config?: StarpodConfig) {
-  if (showInfoCache) {
-    return showInfoCache;
-  }
-
-  const showInfo = (await parseRssFeed(await resolveRssFeed(config))) as Show;
+export const getShowInfo = once(async (config?: StarpodConfig) => {
+  const showInfo = (await parseFeedXml(await resolveRssFeed(config))) as Show;
   showInfo.image = (await optimizeImage(showInfo.image, {
     height: 640,
     width: 640
   })) as string;
-
-  showInfoCache = showInfo;
   return showInfo;
-}
+});
 
-let episodesCache: Array<Episode> | null = null;
-
-export async function getAllEpisodes(config?: StarpodConfig) {
-  if (episodesCache) {
-    return episodesCache;
-  }
+export const getAllEpisodes = once(async (config?: StarpodConfig) => {
   let FeedSchema = object({
     items: array(
       object({
@@ -152,10 +182,12 @@ export async function getAllEpisodes(config?: StarpodConfig) {
   });
 
   const feedUrl = await resolveRssFeed(config);
-  const [feed, videos] = await Promise.all([
-    parseRssFeed(feedUrl) as Promise<Show>,
-    fetchFeedVideos(feedUrl)
+  const [feed, xml] = await Promise.all([
+    parseFeedXml(feedUrl),
+    fetchFeedXml(feedUrl)
   ]);
+  const videos = extractVideosByGuid(xml);
+  const people = extractPeopleByGuid(xml);
   let items = parse(FeedSchema, feed).items;
 
   let episodes: Array<Episode> = await Promise.all(
@@ -202,12 +234,12 @@ export async function getAllEpisodes(config?: StarpodConfig) {
               src: audioEnclosure.url,
               type: audioEnclosure.type ?? 'audio/mpeg'
             },
-            video: videos.get(id)
+            video: videos.get(id),
+            people: people.get(id)
           };
         }
       )
   );
 
-  episodesCache = episodes;
   return episodes;
-}
+});

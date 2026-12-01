@@ -1,0 +1,53 @@
+---
+import { ArrowOutIcon } from '../icons';
+
+export interface Props {
+  sponsors: Array<{
+    id: string;
+    img: string | null;
+    name: string;
+    url: string;
+    count: number;
+  }>;
+}
+
+const { sponsors } = Astro.props;
+const svgs = import.meta.glob('/src/img/sponsors/*.svg', {
+  query: '?raw',
+  import: 'default'
+});
+---
+
+<ul class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,22rem),1fr))] gap-3">
+  {
+    sponsors.map((sponsor) => (
+      <li class="ep-reveal">
+        <a
+          class="ep-sponsor halo flex items-center gap-3.5 rounded-card border border-line bg-surface py-3 pr-3 pl-3.5 text-muted no-underline"
+          data-props-for="pointer-local"
+          href={sponsor.url}
+          rel="noopener"
+          target="_blank"
+        >
+          <span class="ep-logo">
+            <Fragment
+              set:html={svgs[`/src/img/sponsors/${sponsor.img}`]?.() ?? ''}
+            />
+          </span>
+          <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span class="text-base leading-5 font-demibold text-ink">{sponsor.name}</span>
+            <span class="person-fact text-sm leading-4.5 font-medium text-muted tabular-nums">
+              {sponsor.count > 1
+                ? `Presented ${sponsor.count} episodes`
+                : 'Presenting this episode'}
+            </span>
+          </span>
+          <span aria-hidden="true" class="ep-pill">
+            Visit
+            <ArrowOutIcon size={14} />
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
