@@ -35,7 +35,7 @@ describe('seek chips', () => {
     expect(attributesOf(fromNotes)).toEqual(expected);
     notes.unmount();
 
-    render(<Transcript episode={episode} paragraphs={[{ start: 3723, text: 'The good part' }]} />);
+    render(<Transcript paragraphs={[{ start: 3723, text: 'The good part' }]} />);
     expect(attributesOf(screen.getByRole('button', { name: 'Play from 1:02:03' }))).toEqual(expected);
 
     const tree = {
@@ -69,7 +69,7 @@ describe('seek chips', () => {
   });
 
   it('keeps the spoken label natural', async () => {
-    render(<Transcript episode={episode} paragraphs={[{ start: 4, text: 'Hi' }]} />);
+    render(<Transcript paragraphs={[{ start: 4, text: 'Hi' }]} />);
     const chip = screen.getByRole('button', { name: 'Play from 0:04' });
     expect(chip).toHaveTextContent('00:00:04');
     expect(chip.className).toContain('tabular-nums');
