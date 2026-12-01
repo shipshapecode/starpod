@@ -78,6 +78,25 @@ test('the card closes from its visible close, and from a swipe down its top', as
   await expect(island).toHaveAttribute('data-state', 'dock');
 });
 
+test('the card opens at its top, however far down it was left', async ({ page }) => {
+  await open(page, VIDEO_EPISODE);
+  await play(page);
+  const island = page.locator('#player');
+  await island.locator('.island-name').click();
+  await expect(island).not.toHaveAttribute('data-moving');
+  await page.mouse.move(200, 400);
+  await page.mouse.wheel(0, 300);
+  await expect.poll(() => island.evaluate((card) => card.scrollTop)).toBeGreaterThan(0);
+  await page.keyboard.press('Escape');
+  await expect(island).toHaveAttribute('data-state', 'dock');
+  await expect(island).not.toHaveAttribute('data-moving');
+  await island.locator('.island-name').click();
+  await expect(island).toHaveAttribute('data-state', 'card');
+  await expect(island).not.toHaveAttribute('data-moving');
+  expect(await island.evaluate((card) => card.scrollTop)).toBe(0);
+  await expect(page.getByRole('button', { name: 'Close the now-playing card', exact: true })).toBeInViewport({ ratio: 1 });
+});
+
 test("a queued episode's remove shows on a touch screen, off its cover", async ({ page }) => {
   await open(page, VIDEO_EPISODE);
   await play(page);

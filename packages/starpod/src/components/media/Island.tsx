@@ -313,6 +313,11 @@ export function go(home: IslandHome) {
     island.dataset.state = to;
     island.setAttribute('data-⚓️-to', `--home-${to}`);
     document.documentElement.dataset.island = to;
+    // The card keeps its scroll through the homes that clip it, so one left
+    // scrolled down would open with its close and grabber out of sight.
+    if (to === 'card') {
+      island.scrollTop = 0;
+    }
     if (station) {
       const end = station.getBoundingClientRect();
       island.style.width = `${end.width}px`;
