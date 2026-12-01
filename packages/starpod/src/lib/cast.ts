@@ -177,6 +177,36 @@ export function matchNames(
 }
 
 /**
+ * Each of `names` with its surest candidate, as `matchNames` scores them, but
+ * a candidate can go to any number of names: every spelling of one person
+ * finds their record. A name whose surest candidates tie stays unmatched.
+ */
+export function matchEach(names: Array<string>, candidates: Array<string>) {
+  return new Map(
+    [...new Set(names)].flatMap((name) => [
+      ...pair([name], candidates, (one, candidate) =>
+        likeness(one, candidate, false)
+      )
+    ])
+  );
+}
+
+/**
+ * The show's first two configured hosts among `names`, matched as the About
+ * page matches them (`matchNames`), each with the transcript voice they wear:
+ * name → 0 or 1.
+ */
+export function hostVoices(hosts: Array<string>, names: Array<string>) {
+  const recordOf = matchNames(hosts, names);
+  return new Map(
+    hosts.slice(0, 2).flatMap((host, voice) => {
+      const name = recordOf.get(host);
+      return name ? [[name, voice] as const] : [];
+    })
+  );
+}
+
+/**
  * Who on a page is speaking: `names` are the people a page shows (however
  * each element names them), `speakers` the playing transcript's. Names that
  * are surely one person ("RobbieTheWagner" on the rail, "Robbie Wagner" on a

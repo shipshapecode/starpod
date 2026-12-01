@@ -17,7 +17,7 @@ import avatar from '../assets/avatar.svg?url';
 import { createDb } from '../db';
 import { HostOrGuest, Person } from '../db/schema';
 import { dasherize } from '../utils/dasherize';
-import { matchNames, type CastPerson } from './cast';
+import { matchEach, type CastPerson } from './cast';
 import { getAllEpisodes } from './rss';
 
 interface Records {
@@ -79,7 +79,7 @@ export function peopleBySlug(): Promise<Map<string, Array<CastPerson>>> {
       fromDatabase(),
       getAllEpisodes()
     ]);
-    const recordOf = matchNames(
+    const recordOf = matchEach(
       episodes.flatMap(
         (episode) => episode.people?.map((person) => person.name) ?? []
       ),

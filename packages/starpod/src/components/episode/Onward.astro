@@ -147,7 +147,12 @@ const pager = [
   let leaving = '';
 
   document.addEventListener('astro:before-preparation', (event) => {
-    leaving = event.from.pathname;
+    // The canonical path, so an episode reached by its number (/123) still
+    // finds its card, which links to its slug.
+    leaving = new URL(
+      document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href ??
+        event.from.href
+    ).pathname;
     name(
       (event.sourceElement as HTMLElement | undefined)?.closest?.<HTMLElement>(
         '[data-ep-card]'

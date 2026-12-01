@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   factGivesCount,
+  hostVoices,
+  matchEach,
   matchNames,
   matchPageNames,
   ordinal,
@@ -236,6 +238,43 @@ describe('matchNames', () => {
     expect(voiceFor('Travis Wagner', cues, cast)).toBe(0);
     expect(voiceFor('Charles William Carpenter III', cues, cast)).toBe(1);
     expect(voiceFor('RobbieTheWagner', cues, cast)).toBeUndefined();
+  });
+});
+
+describe('matchEach', () => {
+  it('gives every spelling of one person their record', () => {
+    const records = matchEach(
+      ['Robbie Wagner', 'RobbieTheWagner', 'Chuck Carpenter'],
+      ['Robbie Wagner', 'Chuck Carpenter', 'Adam Argyle']
+    );
+    expect(Object.fromEntries(records)).toEqual({
+      'Robbie Wagner': 'Robbie Wagner',
+      RobbieTheWagner: 'Robbie Wagner',
+      'Chuck Carpenter': 'Chuck Carpenter'
+    });
+  });
+
+  it('leaves a name that could be either of two records unmatched', () => {
+    const records = matchEach(
+      ['Adam', 'Adam Argyle'],
+      ['Adam Argyle', 'Adam Rackis']
+    );
+    expect(Object.fromEntries(records)).toEqual({
+      'Adam Argyle': 'Adam Argyle'
+    });
+  });
+});
+
+describe('hostVoices', () => {
+  it('gives the first two configured hosts their voices under the names the episodes use', () => {
+    const voices = hostVoices(
+      ['Robbie Wagner', 'Chuck Carpenter', 'Adam Argyle'],
+      ['RobbieTheWagner', 'Chuck Carpenter', 'Adam Argyle', 'Travis Wagner']
+    );
+    expect(Object.fromEntries(voices)).toEqual({
+      RobbieTheWagner: 0,
+      'Chuck Carpenter': 1
+    });
   });
 });
 

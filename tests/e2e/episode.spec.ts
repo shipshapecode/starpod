@@ -994,3 +994,32 @@ test.describe('the stage on phones', () => {
     }
   });
 });
+
+test('going back to an episode left by its number morphs into its card', async ({
+  page
+}) => {
+  await page.goto(
+    '/throwback-frameworks-tailwind-fandom-and-css-with-jhey-tompkins'
+  );
+  const previous = page.locator('.ep-pager-link[rel="prev"]');
+  const slugPath = await previous.getAttribute('href');
+  const number = (await previous.innerText()).match(/Ep (\d+)/)?.[1];
+  expect(number, 'the previous card names its episode number').toBeTruthy();
+
+  await page.evaluate((href) => {
+    const link = document.createElement('a');
+    link.href = href;
+    link.id = 'by-number';
+    link.textContent = 'by number';
+    document.body.append(link);
+  }, `/${number}`);
+  await page.locator('#by-number').dispatchEvent('click');
+  await expect(page).toHaveURL(new RegExp(`/${number}$`));
+
+  await page.goBack();
+  await expect(page).toHaveURL(/jhey-tompkins$/);
+  await expect(
+    page.locator(`[data-ep-card][href="${slugPath}"] .ep-card-art`),
+    'the card for the episode left is named so the stage flies home into it'
+  ).toHaveAttribute('data-ep-named', '');
+});
