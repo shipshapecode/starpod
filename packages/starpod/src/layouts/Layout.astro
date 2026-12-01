@@ -565,15 +565,12 @@ const publicationLinkTag =
     <SpeedInsights />
 
     <script>
-      // The rail's toggle, keys and touch, its flyouts, and the collapsed
-      // rail's travelling tooltip (rail.ts). Holding the divider
-      // (rail-drag.ts) loads when first wanted: pointing at the rail fetches
-      // it, so it is usually there by the time a drag starts.
+      // The rail's divider, toggle, keys and touch, its flyouts, and the
+      // collapsed rail's travelling tooltip (rail.ts).
       import {
         collapsed,
         hideTip,
         hideTipSoon,
-        loadDrag,
         other,
         press,
         root,
@@ -610,9 +607,6 @@ const publicationLinkTag =
           ? el
           : null;
       }
-      const nearRail = (node: EventTarget | null) =>
-        wide.matches &&
-        Boolean((node as Element | null)?.closest?.('.rail, .rail-edge'));
 
       document.addEventListener('pointerdown', (event) => {
         const edge = (event.target as Element).closest<HTMLElement>(
@@ -718,9 +712,6 @@ const publicationLinkTag =
       });
 
       document.addEventListener('pointerover', (event) => {
-        if (nearRail(event.target)) {
-          void loadDrag();
-        }
         const el = tipTarget(event.target);
         if (!el || event.pointerType === 'touch') {
           return;
@@ -813,9 +804,6 @@ const publicationLinkTag =
       // Focus can land mid-way through a flyout closing (it hands focus back
       // to its stack), so the name follows on the next frame.
       document.addEventListener('focusin', (event) => {
-        if (nearRail(event.target)) {
-          void loadDrag();
-        }
         const el = tipTarget(event.target);
         if (el && (event.target as Element).matches(':focus-visible')) {
           requestAnimationFrame(
