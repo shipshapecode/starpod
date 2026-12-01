@@ -417,7 +417,10 @@ const documentLinkTag =
       </h2>
       {
         hasTranscript ? (
-          <div class="ep-clamp-box relative">
+          <div
+            class="ep-clamp-box relative"
+            style={Transcript ? undefined : '--ep-gutter: 5.5rem'}
+          >
             <Schema
               item={{
                 '@context': 'https://schema.org',
@@ -443,21 +446,17 @@ const documentLinkTag =
                 }
               }}
             />
-            {Transcript ? (
-              <MarkdownTranscript
-                client:load
-                episode={playerEpisode}
-                speakers={speakers}
-              >
+            <MarkdownTranscript
+              client:load
+              episode={playerEpisode}
+              speakers={Transcript ? speakers : undefined}
+            >
+              {Transcript ? (
                 <Transcript />
-              </MarkdownTranscript>
-            ) : (
-              <RssTranscript
-                client:load
-                episode={playerEpisode}
-                paragraphs={rssTranscript!}
-              />
-            )}
+              ) : (
+                <RssTranscript paragraphs={rssTranscript!} />
+              )}
+            </MarkdownTranscript>
 
             <button
               class="button-secondary halo ep-more"
