@@ -727,18 +727,27 @@ export function mountBoard(host: HTMLElement): Board {
   }
   const idle = window.requestIdleCallback ?? ((fn: () => void) => window.setTimeout(fn, 200));
   const lean = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
-  // A shelf that failed to load is asked for again when the card is open
-  // (at once if it is), then each time it opens: never in a loop.
+  // A shelf that failed to load is asked for again each time the card
+  // opens: never in a loop.
   let asked = false;
+  // Each opening of a failed card asks only through its own callback: one
+  // left waiting from an earlier opening goes quiet.
+  let opening = 0;
   const failed = signal(false);
   const stopAsking = effect(() => {
-    const due = failed.value || lean ? open() : currentTime.value > 0;
+    const isOpen = open();
+    if (failed.value && !isOpen) {
+      asked = false;
+      opening++;
+    }
+    const due = failed.value || lean ? isOpen : currentTime.value > 0;
     if (asked || !due) {
       return;
     }
     asked = true;
+    const mine = opening;
     idle(() => {
-      if (stopped) {
+      if (stopped || mine !== opening) {
         return;
       }
       void loadShelf().then((ok) => {
@@ -749,8 +758,6 @@ export function mountBoard(host: HTMLElement): Board {
           arrive();
           stopAsking();
         } else {
-          asked = false;
-          // Asked again once the card next opens (not while it is open now).
           failed.value = true;
         }
       });
