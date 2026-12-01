@@ -1,7 +1,7 @@
 /*
   The collapsible sidebar (desktop, ≥1024px), held by one divider: the line
   between the rail and the page is an anchor (--rail-edge) you can drag,
-  fling, double-click or step with the arrow keys (demos/split.html).
+  fling, double-click or step with the arrow keys.
 
   Contract: at rest, <html data-rail="expanded|collapsed"> and --rail-w (the
   rail's width, published where it is read: on the dock and the player's

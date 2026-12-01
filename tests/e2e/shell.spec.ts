@@ -594,6 +594,56 @@ test.describe('desktop rail', () => {
       await expect(page.locator(fly)).toBeHidden();
     }
   });
+
+  // Dragging the divider past the middle re-forms the rail: its pieces leave
+  // their slots to travel, then settle back. How long they stay out, in ms.
+  const reformHold = async (page: Page) => {
+    await page.goto('/');
+    await hydrated(page);
+    await page.evaluate(() => {
+      const rail = document.querySelector<HTMLElement>('.rail')!;
+      const w = window as unknown as { reform: number[] };
+      w.reform = [];
+      new MutationObserver(() => w.reform.push(performance.now())).observe(
+        rail,
+        { attributeFilter: ['data-reforming'] }
+      );
+    });
+    const y = 450;
+    await page.mouse.move(await edgeX(page), y);
+    await page.mouse.down();
+    await page.mouse.move(120, y, { steps: 4 });
+    await page.waitForFunction(
+      () => (window as unknown as { reform: number[] }).reform.length >= 2,
+      undefined,
+      { timeout: 3000 }
+    );
+    await page.mouse.up();
+    const [out, back] = await page.evaluate(
+      () => (window as unknown as { reform: number[] }).reform
+    );
+    return back! - out!;
+  };
+
+  // Wall-clock holds: headless WebKit and Firefox frame too unevenly (two
+  // idle frames can take over 500ms) for the reduced-motion bound to mean
+  // anything there. slomo() itself is unit tested.
+  test('a re-form holds its pieces out while they travel', async ({
+    page,
+    browserName
+  }) => {
+    test.skip(browserName !== 'chromium', 'frame timing is only steady in Chromium');
+    expect(await reformHold(page)).toBeGreaterThan(600);
+  });
+
+  test.describe('with reduced motion', () => {
+    test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
+    test('a re-form settles at once', async ({ page, browserName }) => {
+      test.skip(browserName !== 'chromium', 'frame timing is only steady in Chromium');
+      expect(await reformHold(page)).toBeLessThan(200);
+    });
+  });
 });
 
 test.describe('rail popovers', () => {
