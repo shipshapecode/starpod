@@ -166,9 +166,6 @@ function createElement(): HTMLVideoElement {
 
   video.addEventListener('timeupdate', () => {
     currentTime.value = video.currentTime;
-    // Only the episode whose source is ready owns the playhead: a source
-    // being reset reads 0, which is no one's progress.
-    const id = currentEpisode.value?.id;
     if (Math.abs(video.currentTime - lastSaved) > 5) {
       saveProgress();
     }

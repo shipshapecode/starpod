@@ -1222,7 +1222,7 @@ button.ep-person-who:focus-visible::after {
   transition: scale 300ms var(--ease-out);
 }
 
-/* ---------- The stage, split (episode/split.ts, demos/split.html) ---------- */
+/* ---------- The stage, split (episode/split.ts) ---------- */
 
 /* One divider is the only anchor: the picture's side spans from the stage's
    leading edge to it, the transcript from it to the trailing edge
