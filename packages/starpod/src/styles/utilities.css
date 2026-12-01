@@ -119,12 +119,6 @@
   animation-range: --value([*]);
 }
 
-@utility scroll-target-group {
-  scroll-target-group: auto;
-}
-
-@custom-variant target-current (&:target-current);
-
 /* ---------- View transitions ----------
    The ::view-transition-* rules hang off the root and stay CSS. */
 @utility vt-name-* {

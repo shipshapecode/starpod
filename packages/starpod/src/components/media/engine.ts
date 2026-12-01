@@ -318,7 +318,7 @@ async function loadSource(
         return;
       }
       if (HlsClass?.isSupported()) {
-        hls = new HlsClass({ startPosition: startAt });
+        hls = new HlsClass({ startPosition: startAt, capLevelToPlayerSize: true });
         hls.on(HlsClass.Events.ERROR, (_event, data) => data.fatal && recover(source));
         hls.loadSource(episode.video.src);
         hls.attachMedia(video);
