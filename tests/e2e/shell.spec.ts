@@ -822,6 +822,27 @@ test.describe('search palette', () => {
     expect(asked).toEqual(['/api/palette.json']);
   });
 
+  test('opens with ⌘K pressed before it has hydrated', async ({ page }) => {
+    // The palette hydrates once the page is idle; hold it back until the
+    // shortcut has been pressed.
+    let loaded!: () => void;
+    const held = new Promise<void>((done) => (loaded = done));
+    await page.route(/SearchDialog\.tsx/, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.keyboard.press('ControlOrMeta+k');
+    await expect(
+      page.locator('astro-island[component-url*="SearchDialog"][ssr]')
+    ).toBeAttached();
+    loaded();
+    await expect(
+      page.getByRole('dialog', { name: 'Search episodes' })
+    ).toBeVisible();
+    await expect(page.getByPlaceholder('Search episodes...')).toBeFocused();
+  });
+
   test('opens from the rail, filters, and returns focus on close', async ({
     page
   }) => {

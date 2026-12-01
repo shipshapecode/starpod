@@ -1,4 +1,5 @@
 import {
+  act,
   render,
   screen,
   fireEvent,
@@ -15,6 +16,7 @@ import {
   afterEach
 } from 'vitest';
 import SearchDialog from 'starpod/src/components/SearchDialog';
+import 'starpod/src/components/search-shortcut';
 import { isSearchOpen } from 'starpod/src/components/state';
 import { navigate } from 'astro:transitions/client';
 
@@ -96,7 +98,9 @@ describe('SearchDialog', () => {
     render(<FreshDialog />);
     expect(global.fetch).not.toHaveBeenCalled();
 
-    fireEvent.keyDown(document, { key: 'k', metaKey: true });
+    act(() => {
+      freshOpen.value = true;
+    });
     const input = await screen.findByPlaceholderText('Search episodes...');
     expect(global.fetch).toHaveBeenCalledTimes(1);
     fireEvent.input(input, { target: { value: 'Different' } });

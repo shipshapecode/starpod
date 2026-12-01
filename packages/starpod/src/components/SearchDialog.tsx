@@ -8,7 +8,7 @@ import {
 } from 'preact/hooks';
 import { navigate } from 'astro:transitions/client';
 import { flipFrom, layoutRect, nudge, reducedMotion } from '../motion/propflip';
-import { isSearchOpen, islandAt, islandBack } from './state';
+import { isSearchOpen } from './state';
 import { personFact } from '../lib/cast';
 import { loadPaletteEpisodes, type PaletteEpisode } from './palette-episodes';
 import { matchesWords } from './explorer/query';
@@ -253,26 +253,6 @@ export default function SearchDialog({
   // life, always reading the latest results and selection.
   const handleKeyDown = useRef((_e: KeyboardEvent) => {});
   handleKeyDown.current = (e: KeyboardEvent) => {
-    // Open search with cmd+k or ctrl+k
-    if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-      e.preventDefault();
-      // The now-playing card is a modal that leaves the rest of the page
-      // inert: the shortcut closes it first (the island's own way home,
-      // loaded lazily so the palette doesn't carry the player), then opens
-      // the palette on the next frame. The island lifts inert only once it
-      // has landed, but a modal <dialog> escapes its ancestors' inert, so
-      // the palette takes typing at once.
-      if (!isSearchOpen.value && islandAt.value === 'card') {
-        void import('./media/Island').then(({ go }) => {
-          go(islandBack.value);
-          requestAnimationFrame(() => (isSearchOpen.value = true));
-        });
-        return;
-      }
-      isSearchOpen.value = !isSearchOpen.value;
-      return;
-    }
-
     // Close on escape
     if (e.key === 'Escape' && isSearchOpen.value) {
       e.preventDefault();
