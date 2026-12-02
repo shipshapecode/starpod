@@ -29,24 +29,28 @@ export async function getEpisodeCues(
 }
 
 /**
- * Start downloading the feed transcripts the build will render: those of the
- * episodes with no markdown transcript in the site's content collection.
+ * Start downloading the feed transcripts the build will read: those of the
+ * episodes whose timed lines `getEpisodeCues` can't take from a markdown
+ * transcript. Server-only.
  */
 export async function prefetchFeedTranscripts(
   episodes: Array<Episode>
 ): Promise<void> {
-  let local: Set<string>;
+  let timed: Set<string>;
   try {
-    local = new Set(
-      (await getCollection('transcripts')).map((entry) => entry.id)
+    const entries = await getCollection('transcripts');
+    timed = new Set(
+      entries
+        .filter((entry) => entry.body && parseMarkdownCues(entry.body).length)
+        .map((entry) => entry.id)
     );
   } catch {
-    local = new Set();
+    timed = new Set();
   }
   prefetchTranscripts(
     episodes.filter(
       ({ episodeNumber }) =>
-        !episodeNumber || episodeNumber === 'Bonus' || !local.has(episodeNumber)
+        !episodeNumber || episodeNumber === 'Bonus' || !timed.has(episodeNumber)
     )
   );
 }
