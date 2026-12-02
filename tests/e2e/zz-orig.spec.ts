@@ -6,7 +6,7 @@ for (const [form, viewport] of [
 ] as const) {
   test(`orig ${form}`, async ({ page }, info) => {
     test.skip(info.project.name !== 'webkit');
-    test.setTimeout(400000);
+    test.setTimeout(900000);
     await page.setViewportSize(viewport);
     await page.addInitScript(() => {
       const w = window as any;
@@ -27,16 +27,32 @@ for (const [form, viewport] of [
       wrap(window, 'scrollBy');
       wrap(window, 'scrollTo');
       wrap(Element.prototype, 'scrollIntoView');
-      let lastY = -1;
+      let last = '';
+      const box = (sel: string) => {
+        const el = document.querySelector(sel);
+        if (!el) return '-';
+        const r = el.getBoundingClientRect();
+        return `${Math.round(r.top + scrollY)}+${Math.round(r.height)}`;
+      };
       const tick = () => {
-        if (Math.round(scrollY) !== lastY) {
-          lastY = Math.round(scrollY);
-          const bar = document.querySelector('.ep-bar')?.getBoundingClientRect();
-          w.__calls.push(`${t()} frame y=${lastY} h=${document.documentElement.scrollHeight} barB=${bar && Math.round(bar.bottom)}`);
+        const bar = document.querySelector('.ep-bar')?.getBoundingClientRect();
+        const parts = ['.stage, .ep-stage, main > :first-child', '.ep-bar', '#notes', '#people', '#sponsors', '#transcript', '#more'].map(box).join(' ');
+        const line = `y=${Math.round(scrollY)} h=${document.documentElement.scrollHeight} barB=${bar && Math.round(bar.bottom)} | ${parts}`;
+        if (line !== last) {
+          last = line;
+          w.__calls.push(`${t()} frame ${line}`);
         }
         requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
+      new MutationObserver((ms) => {
+        for (const m of ms) {
+          const el = m.target as Element;
+          if (el.closest?.('#notes, #people, #sponsors, .ep-bar') || (m.type === 'childList' && el.tagName === 'ASTRO-ISLAND')) {
+            w.__calls.push(`${t()} mut ${m.type} ${m.attributeName ?? ''} <${el.tagName?.toLowerCase()} ${(el.className || '').toString().slice(0, 30)}>`);
+          }
+        }
+      }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'data-docked', 'ssr', 'data-truncated'] });
       addEventListener('scrollend', () => w.__calls.push(`${t()} scrollend y=${Math.round(scrollY)}`));
       addEventListener('pageshow', (e) => w.__calls.push(`${t()} pageshow persisted=${(e as PageTransitionEvent).persisted}`));
       document.addEventListener('astro:page-load', () => w.__calls.push(`${t()} astro:page-load y=${Math.round(scrollY)}`));
@@ -74,7 +90,20 @@ for (const [form, viewport] of [
           })
           .toBe('under the bar');
       } catch (e) {
-        const calls = await page.evaluate(() => (window as any).__calls).catch(() => ['(no calls)']);
+        const t0 = Date.now();
+        let late = 'STILL-OFF';
+        const seen: number[] = [];
+        while (Date.now() - t0 < 30000) {
+          const before = await underBar(href);
+          await page.waitForTimeout(400);
+          const after = await underBar(href);
+          seen.push(after);
+          if (after === before && Math.abs(after - 16) <= 1) {
+            late = `LATE-OK after ${((Date.now() - t0) / 1000).toFixed(1)}s more`;
+            break;
+          }
+        }
+        const calls = [`${late} seen=${seen.join(',')}`, ...(await page.evaluate(() => (window as any).__calls).catch(() => ['(no calls)']))];
         fails++;
         traces.push(`FAIL ${form} ${href} ${String(e).match(/Received: .*/)?.[0]}\n${calls.join('\n')}\nEND`);
       }
@@ -84,6 +113,15 @@ for (const [form, viewport] of [
     const hrefs = await nav.getByRole('link').evaluateAll((links) => links.map((l) => l.getAttribute('href')!));
     for (const href of hrefs) {
       await page.goto('/239');
+      await nav.locator(`a[href="${href}"]`).click();
+      await settled(href);
+    }
+    for (const href of [...hrefs].reverse()) {
+      await nav.locator(`a[href="${href}"]`).click();
+      await settled(href);
+    }
+    await page.locator('.transcript-section .ep-more').click();
+    for (const href of ['#more', '#notes', '#more']) {
       await nav.locator(`a[href="${href}"]`).click();
       await settled(href);
     }
