@@ -25,6 +25,15 @@ async function play(page: Page) {
     .toBeGreaterThan(from);
 }
 
+// For tests of the island itself: the episode is in the player, paused, so
+// nothing waits on the video's network or its decoding.
+async function start(page: Page) {
+  await page.locator('.stage[data-variant="page"] .stage-play').click();
+  const island = page.locator('#player');
+  await island.getByRole('button', { name: 'Pause', exact: true }).click();
+  await expect(island.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
+}
+
 test("the picture plays in the dock, clear of the transcript's seek chips", async ({ page }) => {
   await open(page, VIDEO_EPISODE);
   await play(page);
@@ -49,7 +58,7 @@ test("the picture plays in the dock, clear of the transcript's seek chips", asyn
 
 test('the card closes from its visible close, and from a swipe down its top', async ({ page }) => {
   await open(page, VIDEO_EPISODE);
-  await play(page);
+  await start(page);
   const island = page.locator('#player');
   await island.locator('.island-name').click();
   await expect(island).toHaveAttribute('data-state', 'card');
@@ -80,7 +89,7 @@ test('the card closes from its visible close, and from a swipe down its top', as
 
 test('the card opens at its top, however far down it was left', async ({ page }) => {
   await open(page, VIDEO_EPISODE);
-  await play(page);
+  await start(page);
   const island = page.locator('#player');
   await island.locator('.island-name').click();
   await expect(island).not.toHaveAttribute('data-moving');
@@ -99,7 +108,7 @@ test('the card opens at its top, however far down it was left', async ({ page })
 
 test("a queued episode's remove shows on a touch screen, off its cover", async ({ page }) => {
   await open(page, VIDEO_EPISODE);
-  await play(page);
+  await start(page);
   const island = page.locator('#player');
   await island.locator('.island-name').click();
   await expect(island).not.toHaveAttribute('data-moving');
