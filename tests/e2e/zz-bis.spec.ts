@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-// Which part of the landing trace hides the WebKit mislanding: a page-wide
-// rAF loop, or reading scrollY around each scroll call?
+// Do the landings still miss with the reveal animations off?
 const variants = {
   plain: () => {},
   noreveal: () => {
@@ -10,9 +9,6 @@ const variants = {
       style.textContent = '.ep-reveal, .ep-grow { animation: none !important; }';
       document.head.append(style);
     });
-  }
-};
-    }
   }
 };
 
