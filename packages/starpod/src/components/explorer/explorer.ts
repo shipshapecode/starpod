@@ -2252,9 +2252,12 @@ export function startExplorer() {
   // Measured in a frame, never in the scroll event itself: Chromium moves
   // anchored boxes for a scroll a frame later, and read early the marker
   // shows a gap that isn't there. A new fix is taken only once two frames
-  // in a row agree on it.
+  // in a row agree on it, until the browser has shown a gap that lasts:
+  // from then on its gaps are real, and each is taken in the frame it shows,
+  // before it is painted, so the parts never trail the page as it scrolls.
   let mendFrame = 0;
   let pendingFix: number | null = null;
+  let gapsLast = false;
   function mendAnchors() {
     cancelAnimationFrame(mendFrame);
     mendFrame = requestAnimationFrame(measureAnchors);
@@ -2274,7 +2277,7 @@ export function startExplorer() {
       pendingFix = null;
       return;
     }
-    if (pendingFix !== fix) {
+    if (!gapsLast && pendingFix !== fix) {
       pendingFix = fix;
       mendAnchors();
       return;
@@ -2282,6 +2285,7 @@ export function startExplorer() {
     pendingFix = null;
     anchorFix = fix;
     if (fix) {
+      gapsLast = true;
       stage.style.setProperty('--xp-cu-fix', `${fix}px`);
     } else {
       stage.style.removeProperty('--xp-cu-fix');
