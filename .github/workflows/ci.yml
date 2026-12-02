@@ -98,7 +98,7 @@ jobs:
         if: steps.playwright-cache.outputs.cache-hit == 'true'
         run: pnpm exec playwright install-deps ${{ matrix.project }}
       - name: Run Playwright tests
-        run: pnpm exec playwright test --project=${{ matrix.project }} tests/e2e/zz-trace.spec.ts --repeat-each=25 --retries=0 --reporter=line
+        run: pnpm exec playwright test --project=${{ matrix.project }} tests/e2e/zz-bis.spec.ts --repeat-each=30 --retries=0 --workers=4 --reporter=line
         env:
           ASTRO_DB_REMOTE_URL: ${{ secrets.ASTRO_DB_REMOTE_URL }}
           ASTRO_DB_APP_TOKEN: ${{ secrets.ASTRO_DB_APP_TOKEN }}
