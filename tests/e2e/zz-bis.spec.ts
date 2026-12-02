@@ -4,22 +4,14 @@ import { expect, test } from '@playwright/test';
 // rAF loop, or reading scrollY around each scroll call?
 const variants = {
   plain: () => {},
-  raf: () => {
-    const tick = () => requestAnimationFrame(tick);
-    requestAnimationFrame(tick);
-  },
-  reads: () => {
-    for (const [obj, name] of [
-      [window, 'scrollBy'],
-      [Element.prototype, 'scrollIntoView']
-    ] as const) {
-      const orig = (obj as any)[name];
-      (obj as any)[name] = function (this: unknown, ...args: unknown[]) {
-        void scrollY;
-        const r = orig.apply(this, args);
-        void scrollY;
-        return r;
-      };
+  noreveal: () => {
+    document.addEventListener('DOMContentLoaded', () => {
+      const style = document.createElement('style');
+      style.textContent = '.ep-reveal, .ep-grow { animation: none !important; }';
+      document.head.append(style);
+    });
+  }
+};
     }
   }
 };
@@ -56,7 +48,13 @@ for (const variant of Object.keys(variants) as (keyof typeof variants)[]) {
             break;
           }
         }
-        results.push(`${href}:${ok ? 'ok' : last}`);
+        const detail = ok
+          ? ''
+          : await page.evaluate((href) => {
+              const h = document.querySelector(`${href} h2`);
+              return `(y=${Math.round(scrollY)} h2translate=${h && getComputedStyle(h).translate} h2top=${h && Math.round(h.getBoundingClientRect().top)})`;
+            }, href);
+        results.push(`${href}:${ok ? 'ok' : last + detail}`);
       }
       console.log(`BIS ${variant} ${form} ${results.join(' ')}`);
       expect(results.every((r) => r.endsWith(':ok')), results.join(' ')).toBe(true);
