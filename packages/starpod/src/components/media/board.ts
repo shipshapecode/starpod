@@ -710,9 +710,10 @@ export function mountBoard(host: HTMLElement): Board {
   // The board is always current (every change renders it, open or not), so
   // opening the card only flips. The shelf is fetched and drawn ahead of
   // time, on idle once something has actually played (its clock has moved),
-  // while the card is parked; when the visitor asks to save data, only once
-  // the card first opens. Should it arrive with the card open, it waits for
-  // the island to land, then its covers fade in one after another.
+  // while the card is parked, and at the latest when the card first opens
+  // (only then, when the visitor asks to save data). Should it arrive with
+  // the card open, it waits for the island to land, then its covers fade in
+  // one after another.
   let stopped = false;
   function arrive() {
     if (stopped) {
@@ -740,7 +741,7 @@ export function mountBoard(host: HTMLElement): Board {
       asked = false;
       opening++;
     }
-    const due = failed.value || lean ? isOpen : currentTime.value > 0;
+    const due = isOpen || (!failed.value && !lean && currentTime.value > 0);
     if (asked || !due) {
       return;
     }
