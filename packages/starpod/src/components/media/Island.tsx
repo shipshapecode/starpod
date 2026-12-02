@@ -854,9 +854,14 @@ export default function Island() {
   const bar = floating && at !== 'card' && <PipBar episode={episode} href={href} />;
 
   // Clicking the island's body (not one of its controls) opens or closes the card.
+  // Read from the click's path, not its target: Play's glyph re-renders on
+  // its own click, so by the time the click reaches the island its target
+  // has left the button.
   const onBody = (event: MouseEvent) => {
-    const hit = event.target as Element;
-    if (!hit.closest('button, a, input, label, select, .island-scrub, .island-queue, .island-station, .island-more, .island-grab')) {
+    const path = event.composedPath();
+    const inside = path.slice(0, path.indexOf(event.currentTarget as EventTarget));
+    const control = 'button, a, input, label, select, .island-scrub, .island-queue, .island-station, .island-more, .island-grab';
+    if (!inside.some((el) => el instanceof Element && el.matches(control))) {
       toggleCard();
     }
   };
