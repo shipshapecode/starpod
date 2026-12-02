@@ -1,12 +1,19 @@
 import { expect, test } from '@playwright/test';
 
-// Do the landings still miss with the reveal animations off?
+// Do the landings still miss when the reveals, or the page, cannot anchor scrolling?
 const variants = {
   plain: () => {},
-  noreveal: () => {
+  revealNoAnchor: () => {
     document.addEventListener('DOMContentLoaded', () => {
       const style = document.createElement('style');
-      style.textContent = '.ep-reveal, .ep-grow { animation: none !important; }';
+      style.textContent = '.ep-reveal { overflow-anchor: none; }';
+      document.head.append(style);
+    });
+  },
+  rootNoAnchor: () => {
+    document.addEventListener('DOMContentLoaded', () => {
+      const style = document.createElement('style');
+      style.textContent = ':root { overflow-anchor: none; }';
       document.head.append(style);
     });
   }
