@@ -19,7 +19,7 @@ import starpodConfig from 'virtual:starpod/config';
 import Layout from '../layouts/Layout.astro';
 import '../styles/episode.css';
 import { factGivesCount, matchNames, personFact, sortCast } from '../lib/cast';
-import { getEpisodeCues } from '../lib/episode-cues';
+import { getEpisodeCues, prefetchFeedTranscripts } from '../lib/episode-cues';
 import { optimizeImage } from '../lib/optimize-episode-image';
 import { faceOf, peopleBySlug } from '../lib/people';
 import { getAllEpisodes, getShowInfo, type Episode } from '../lib/rss';
@@ -35,6 +35,7 @@ const show = await getShowInfo();
 
 export async function getStaticPaths() {
   const allEpisodes = await getAllEpisodes();
+  void prefetchFeedTranscripts(allEpisodes);
 
   return allEpisodes.flatMap((episode) => {
     return [

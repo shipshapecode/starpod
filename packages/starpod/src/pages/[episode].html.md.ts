@@ -3,11 +3,13 @@ import type { APIRoute } from 'astro';
 
 import { cleanTranscript, generateEpisodeMarkdown } from '../lib/llms';
 import { getAllEpisodes, getShowInfo } from '../lib/rss';
+import { prefetchFeedTranscripts } from '../lib/episode-cues';
 import { getRssTranscriptText } from '../lib/transcript';
 import starpodConfig from 'virtual:starpod/config';
 
 export async function getStaticPaths() {
   const allEpisodes = await getAllEpisodes();
+  void prefetchFeedTranscripts(allEpisodes);
 
   return allEpisodes.flatMap((episode) => {
     return [
