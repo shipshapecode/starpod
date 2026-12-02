@@ -882,7 +882,11 @@ test.describe('search palette', () => {
     await expect(island).toBeAttached();
     await page.keyboard.press('2');
     await expect(island).toHaveAttribute('data-state', 'card');
-    await expect(page.locator('body > [inert]').first()).toBeAttached();
+    // The page goes inert once the island lands, 0.95s on, but that timer
+    // waits out the frame in progress: in CI's software-rendered WebKit,
+    // with the video flying into the card, one frame has taken over 6s.
+    const landed = { timeout: 10_000 };
+    await expect(page.locator('body > [inert]').first()).toBeAttached(landed);
 
     // The card is modal: the rail's [ belongs to the page behind it, even
     // from one of the card's buttons (focus starts on its home radio, where
@@ -906,7 +910,9 @@ test.describe('search palette', () => {
     await input.fill('css');
     await expect(page.getByRole('option').first()).toContainText(/css/i);
     // And once it has landed, nothing on the page is left inert.
-    await expect.poll(() => page.locator('body > [inert]').count()).toBe(0);
+    await expect
+      .poll(() => page.locator('body > [inert]').count(), landed)
+      .toBe(0);
   });
 
   test('lands with its contents at their own size, where clicks find them', async ({
@@ -959,6 +965,15 @@ test.describe('search palette', () => {
   test('opens from the collapsed rail with ⌘K and goes to the chosen episode', async ({
     page
   }) => {
+    // On the dev server the router loads the next page in a hidden frame and
+    // waits for its load event, which waits for its images: each remote one
+    // fetched and resized by the dev server, where one has hung past 15s.
+    await page.route(/\/_image\?href=https?%3A/, (route) =>
+      route.fulfill({
+        contentType: 'image/svg+xml',
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>'
+      })
+    );
     await page.goto('/');
     await hydrated(page);
     await toggle(page).click();
