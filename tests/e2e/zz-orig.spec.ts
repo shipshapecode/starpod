@@ -60,6 +60,7 @@ for (const [form, viewport] of [
         return Math.round(top - bar.bottom);
       }, href);
     let fails = 0;
+    const traces: string[] = [];
     let runs = 0;
     const settled = async (href: string) => {
       runs++;
@@ -75,7 +76,7 @@ for (const [form, viewport] of [
       } catch (e) {
         const calls = await page.evaluate(() => (window as any).__calls).catch(() => ['(no calls)']);
         fails++;
-        console.log(`FAIL ${form} ${href} ${String(e).match(/Received: .*/)?.[0]}\n${calls.join('\n')}\nEND`);
+        traces.push(`FAIL ${form} ${href} ${String(e).match(/Received: .*/)?.[0]}\n${calls.join('\n')}\nEND`);
       }
     };
     for (let round = 0; round < 3; round++) {
@@ -87,6 +88,6 @@ for (const [form, viewport] of [
       await settled(href);
     }
     }
-    console.log(`SUMMARY ${form} ${fails}/${runs} failed`);
+    expect(fails, `SUMMARY ${form} ${fails}/${runs} failed\n${traces.join('\n')}`).toBe(0);
   });
 }
