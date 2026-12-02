@@ -811,11 +811,12 @@ test.describe('search palette', () => {
     for (const path of ['/about', '/']) {
       await page.goto(path);
       await hydrated(page);
-      await page.waitForLoadState('networkidle');
     }
     expect(asked).toEqual([]);
 
+    const loaded = page.waitForResponse(/\/api\/palette\.json/);
     await page.keyboard.press('ControlOrMeta+k');
+    expect((await loaded).ok()).toBe(true);
     const input = page.getByPlaceholder('Search episodes...');
     await input.fill('css');
     await expect(page.getByRole('option').first()).toContainText(/css/i);
