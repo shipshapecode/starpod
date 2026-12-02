@@ -19,7 +19,7 @@ afterEach(() => {
 describe('prefetchFeedTranscripts', () => {
   it('downloads only the feed transcripts no timed markdown transcript replaces', async () => {
     vi.stubEnv('DEV', false);
-    const fetchMock = vi.fn(async () => ({
+    const fetchMock = vi.fn(async (_url: string) => ({
       ok: true,
       text: async () => '',
       headers: { get: () => null }
