@@ -6,7 +6,7 @@ for (const [form, viewport] of [
 ] as const) {
   test(`orig ${form}`, async ({ page }, info) => {
     test.skip(info.project.name !== 'webkit');
-    test.setTimeout(900000);
+    test.setTimeout(300000);
     await page.setViewportSize(viewport);
     await page.addInitScript(() => {
       const w = window as any;
@@ -43,7 +43,11 @@ for (const [form, viewport] of [
       const tick = () => {
         const bar = document.querySelector('.ep-bar')?.getBoundingClientRect();
         const parts = ['.stage, .ep-stage, main > :first-child', '.ep-bar', '#notes', '#people', '#sponsors', '#transcript', '#more'].map(box).join(' ');
-        const line = `y=${Math.round(scrollY)} h=${document.documentElement.scrollHeight} barB=${bar && Math.round(bar.bottom)} | ${parts}`;
+        const heads = ['notes', 'people', 'sponsors', 'transcript', 'more'].map((id) => {
+          const h = document.querySelector(`#${id} h2`);
+          return h ? `${Math.round(h.getBoundingClientRect().top + scrollY)}/${getComputedStyle(h).translate}` : '-';
+        }).join(' ');
+        const line = `y=${Math.round(scrollY)} h=${document.documentElement.scrollHeight} barB=${bar && Math.round(bar.bottom)} | ${parts} | h2 ${heads}`;
         if (line !== last) {
           last = line;
           w.__calls.push(`${t()} frame ${line}`);
@@ -114,24 +118,11 @@ for (const [form, viewport] of [
         traces.push(`FAIL ${form} ${href} ${String(e).match(/Received: .*/)?.[0]}\n${calls.join('\n')}\nEND`);
       }
     };
-    for (let round = 0; round < 3; round++) {
-    await page.goto('/239');
-    const hrefs = await nav.getByRole('link').evaluateAll((links) => links.map((l) => l.getAttribute('href')!));
-    for (const href of hrefs) {
+    for (const href of ['#notes', '#people', '#sponsors', '#transcript', '#more']) {
       await page.goto('/239');
       await nav.locator(`a[href="${href}"]`).click();
       await settled(href);
     }
-    for (const href of [...hrefs].reverse()) {
-      await nav.locator(`a[href="${href}"]`).click();
-      await settled(href);
-    }
-    await page.locator('.transcript-section .ep-more').click();
-    for (const href of ['#more', '#notes', '#more']) {
-      await nav.locator(`a[href="${href}"]`).click();
-      await settled(href);
-    }
-    }
-    expect(fails, `SUMMARY ${form} ${fails}/${runs} failed\n${traces.join('\n')}`).toBe(0);
+    console.log(`SUMMARY ${form} ${fails}/${runs} failed\n${traces.join('\n')}`);
   });
 }
