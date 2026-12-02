@@ -119,7 +119,7 @@ connection is configured in `src/db/index.ts`.
   referenced by the feed's `<podcast:transcript>` tag (fetched/parsed in
   `src/lib/transcript.ts`). Both sources are rendered on the server, with
   timestamp chips that seek the player through one delegated handler in the
-  `episode/MarkdownTranscript` island: RSS paragraphs via the static
+  `episode/InteractiveTranscript` island: RSS paragraphs via the static
   `episode/Transcript` component, and markdown `[HH:MM:SS]` timestamps via the
   `rehype-transcript-timestamps` plugin (registered by the integration in
   `src/index.ts`). Note: changing that rehype plugin needs a dev server
