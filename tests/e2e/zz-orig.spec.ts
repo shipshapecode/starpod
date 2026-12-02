@@ -27,6 +27,12 @@ for (const [form, viewport] of [
       wrap(window, 'scrollBy');
       wrap(window, 'scrollTo');
       wrap(Element.prototype, 'scrollIntoView');
+      wrap(window, 'scroll');
+      wrap(HTMLElement.prototype, 'focus');
+      addEventListener('scroll', () => {
+        const vv = window.visualViewport;
+        w.__calls.push(`${t()} scroll y=${Math.round(scrollY)} vv=${vv && Math.round(vv.offsetTop)}/${vv && Math.round(vv.pageTop)}`);
+      }, { passive: true });
       let last = '';
       const box = (sel: string) => {
         const el = document.querySelector(sel);
