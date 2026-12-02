@@ -9,13 +9,6 @@ const variants = {
       style.textContent = '.ep-reveal { overflow-anchor: none; }';
       document.head.append(style);
     });
-  },
-  rootNoAnchor: () => {
-    document.addEventListener('DOMContentLoaded', () => {
-      const style = document.createElement('style');
-      style.textContent = ':root { overflow-anchor: none; }';
-      document.head.append(style);
-    });
   }
 };
 
@@ -24,8 +17,7 @@ for (const variant of Object.keys(variants) as (keyof typeof variants)[]) {
     ['portrait', { width: 412, height: 839 }],
     ['landscape', { width: 839, height: 412 }]
   ] as const) {
-    test(`${variant} ${form}`, async ({ page }, info) => {
-      test.skip(info.project.name !== 'webkit');
+    test(`${variant} ${form}`, async ({ page }) => {
       test.slow();
       await page.setViewportSize(viewport);
       await page.addInitScript(variants[variant]);
@@ -59,7 +51,7 @@ for (const variant of Object.keys(variants) as (keyof typeof variants)[]) {
             }, href);
         results.push(`${href}:${ok ? 'ok' : last + detail}`);
       }
-      console.log(`BIS ${variant} ${form} ${results.join(' ')}`);
+      console.log(`BIS ${test.info().project.name} ${variant} ${form} ${results.join(' ')}`);
       expect(results.every((r) => r.endsWith(':ok')), results.join(' ')).toBe(true);
     });
   }
