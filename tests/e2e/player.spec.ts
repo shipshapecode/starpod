@@ -1,7 +1,13 @@
+import { fileURLToPath } from 'node:url';
+
 import { expect, test, type Page } from '@playwright/test';
 
 // Episode 260 has video; episode 120 is audio only.
 const VIDEO_EPISODE = '/will-ai-kill-us-all-jev-says-87';
+// Five minutes of silence, to stand in for an episode's audio.
+const QUIET_MP3 = fileURLToPath(
+  new URL('./fixtures/quiet-5min.mp3', import.meta.url)
+);
 
 const media = (page: Page) => page.locator('video.starpod-media');
 const home = (page: Page) =>
@@ -143,6 +149,12 @@ test('an audio episode docks its artwork in the player and plays Up next when it
   browserName
 }) => {
   test.skip(noAudioOutput(browserName), "CI's Firefox has no audio output");
+  // The episode's own MP3 runs an hour, and Linux WebKit downloads its way
+  // through it to reach the end, which on CI's network can outlast the wait
+  // below. A short local file stands in.
+  await page.route(/\.mp3(\?|$)/, (route) =>
+    route.fulfill({ path: QUIET_MP3, contentType: 'audio/mpeg' })
+  );
   // Queue an episode from its own page; the queue outlives the visit.
   await open(page, VIDEO_EPISODE);
   await page.getByRole('button', { name: 'Up next' }).click();
