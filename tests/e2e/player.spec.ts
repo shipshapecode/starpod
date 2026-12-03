@@ -1,7 +1,13 @@
+import { readFileSync } from 'node:fs';
+
 import { expect, test, type Page } from '@playwright/test';
 
 // Episode 260 has video; episode 120 is audio only.
 const VIDEO_EPISODE = '/will-ai-kill-us-all-jev-says-87';
+// Five minutes of silence, to stand in for an episode's audio.
+const QUIET_MP3 = readFileSync(
+  new URL('./fixtures/quiet-5min.mp3', import.meta.url)
+);
 
 const media = (page: Page) => page.locator('video.starpod-media');
 const home = (page: Page) =>
@@ -143,6 +149,29 @@ test('an audio episode docks its artwork in the player and plays Up next when it
   browserName
 }) => {
   test.skip(noAudioOutput(browserName), "CI's Firefox has no audio output");
+  // The episode's own MP3 runs an hour, and Linux WebKit downloads its way
+  // through it to reach the end, which on CI's network can outlast the wait
+  // below. A short local file stands in.
+  await page.route(/\.mp3(\?|$)/, (route) => {
+    // Served in byte ranges, as a CDN would: Chromium cannot seek to the
+    // end of a file sent whole.
+    const range = /bytes=(\d+)-(\d*)/.exec(
+      route.request().headers().range ?? ''
+    );
+    const start = range ? Number(range[1]) : 0;
+    const end = range?.[2] ? Number(range[2]) : QUIET_MP3.length - 1;
+    return route.fulfill({
+      status: range ? 206 : 200,
+      contentType: 'audio/mpeg',
+      headers: {
+        'accept-ranges': 'bytes',
+        ...(range && {
+          'content-range': `bytes ${start}-${end}/${QUIET_MP3.length}`
+        })
+      },
+      body: QUIET_MP3.subarray(start, end + 1)
+    });
+  });
   // Queue an episode from its own page; the queue outlives the visit.
   await open(page, VIDEO_EPISODE);
   await page.getByRole('button', { name: 'Up next' }).click();
