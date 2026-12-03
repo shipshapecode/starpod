@@ -29,5 +29,6 @@ test-results/
 .DS_Store
 package-lock.json
 
-# Impeccable hook cache
-packages/starpod/.impeccable/hook.cache.json
+# Impeccable design tooling (local only)
+.impeccable/
+packages/starpod/.impeccable/
