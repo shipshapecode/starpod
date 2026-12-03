@@ -102,6 +102,8 @@ jobs:
         env:
           ASTRO_DB_REMOTE_URL: ${{ secrets.ASTRO_DB_REMOTE_URL }}
           ASTRO_DB_APP_TOKEN: ${{ secrets.ASTRO_DB_APP_TOKEN }}
+          # tests/e2e/contact.spec.ts listens here in place of Discord.
+          DISCORD_WEBHOOK: http://127.0.0.1:4390/webhook
       - uses: actions/upload-artifact@v4
         if: always()
         with:
