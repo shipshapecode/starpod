@@ -15,6 +15,11 @@ const home = (page: Page) =>
   media(page).evaluate((video) => video.parentElement?.classList[0] ?? '');
 const playhead = (page: Page) =>
   media(page).evaluate((video) => (video as HTMLVideoElement).currentTime);
+// A flight takes half a second on a real screen. CI's Linux WebKit draws a
+// playing video in software and renders the page at a few frames a second
+// meanwhile (3-5, against 25-40 paused), so a flight, the wheel scroll that
+// starts one, or a page change's view transition can take many seconds there.
+const flight = { timeout: 20_000 };
 
 // The app's own ready signals, rather than fixed waits: a page is ready
 // once its stage controls have hydrated (Astro drops `ssr` from the island),
@@ -60,11 +65,11 @@ test('the picture leaves its stage for a corner, comes back, moves, expands and 
   await open(page, VIDEO_EPISODE);
   await page.getByRole('button', { name: /^Play episode 260/ }).first().click();
   await expectPlaying(page);
-  await expect.poll(() => home(page)).toBe('stage-slot');
+  await expect.poll(() => home(page), flight).toBe('stage-slot');
 
   // Scroll the stage away: the picture flies out to its corner.
   await page.mouse.wheel(0, 1200);
-  await expect.poll(() => home(page)).toBe('player-media-frame');
+  await expect.poll(() => home(page), flight).toBe('player-media-frame');
   const picture = page.locator('[data-player-media]');
   await expect(picture).toHaveAttribute('data-station', 'corner');
   await expect(picture).toHaveAttribute('data-corner', 'se');
@@ -115,7 +120,7 @@ test('the picture leaves its stage for a corner, comes back, moves, expands and 
   await island.locator('.island-name').click();
   await expect(island).toHaveAttribute('data-state', 'card');
   await expect(page.getByRole('heading', { name: 'Up next' })).toBeVisible();
-  await expect.poll(() => home(page)).toBe('player-cell-media');
+  await expect.poll(() => home(page), flight).toBe('player-cell-media');
 
   // A tap on a shelf cover queues it to play next; its cover flies to Up next.
   const shelfCover = island.locator('.tile[data-slot="--slot-s0"]');
@@ -130,17 +135,17 @@ test('the picture leaves its stage for a corner, comes back, moves, expands and 
   // Escape closes the card back to the home it came from.
   await page.keyboard.press('Escape');
   await expect(island).toHaveAttribute('data-state', 'rail');
-  await expect.poll(() => home(page)).toBe('player-media-frame');
+  await expect.poll(() => home(page), flight).toBe('player-media-frame');
   await page.keyboard.press('3');
   await expect(island).toHaveAttribute('data-state', 'dock');
 
   // Scroll back up: the picture returns to its stage.
   await page.mouse.wheel(0, -5000);
-  await expect.poll(() => home(page)).toBe('stage-slot');
+  await expect.poll(() => home(page), flight).toBe('stage-slot');
 
   // Navigate away with it playing: it keeps playing, floating in its corner.
   expect(await navigateBy(page, page.locator('a[href="/"]:visible').first())).toBe('/');
-  await expect.poll(() => home(page), { timeout: 15_000 }).toBe('player-media-frame');
+  await expect.poll(() => home(page), flight).toBe('player-media-frame');
   await expectPlaying(page);
 });
 
@@ -186,7 +191,7 @@ test('an audio episode docks its artwork in the player and plays Up next when it
 
   // Listening docks by default: the artwork goes to the player bar.
   await page.mouse.wheel(0, 1500);
-  await expect.poll(() => home(page)).toBe('player-cell-media');
+  await expect.poll(() => home(page), flight).toBe('player-cell-media');
 
   // Jump to the end; the queued episode plays next and leaves the queue.
   await media(page).evaluate((video) => {
@@ -285,7 +290,7 @@ test("a new episode played from its hero starts on its own stage, not from anoth
     requestAnimationFrame(tick);
   });
   await page.locator('.stage[data-variant="page"] .stage-play').click();
-  await expect.poll(() => home(page)).toBe('stage-slot');
+  await expect.poll(() => home(page), flight).toBe('stage-slot');
   await page.waitForTimeout(2100);
   // Every frame the floating box still shows, it is where it was: nothing
   // flies up from the corner, and nothing grows from its size.
@@ -304,6 +309,8 @@ test("a new episode played from its hero starts on its own stage, not from anoth
 test('flies back to its own stage from its corner after a client-side navigation', async ({
   page
 }) => {
+  // Two page changes with a video playing (see flight).
+  test.slow();
   await open(page, VIDEO_EPISODE);
   await page.locator('.stage-play').click();
   await expectPlaying(page);
@@ -333,7 +340,7 @@ test('flies back to its own stage from its corner after a client-side navigation
         ]);
         return box && target ? Math.max(Math.abs(box.x - target.x), Math.abs(box.y - target.y)) : Infinity;
       },
-      { timeout: 10_000 }
+      flight
     )
     .toBeLessThan(2);
   // …and no frame on the way left the screen (a target measured before the
