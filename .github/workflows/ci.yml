@@ -55,8 +55,45 @@ jobs:
       - name: Run unit tests
         run: pnpm test:unit run
 
+  # One production build, which every e2e job serves the way Vercel would.
+  build:
+    timeout-minutes: 15
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: pnpm/action-setup@v4
+      - name: Get pnpm store directory
+        shell: bash
+        run: echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
+      - uses: actions/cache@v4
+        name: Setup pnpm cache
+        with:
+          path: ${{ env.STORE_PATH }}
+          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-store-
+      - name: Install dependencies
+        run: pnpm install
+      - name: Build the site
+        run: pnpm exec astro build
+        env:
+          ASTRO_DB_REMOTE_URL: ${{ secrets.ASTRO_DB_REMOTE_URL }}
+          ASTRO_DB_APP_TOKEN: ${{ secrets.ASTRO_DB_APP_TOKEN }}
+      # A tarball keeps the function bundle's node_modules symlinks.
+      - name: Pack the build output
+        run: tar -czf vercel-output.tgz .vercel/output
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vercel-output
+          path: vercel-output.tgz
+          retention-days: 1
+
   e2e:
     name: e2e (${{ matrix.project }})
+    needs: build
     timeout-minutes: 30
     runs-on: ubuntu-24.04
     strategy:
@@ -97,6 +134,11 @@ jobs:
       - name: Install Playwright system dependencies
         if: steps.playwright-cache.outputs.cache-hit == 'true'
         run: pnpm exec playwright install-deps ${{ matrix.project }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: vercel-output
+      - name: Unpack the build output
+        run: tar -xzf vercel-output.tgz
       - name: Run Playwright tests
         run: pnpm exec playwright test --project=${{ matrix.project }}
         env:

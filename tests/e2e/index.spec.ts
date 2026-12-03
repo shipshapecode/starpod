@@ -8,6 +8,14 @@ const indexMeta = {
     'https://assets.flightcast.com/workspaces/w3c9dshmqkhqsgbaue0txwq5/podcasts/w7bqgc792i30fd43a32uawx0/fx4npv5dbjrucewh4372wfv9.jpg'
 };
 
+// The adapter's image endpoint: Vercel's in the build, Astro's under astro dev.
+function optimized(src: string, width: number) {
+  const href = encodeURIComponent(src).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return RegExp(
+    `^/_(?:vercel/image[?]url|image[?]href)=${href}&w=${width}&q=75$`
+  );
+}
+
 test('index page has correct meta', async ({ page }) => {
   await page.goto('/');
 
@@ -25,13 +33,13 @@ test('index page has correct meta', async ({ page }) => {
   const ogImage = page.locator('meta[property="og:image"]');
   await expect(ogImage).toHaveAttribute(
     'content',
-    `/_image?href=${encodeURIComponent(indexMeta.image)}&w=640&q=75`
+    optimized(indexMeta.image, 640)
   );
 
   const twitterImage = page.locator('meta[name="twitter:image:src"]');
   await expect(twitterImage).toHaveAttribute(
     'content',
-    `/_image?href=${encodeURIComponent(indexMeta.image)}&w=640&q=75`
+    optimized(indexMeta.image, 640)
   );
 
   const firstEpisodeThumbnail = page.locator(
@@ -39,6 +47,6 @@ test('index page has correct meta', async ({ page }) => {
   );
   await expect(firstEpisodeThumbnail).toHaveAttribute(
     'src',
-    RegExp('^/_image[?]href=.*w=320&q=75$')
+    RegExp('^/_(?:vercel/image[?]url|image[?]href)=.*&w=320&q=75$')
   );
 });

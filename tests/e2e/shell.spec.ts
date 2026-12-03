@@ -828,7 +828,8 @@ test.describe('search palette', () => {
     // shortcut has been pressed.
     let loaded!: () => void;
     const held = new Promise<void>((done) => (loaded = done));
-    await page.route(/SearchDialog\.tsx/, async (route) => {
+    // Its module: SearchDialog.tsx under astro dev, a hashed chunk in the build.
+    await page.route(/\/SearchDialog\.(tsx|[\w-]+\.js)/, async (route) => {
       await held;
       await route.continue();
     });

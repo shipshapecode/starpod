@@ -2,6 +2,10 @@ import { defineConfig, devices } from '@playwright/test';
 
 const port = process.env.E2E_PORT || '4321';
 const baseURL = `http://localhost:${port}`;
+/* CI tests the production build, which a build job leaves in .vercel/output.
+   Locally the dev server is quicker to iterate against; E2E_PRODUCTION=1
+   serves an existing build instead. */
+const production = !!(process.env.CI || process.env.E2E_PRODUCTION);
 
 /**
  * Read environment variables from file.
@@ -21,7 +25,7 @@ export default defineConfig({
   /* Retry on CI only */
   retries: process.env.CI ? 2 : 0,
   /* CI runs one browser per job; two workers fit its four cores beside the
-     dev server. */
+     server. */
   workers: process.env.CI ? 2 : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: 'html',
@@ -72,9 +76,10 @@ export default defineConfig({
     // },
   ],
 
-  /* Run your local dev server before starting the tests */
   webServer: {
-    command: `pnpm exec astro dev --port ${port}`,
+    command: production
+      ? `pnpm exec tsx scripts/serve-vercel-output.ts --port ${port}`
+      : `pnpm exec astro dev --port ${port}`,
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 180 * 1000

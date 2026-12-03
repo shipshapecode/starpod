@@ -26,6 +26,11 @@ Whatnot podcast).
 - **E2E tests only:** `pnpm test:e2e` (Playwright, auto-starts dev server)
 - **E2E on another port:** `E2E_PORT=4340 pnpm test:e2e` (default 4321, where
   outside CI Playwright reuses whatever server is running; use a free port in a worktree)
+- **E2E against the production build:** `pnpm exec astro build`, then
+  `E2E_PRODUCTION=1 pnpm test:e2e`. CI always does this: a build job uploads
+  `.vercel/output`, and each browser's job serves it with
+  `scripts/serve-vercel-output.ts`, which follows the output's `config.json`
+  routes, runs the on-demand `_render` function, and resizes `/_vercel/image`
 - **Seed remote DB:** `pnpm db:seed`
 - **Push schema to DB:** `pnpm db:push`
 - **Drizzle Studio:** `pnpm db:studio`
