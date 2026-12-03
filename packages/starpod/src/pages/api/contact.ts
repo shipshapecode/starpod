@@ -1,6 +1,12 @@
 import type { APIRoute } from 'astro';
 
 import { jsonError } from '../../lib/api-errors';
+import {
+  ELAPSED_FIELD,
+  MAX_LINKS,
+  screenContact,
+  TRAP_FIELD
+} from '../../lib/contact-spam';
 
 export const prerender = false;
 
@@ -33,6 +39,27 @@ export const POST: APIRoute = async ({ request }) => {
       'missing_fields',
       `Missing required fields: ${missing.join(', ')}`,
       'Provide name, email, and message form fields.'
+    );
+  }
+
+  const elapsed = data.get(ELAPSED_FIELD);
+  const verdict = screenContact({
+    name: String(name),
+    message: String(message),
+    trap: String(data.get(TRAP_FIELD) ?? ''),
+    elapsedMs: elapsed === null ? undefined : Number(elapsed)
+  });
+
+  if (verdict === 'drop') {
+    return delivered();
+  }
+
+  if (verdict === 'too_many_links') {
+    return jsonError(
+      400,
+      'too_many_links',
+      `Messages can include at most ${MAX_LINKS} links`,
+      'Remove some links and send the message again.'
     );
   }
 
@@ -91,7 +118,10 @@ export const POST: APIRoute = async ({ request }) => {
     );
   }
 
-  // Do something with the data, then return a success response
+  return delivered();
+};
+
+function delivered(): Response {
   return new Response(
     JSON.stringify({
       message: `Thanks for contacting us! We'll be in touch soon.`
@@ -101,7 +131,7 @@ export const POST: APIRoute = async ({ request }) => {
       headers: { 'Content-Type': 'application/json; charset=utf-8' }
     }
   );
-};
+}
 
 // Any other method on this endpoint gets a structured JSON 405, not an HTML
 // error page.

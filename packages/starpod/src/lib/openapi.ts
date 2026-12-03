@@ -135,7 +135,8 @@ export function generateOpenApiSpec(
               }
             },
             '400': {
-              description: 'Missing or invalid fields',
+              description:
+                'Missing or invalid fields, or more than three links in the message',
               content: {
                 'application/json': {
                   schema: { $ref: '#/components/schemas/Error' }

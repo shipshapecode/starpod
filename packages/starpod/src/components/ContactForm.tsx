@@ -1,4 +1,6 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
+
+import { ELAPSED_FIELD, TRAP_FIELD } from '../lib/contact-spam';
 
 type Status =
   | { state: 'idle' }
@@ -12,12 +14,23 @@ const LABEL = 'text-ink mb-2 block text-md leading-5 font-semibold';
 
 export default function ContactForm() {
   const [status, setStatus] = useState<Status>({ state: 'idle' });
+  const form = useRef<HTMLFormElement>(null);
+  const shownAt = useRef(0);
+
+  useEffect(() => {
+    // Typing can start before hydration; then the visit's start is the honest clock.
+    const typedAlready = [
+      ...form.current!.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')
+    ].some((el) => el.value);
+    shownAt.current = typedAlready ? 0 : performance.now();
+  }, []);
 
   async function submit(e: SubmitEvent) {
     e.preventDefault();
     setStatus({ state: 'sending' });
 
     const formData = new FormData(e.target as HTMLFormElement);
+    formData.set(ELAPSED_FIELD, String(Math.round(performance.now() - shownAt.current)));
     try {
       const response = await fetch('/api/contact', {
         method: 'POST',
@@ -57,7 +70,16 @@ export default function ContactForm() {
   const sending = status.state === 'sending';
 
   return (
-    <form class="flex max-w-xl flex-col gap-5" data-props-for="form-state" onSubmit={submit}>
+    <form
+      class="flex max-w-xl flex-col gap-5"
+      data-props-for="form-state"
+      onSubmit={submit}
+      ref={form}
+    >
+      <div aria-hidden="true" class="sr-only">
+        <label for={TRAP_FIELD}>Leave this field empty</label>
+        <input autocomplete="off" id={TRAP_FIELD} name={TRAP_FIELD} tabIndex={-1} type="text" />
+      </div>
       <div class="grid gap-5 sm:grid-cols-2">
         <div class="ep-field" data-props-for="field">
           <label class={LABEL} for="name">

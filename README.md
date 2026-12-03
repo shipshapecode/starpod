@@ -151,6 +151,14 @@ environment variable it should work for you. Of course, feel free to customize
 the code [here](./packages/starpod/src/pages/api/contact.ts) to send the data
 elsewhere as you see fit.
 
+The form screens out spam with no setup: a hidden honeypot field, a minimum
+time to fill the form in, and a drop for links in the name or HTML and BBCode
+link markup in the message. Bots get the same success response as people, so
+they learn nothing. A message with more than three links gets a visible error
+asking for fewer. None of this needs JavaScript, so the documented
+`/api/contact` endpoint keeps working for agents. The rules live in
+[`contact-spam.ts`](./packages/starpod/src/lib/contact-spam.ts).
+
 #### standard.site (ATProto Federation)
 
 Starpod supports [standard.site](https://standard.site/) — a specification that
