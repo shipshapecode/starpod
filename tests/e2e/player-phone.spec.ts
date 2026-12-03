@@ -118,3 +118,15 @@ test("a queued episode's remove shows on a touch screen, off its cover", async (
   await remove.click();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('starpod:queue')!).length)).toBe(0);
 });
+
+test("the dock's pause and play leave the card closed", async ({ page }) => {
+  await open(page, VIDEO_EPISODE);
+  await page.locator('.stage[data-variant="page"] .stage-play').click();
+  const island = page.locator('#player');
+  await island.getByRole('button', { name: 'Pause', exact: true }).click();
+  await expect(island.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await island.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(island.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
