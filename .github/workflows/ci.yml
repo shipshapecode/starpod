@@ -55,7 +55,7 @@ jobs:
       - name: Run unit tests
         run: pnpm test:unit run
 
-  # One production build, which every e2e job serves the way Vercel would.
+  # One production build for Node, which every e2e job serves.
   build:
     timeout-minutes: 15
     runs-on: ubuntu-24.04
@@ -80,15 +80,13 @@ jobs:
       - name: Build the site
         run: pnpm exec astro build
         env:
+          E2E_PRODUCTION: 1
           ASTRO_DB_REMOTE_URL: ${{ secrets.ASTRO_DB_REMOTE_URL }}
           ASTRO_DB_APP_TOKEN: ${{ secrets.ASTRO_DB_APP_TOKEN }}
-      # A tarball keeps the function bundle's node_modules symlinks.
-      - name: Pack the build output
-        run: tar -czf vercel-output.tgz .vercel/output
       - uses: actions/upload-artifact@v4
         with:
-          name: vercel-output
-          path: vercel-output.tgz
+          name: dist
+          path: dist/
           retention-days: 1
 
   e2e:
@@ -136,9 +134,8 @@ jobs:
         run: pnpm exec playwright install-deps ${{ matrix.project }}
       - uses: actions/download-artifact@v4
         with:
-          name: vercel-output
-      - name: Unpack the build output
-        run: tar -xzf vercel-output.tgz
+          name: dist
+          path: dist/
       - name: Run Playwright tests
         run: pnpm exec playwright test --project=${{ matrix.project }}
         env:

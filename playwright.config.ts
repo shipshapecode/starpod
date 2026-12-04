@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 const port = process.env.E2E_PORT || '4321';
 const baseURL = `http://localhost:${port}`;
-/* CI tests the production build, which a build job leaves in .vercel/output.
+/* CI tests a production build for Node, which a build job leaves in dist/.
    Locally the dev server is quicker to iterate against; E2E_PRODUCTION=1
    serves an existing build instead. */
 const production = !!(process.env.CI || process.env.E2E_PRODUCTION);
@@ -78,7 +78,7 @@ export default defineConfig({
 
   webServer: {
     command: production
-      ? `pnpm exec tsx scripts/serve-vercel-output.ts --port ${port}`
+      ? `PORT=${port} node dist/server/entry.mjs`
       : `pnpm exec astro dev --port ${port}`,
     url: baseURL,
     reuseExistingServer: !process.env.CI,
