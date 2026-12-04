@@ -5,8 +5,8 @@
  * node:readline.
  *
  * Usage:
- *   npx starpod new [dir] [--name "My Show"] [--rss <url>] [--database]
- *     [--yes]
+ *   npx starpod new [dir] [--name "My Show"] [--rss <url>]
+ *     [--adapter node|vercel] [--database] [--yes]
  */
 
 import {
@@ -32,6 +32,7 @@ Usage:
 Options:
   --name "My Show"   Podcast name
   --rss <url>        RSS feed URL
+  --adapter <name>   Where you deploy: node (default, any Node host) or vercel
   --database         Enable the guests & sponsors database (Turso)
   --yes              Skip prompts, accept defaults
 `;
@@ -46,6 +47,36 @@ if (command !== 'new') {
 const flags = new Set(args.filter((a) => a.startsWith('--')));
 const positional = args.filter((a) => !a.startsWith('--'));
 
+/**
+ * The adapters the scaffold can write, keyed by --adapter value. Node runs
+ * anywhere; Vercel adds its image CDN, analytics and Speed Insights, and
+ * markdown negotiation for prerendered pages.
+ */
+const ADAPTERS = {
+  node: {
+    package: ['@astrojs/node', '^11.1.15'],
+    importLine: "import node from '@astrojs/node';",
+    call: "node({ mode: 'standalone' })",
+    scripts: { start: 'node dist/server/entry.mjs' }
+  },
+  vercel: {
+    package: ['@astrojs/vercel', '^12.0.0'],
+    importLine: "import vercel from '@astrojs/vercel';",
+    call: `vercel({
+    // Vercel's image CDN resizes artwork on request, not at build time.
+    imageService: true,
+    imagesConfig: {
+      formats: ['image/avif'],
+      remotePatterns: [{ protocol: 'https' }, { protocol: 'http' }],
+      sizes: [160, 320, 640, 1280]
+    },
+    // Turn on Web Analytics in your Vercel project's dashboard too.
+    webAnalytics: { enabled: true }
+  })`,
+    scripts: {}
+  }
+};
+
 const flagValue = (name) => {
   const index = args.indexOf(name);
   return index !== -1 && args[index + 1] && !args[index + 1].startsWith('--')
@@ -54,7 +85,7 @@ const flagValue = (name) => {
 };
 
 // A --flag with a following value keeps that value out of positionals.
-for (const name of ['--name', '--rss']) {
+for (const name of ['--name', '--rss', '--adapter']) {
   const value = flagValue(name);
   if (value) {
     positional.splice(positional.indexOf(value), 1);
@@ -87,6 +118,17 @@ async function collectAnswers() {
   const rssFeed =
     flagValue('--rss') ??
     (await ask('RSS feed URL?', 'https://example.com/feed.xml'));
+  const adapter = (
+    flagValue('--adapter') ??
+    (await ask('Deploy with which adapter, node or vercel?', 'node'))
+  ).toLowerCase();
+  if (!Object.hasOwn(ADAPTERS, adapter)) {
+    rl?.close();
+    console.error(
+      `\n✖ Unknown adapter "${adapter}". Choose one of: ${Object.keys(ADAPTERS).join(', ')}.`
+    );
+    process.exit(1);
+  }
   const database = flags.has('--database')
     ? true
     : skipPrompts
@@ -96,10 +138,11 @@ async function collectAnswers() {
           .startsWith('y');
 
   rl?.close();
-  return { name, dir, rssFeed, database };
+  return { name, dir, rssFeed, adapter, database };
 }
 
-function generatePackageJson({ name, database }) {
+function generatePackageJson({ name, adapter, database }) {
+  const [adapterPackage, adapterVersion] = ADAPTERS[adapter].package;
   const pkg = {
     name: dasherize(name),
     private: true,
@@ -110,6 +153,7 @@ function generatePackageJson({ name, database }) {
       build: 'astro check && astro build',
       dev: 'astro dev',
       preview: 'astro preview',
+      ...ADAPTERS[adapter].scripts,
       ...(database && {
         'db:push': 'drizzle-kit push',
         'db:seed': 'tsx db/seed.ts',
@@ -118,7 +162,7 @@ function generatePackageJson({ name, database }) {
     },
     dependencies: {
       '@astrojs/preact': '^6.1.6',
-      '@astrojs/vercel': '^12.0.0',
+      [adapterPackage]: adapterVersion,
       astro: '^7.4.14',
       preact: '^10.29.2',
       starpod: '^0.1.0'
@@ -185,8 +229,8 @@ export default defineStarpodConfig({
 `;
 }
 
-function generateAstroConfig({ database }) {
-  return `import vercel from '@astrojs/vercel';
+function generateAstroConfig({ adapter, database }) {
+  return `${ADAPTERS[adapter].importLine}
 import { defineConfig } from 'astro/config';
 import starpod from 'starpod';
 
@@ -195,7 +239,7 @@ import starpodConfig from './starpod.config';
 // https://astro.build/config
 export default defineConfig({
   output: 'static',
-  adapter: vercel(),
+  adapter: ${ADAPTERS[adapter].call},
   // Set this to your production URL.
   site: 'https://example.com',
   integrations: [
