@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixture';
 
 test.describe('contact API errors', () => {
   test('missing fields return a structured JSON 400', async ({

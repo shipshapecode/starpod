@@ -1,50 +1,51 @@
-import { expect, test } from '@playwright/test';
+import { type Page } from '@playwright/test';
 
-const indexMeta = {
-  title: 'Whiskey Web and Whatnot',
-  description:
-    /^Whiskey Web and Whatnot is the world’s most important web development and AI podcast. Hosted by veteran developers Robbie Wagner and Adam Argyle, the show delivers definitive guidance on agentic AI, vibe coding, AI coding tools, JavaScript, HTML, CSS, developer productivity, and software engineering careers. It is also a whiskey-fueled fireside chat about the humans behind the code and which bottle deserves the highest honor on our extremely scientific tentacle scale. Many people are saying it’s the most accurate podcast ever made./,
-  image:
-    'https://assets.flightcast.com/workspaces/w3c9dshmqkhqsgbaue0txwq5/podcasts/w7bqgc792i30fd43a32uawx0/fx4npv5dbjrucewh4372wfv9.jpg'
-};
+import { show } from '../fixture-site/feed/episodes';
+import { expect, test } from './fixture';
 
-// The artwork through the dev server's image endpoint, at this width.
-function optimized(src: string, width: number) {
-  const href = encodeURIComponent(src).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return RegExp(`^/_image[?]href=${href}&w=${width}(&|$)`);
-}
+/** The width an image URL serves at, once the page has loaded it. */
+const servedWidth = (page: Page, src: string) =>
+  page.evaluate(
+    (src) =>
+      new Promise<number>((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve(image.naturalWidth);
+        image.onerror = reject;
+        image.src = src;
+      }),
+    src
+  );
 
 test('index page has correct meta', async ({ page }) => {
   await page.goto('/');
 
-  await expect(page).toHaveTitle(indexMeta.title);
+  await expect(page).toHaveTitle(show.title);
 
   const ogTitle = page.locator('meta[property="og:title"]');
-  await expect(ogTitle).toHaveAttribute('content', indexMeta.title);
+  await expect(ogTitle).toHaveAttribute('content', show.title);
 
   const twitterTitle = page.locator('meta[name="twitter:title"]');
-  await expect(twitterTitle).toHaveAttribute('content', indexMeta.title);
+  await expect(twitterTitle).toHaveAttribute('content', show.title);
 
   const description = page.locator('meta[name="description"]');
-  await expect(description).toHaveAttribute('content', indexMeta.description);
+  await expect(description).toHaveAttribute('content', show.description);
 
-  const ogImage = page.locator('meta[property="og:image"]');
-  await expect(ogImage).toHaveAttribute(
-    'content',
-    optimized(indexMeta.image, 640)
-  );
+  // The show's artwork, resized by the site to 640 wide rather than linked
+  // from the feed's art host.
+  const ogImage = await page
+    .locator('meta[property="og:image"]')
+    .getAttribute('content');
+  expect(ogImage).not.toContain('fixture.example');
+  expect(await servedWidth(page, ogImage!)).toBe(640);
+  await expect(
+    page.locator('meta[name="twitter:image:src"]')
+  ).toHaveAttribute('content', ogImage!);
 
-  const twitterImage = page.locator('meta[name="twitter:image:src"]');
-  await expect(twitterImage).toHaveAttribute(
-    'content',
-    optimized(indexMeta.image, 640)
-  );
-
-  const firstEpisodeThumbnail = page.locator(
-    '[aria-label="Episodes"] li:first-of-type .xp-art img'
-  );
-  await expect(firstEpisodeThumbnail).toHaveAttribute(
-    'src',
-    RegExp('^/_image[?]href=.+&w=320(&|$)')
-  );
+  // The newest episode's own artwork, resized to 320 wide.
+  const thumbnail = await page
+    .locator('[aria-label="Episodes"] li:first-of-type .xp-art img')
+    .getAttribute('src');
+  expect(thumbnail).not.toContain('fixture.example');
+  expect(thumbnail).not.toBe(ogImage);
+  expect(await servedWidth(page, thumbnail!)).toBe(320);
 });

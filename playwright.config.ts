@@ -1,7 +1,20 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const port = process.env.E2E_PORT || '4321';
+// The suite runs against the fixture site in tests/fixture-site, a small
+// made-up show whose feed and media are answered from tests/fixture-site/feed
+// (by MSW in the build, and by tests/e2e/fixture.ts in the browser), never the
+// network. It has its own default port, so it never meets the whiskey.fm dev
+// server on 4321.
+const port = process.env.E2E_PORT || '4400';
 const baseURL = `http://localhost:${port}`;
+// CI's build job leaves the built site in tests/fixture-site/dist. Locally the
+// suite builds it first; E2E_DEV=1 runs the dev server instead, for
+// iterating. --ignore-lock keeps the dev server in the foreground, where
+// Playwright can own it: Astro 7 backgrounds `astro dev` when an AI agent
+// runs it.
+const siteCommand = process.env.E2E_DEV
+  ? `pnpm dev --port ${port} --ignore-lock`
+  : `${process.env.CI ? '' : 'pnpm build:site && '}PORT=${port} pnpm start`;
 
 /**
  * Read environment variables from file.
@@ -21,7 +34,7 @@ export default defineConfig({
   /* Retry on CI only */
   retries: process.env.CI ? 2 : 0,
   /* CI runs one browser per job; two workers fit its four cores beside the
-     dev server. */
+     servers. */
   workers: process.env.CI ? 2 : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: 'html',
@@ -72,11 +85,9 @@ export default defineConfig({
     // },
   ],
 
-  /* Run your local dev server before starting the tests */
   webServer: {
-    // --ignore-lock keeps it in the foreground, where Playwright can own it:
-    // Astro 7 backgrounds `astro dev` when an AI agent runs it.
-    command: `pnpm exec astro dev --port ${port} --ignore-lock`,
+    command: siteCommand,
+    cwd: 'tests/fixture-site',
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 180 * 1000

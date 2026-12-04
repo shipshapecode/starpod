@@ -24,8 +24,10 @@ Whatnot podcast).
 - **All tests:** `pnpm test` (runs unit + e2e concurrently)
 - **Unit tests only:** `pnpm test:unit` (Vitest)
 - **Single unit test:** `pnpm exec vitest run tests/unit/Island.test.tsx`
-- **E2E tests only:** `pnpm test:e2e` (Playwright, auto-starts dev server)
-- **E2E on another port:** `E2E_PORT=4340 pnpm test:e2e` (default 4321, where
+- **E2E tests only:** `pnpm test:e2e` (Playwright; builds and serves the
+  fixture site in `tests/fixture-site`, see Testing). `E2E_DEV=1` serves it
+  with the dev server instead, for iterating.
+- **E2E on another port:** `E2E_PORT=4340 pnpm test:e2e` (default 4400, where
   outside CI Playwright reuses whatever server is running; use a free port in a worktree)
 - **Seed remote DB:** `pnpm db:seed`
 - **Push schema to DB:** `pnpm db:push`
@@ -144,7 +146,16 @@ connection is configured in `src/db/index.ts`.
 - **Unit tests** (`tests/unit/`): Vitest + jsdom + @testing-library/preact.
   Setup file at `tests/unit/test-setup.ts`.
 - **E2E tests** (`tests/e2e/`): Playwright testing against chromium, firefox,
-  and webkit.
+  and webkit. They run on `tests/fixture-site`, a Starpod site for a made-up
+  show, not on whiskey.fm. Its episodes, people and transcripts are defined
+  once in `tests/fixture-site/feed/episodes.ts`, which writes the feed
+  (`pnpm --filter starpod-fixture-site feed:write`) and which the specs import
+  for slugs and titles. Every fixture URL (`*.fixture.example`) is answered
+  from `feed/routes.mjs`: in the build by MSW (`feed/msw.mjs`, preloaded with
+  `--import`), and in the browser by the `test` in `tests/e2e/fixture.ts`,
+  which every spec imports. Any other request fails the build or the test.
+  The media is generated silence and colour bars (`feed/media.sh`). The
+  database is a local SQLite file seeded from its `db/data`.
 
 ### TypeScript
 

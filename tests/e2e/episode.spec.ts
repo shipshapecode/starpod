@@ -1,25 +1,50 @@
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
 
-const episode1 = {
-  title:
-    'Throwback Frameworks, Tailwind Fandom, and CSS with Jhey Tompkins - Whiskey Web and Whatnot - Episode 120',
-  description:
-    /^Have you ever reflected on the tools that shaped your journey as a developer?/,
-  image:
-    'https://files.flightcast.com/episode-imports/images/w7bqgc792i30fd43a32uawx0/fp65qi9x3482p3zx5n4a46e2/qzivndc8e0mlthihjty15w5i.jpg'
-};
+import {
+  FEED_ONLY_WORDS,
+  featured,
+  guests,
+  hosts,
+  show,
+  type Episode
+} from '../fixture-site/feed/episodes';
+import { expect, test } from './fixture';
 
-const episode2 = {
-  title:
-    'FEHH x WWW: AI, VR, and the Future of Web Development - Whiskey Web and Whatnot - Episode Bonus',
-  description:
-    /^In this crossover episode, Chuck and Robbie join Jem Young and Ryan Burgess from/,
-  image:
-    'https://files.flightcast.com/episode-imports/images/w7bqgc792i30fd43a32uawx0/w8443r6d5hsr1icxxuottjrg/mgu40pwm28chp1rru32fggji.jpg'
-};
+const {
+  bonus,
+  ethics,
+  feedOnly,
+  firstTimer,
+  heroNeighbour,
+  longTranscript,
+  markdownAndFeed,
+  sections,
+  sectionsNeighbour,
+  shortStage,
+  split
+} = featured;
+
+/** An episode's page by its number, as old links name it. */
+const byNumber = (episode: Episode) => `/${episode.number}`;
+
+/** What an episode page's meta says about it. */
+const metaOf = (episode: Episode) => ({
+  title: `${episode.title} - ${show.title} - Episode ${episode.number ?? 'Bonus'}`,
+  // The summary's first words, as text.
+  description: new RegExp(
+    `^${episode.summary
+      .replace(/<[^>]+>/g, '')
+      .slice(0, 40)
+      .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`
+  ),
+  image: episode.art!
+});
+
+const episode1 = metaOf(markdownAndFeed);
+const episode2 = metaOf(bonus);
 
 test('works with episode numbers', async ({ page }) => {
-  await page.goto('/120');
+  await page.goto(byNumber(markdownAndFeed));
 
   await expect(page).toHaveTitle(episode1.title);
 
@@ -40,9 +65,7 @@ test('works with episode numbers', async ({ page }) => {
 });
 
 test('works with episode slugs', async ({ page }) => {
-  await page.goto(
-    '/throwback-frameworks-tailwind-fandom-and-css-with-jhey-tompkins'
-  );
+  await page.goto(markdownAndFeed.path);
 
   await expect(page).toHaveTitle(episode1.title);
 
@@ -63,7 +86,7 @@ test('works with episode slugs', async ({ page }) => {
 });
 
 test('works for bonus episodes with no episode number', async ({ page }) => {
-  await page.goto('/fehh-x-www-ai-vr-and-the-future-of-web-development');
+  await page.goto(bonus.path);
 
   await expect(page).toHaveTitle(episode2.title);
 
@@ -89,13 +112,14 @@ test.describe('transcripts', () => {
       .locator('article.transcript')
       .getByRole('button', { name: /^Play from/ });
 
-  // Episode 6 has no markdown transcript in src/content/transcripts, so it
-  // falls back to the transcript referenced by the feed's <podcast:transcript>
-  // tag. Its timestamps are the shared seek chip (e.g. "0:04").
+  // This episode has no markdown transcript in src/content/transcripts, so
+  // it falls back to the transcript referenced by the feed's
+  // <podcast:transcript> tag (SRT here). Its timestamps are the shared seek
+  // chip (e.g. "0:04").
   test('falls back to the RSS transcript with clickable timestamps when no markdown exists', async ({
     page
   }) => {
-    await page.goto('/6');
+    await page.goto(byNumber(feedOnly));
 
     await expect(
       page.getByRole('heading', { name: 'Transcript', exact: true })
@@ -108,13 +132,13 @@ test.describe('transcripts', () => {
     ).toHaveCount(0);
   });
 
-  // Episode 120 has an explicit markdown transcript AND the feed exposes an RSS
-  // transcript for it — the markdown one must win. Its timestamps render as
+  // This episode has an explicit markdown transcript AND the feed exposes an
+  // RSS transcript for it — the markdown one must win. Its timestamps render as
   // the same seek chip; its bold speaker names prove the markdown source.
   test('prefers the explicit markdown transcript, with its own clickable timestamps', async ({
     page
   }) => {
-    await page.goto('/120');
+    await page.goto(byNumber(markdownAndFeed));
 
     await expect(
       page.getByRole('heading', { name: 'Transcript', exact: true })
@@ -126,6 +150,9 @@ test.describe('transcripts', () => {
     await expect(
       page.locator('article.transcript strong').first()
     ).toBeVisible();
+    await expect(page.locator('article.transcript')).not.toContainText(
+      FEED_ONLY_WORDS
+    );
     await expect(
       page.getByText('No transcript for this one yet.', { exact: false })
     ).toHaveCount(0);
@@ -137,7 +164,7 @@ test.describe('transcripts', () => {
     page
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/230');
+    await page.goto(byNumber(split));
     await page.evaluate(() => {
       const clicks: Array<Element> = ((window as any).__clicks = []);
       document.addEventListener(
@@ -202,15 +229,15 @@ test.describe('transcripts', () => {
   // assert the player mounts with the episode (a real click is a trusted user
   // gesture); we don't assert the exact seek position because that depends on
   // streaming the remote audio, which is flaky in CI. Covers both the RSS
-  // (episode 6) and markdown (episode 120) timestamp paths.
+  // (SRT) and markdown timestamp paths.
   for (const { episode, marker } of [
-    { episode: '6', marker: 'DevOps, Arcades and Whatnot' },
-    { episode: '120', marker: 'Tailwind Fandom' }
+    { episode: feedOnly, marker: feedOnly.title },
+    { episode: markdownAndFeed, marker: markdownAndFeed.title }
   ]) {
-    test(`clicking a timestamp on episode ${episode} loads it into the player`, async ({
+    test(`clicking a timestamp on episode ${episode.number} loads it into the player`, async ({
       page
     }) => {
-      await page.goto(`/${episode}`);
+      await page.goto(byNumber(episode));
 
       // The dock's controls only exist once an episode is loaded.
       await expect(page.locator('.dock-controls')).toHaveCount(0);
@@ -230,9 +257,9 @@ test.describe('transcripts', () => {
 });
 
 test.describe('episode page navigation', () => {
-  // Episode 239 has video, a feed transcript, two hosts, two guests and a
+  // This episode has video, a feed transcript, two hosts, two guests and a
   // sponsor, so every section of the page is present.
-  const page239 = '/239';
+  const page239 = byNumber(sections);
 
   test('a sticky bar docks the episode once the stage scrolls away, and plays it', async ({
     page
@@ -260,11 +287,11 @@ test.describe('episode page navigation', () => {
     await expect
       .poll(() => identity.evaluate((el) => el.getBoundingClientRect().width))
       .toBeGreaterThan(100);
-    await expect(bar.locator('.ep-bar-name')).toHaveText(/Flogging Margins/);
+    await expect(bar.locator('.ep-bar-name')).toContainText(sections.title);
 
     await play.click();
     await expect(page.locator('.dock-controls')).toContainText(
-      'Flogging Margins'
+      sections.title
     );
   });
 
@@ -334,14 +361,14 @@ test.describe('episode page navigation', () => {
   });
 
   // With reduced motion a link jumps rather than glides. The link marked is
-  // the one clicked, a short section included (Ep 230's sponsors), down the
+  // the one clicked, a short section included (the split episode's sponsors), down the
   // page and back up, and the indicator sits on it.
   test('with reduced motion, the clicked section link is the one marked', async ({
     page
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/230');
+    await page.goto(byNumber(split));
     const nav = page.getByRole('navigation', { name: 'Episode sections' });
     // The bar's script is up once it marks the first section.
     await expect(nav.locator('a[aria-current]')).toHaveCount(1);
@@ -464,7 +491,7 @@ test.describe('episode page navigation', () => {
 
   test('a person opens in place to their other episodes', async ({ page }) => {
     await page.goto(page239);
-    const person = page.getByRole('button', { name: /Chris Coyier/ });
+    const person = page.getByRole('button', { name: guests.casey.name });
     await person.scrollIntoViewIfNeeded();
     await expect(person).toHaveAttribute('aria-expanded', 'false');
 
@@ -475,11 +502,13 @@ test.describe('episode page navigation', () => {
     );
     await expect(panel).toBeVisible();
     await expect(
-      panel.getByRole('link', { name: /Open-Source Ethics/ })
+      panel.getByRole('link', { name: ethics.title })
     ).toBeVisible();
     await expect(
-      panel.getByRole('link', { name: 'All 3 episodes with Chris Coyier' })
-    ).toHaveAttribute('href', '/#guest=chriscoyier');
+      panel.getByRole('link', {
+        name: `All 3 episodes with ${guests.casey.name}`
+      })
+    ).toHaveAttribute('href', `/#guest=${guests.casey.id}`);
 
     await person.click();
     await expect(person).toHaveAttribute('aria-expanded', 'false');
@@ -489,25 +518,25 @@ test.describe('episode page navigation', () => {
   test('guests lead, hosts follow compactly, and a first line plays', async ({
     page
   }) => {
-    // Episode 216: one guest and two hosts, with a transcript naming them.
-    await page.goto('/216');
+    // One guest and two hosts, with a transcript naming them.
+    await page.goto(byNumber(firstTimer));
     const people = page.locator('#people');
     await people.scrollIntoViewIfNeeded();
 
     const guest = people.locator('[data-ep-person]');
     await expect(guest).toHaveCount(1);
-    await expect(guest).toContainText('Shruti Kapoor');
+    await expect(guest).toContainText(guests.priya.name);
     await expect(guest).toContainText('First time on the show');
 
     const hosted = people.locator('.ep-hosted');
     await expect(hosted).toContainText('Hosted by');
     await expect(
-      hosted.getByRole('link', { name: /Jason Lengstorf/ })
+      hosted.getByRole('link', { name: guests.jordan.name })
     ).toHaveAttribute('href', /\/#guest=/);
 
     await guest.getByRole('button', { name: /^First speaks at/ }).click();
     await expect(page.locator('.dock-controls')).toContainText(
-      'Why Open Source'
+      firstTimer.title
     );
     // Her first line is hers: her own row lights up.
     await expect(guest).toHaveAttribute('data-speaking', '', {
@@ -522,22 +551,20 @@ test.describe('episode page navigation', () => {
     const pager = page.getByRole('navigation', {
       name: 'Previous and next episode'
     });
-    await expect(pager.locator('a[rel="prev"]')).toContainText('Ep 238');
-    await expect(pager.locator('a[rel="next"]')).toContainText('Ep 240');
+    await expect(pager.locator('a[rel="prev"]')).toContainText(`Ep ${sectionsNeighbour.number}`);
+    await expect(pager.locator('a[rel="next"]')).toContainText(`Ep ${heroNeighbour.number}`);
 
     const shelf = page.getByRole('list', { name: 'Related episodes' });
     await shelf.scrollIntoViewIfNeeded();
     const cards = shelf.getByRole('link');
     expect(await cards.count()).toBeGreaterThan(3);
-    await expect(cards.first()).toContainText('With Chris Coyier');
+    await expect(cards.first()).toContainText(`With ${guests.casey.name}`);
 
     const href = await cards.first().getAttribute('href');
     await cards.first().click();
     // Client-side navigations take 5–9s in CI's Firefox under the suite's load.
     await expect(page).toHaveURL(new RegExp(`${href}$`), { timeout: 15_000 });
-    await expect(page.locator('h1.stage-title')).toHaveText(
-      /Open-Source Ethics/
-    );
+    await expect(page.locator('h1.stage-title')).toContainText(ethics.title);
   });
 
   test('the transcript follows playback and jumps back to the live line', async ({
@@ -549,7 +576,7 @@ test.describe('episode page navigation', () => {
       browserName !== 'chromium',
       'scroll-state queries are Chromium-only'
     );
-    await page.goto('/230');
+    await page.goto(byNumber(split));
     // The button shows once prop-for-that finds the preview really clips.
     await page.locator('#transcript').scrollIntoViewIfNeeded();
     await page
@@ -599,27 +626,27 @@ const tabKey = (browserName: string) =>
   browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
 
 test.describe('episode page review fixes', () => {
-  test("each person gets their own lines, not a namesake's (Ep 184)", async ({
+  test("each person gets their own lines, not a namesake's", async ({
     page
   }) => {
-    await page.goto('/184');
+    await page.goto(byNumber(longTranscript));
     const travis = page.locator('[data-ep-person]', {
-      hasText: 'Travis Wagner'
+      hasText: guests.tess.name
     });
-    await expect(travis).toHaveAttribute('data-speaks-as', 'Travis Wagner');
+    await expect(travis).toHaveAttribute('data-speaks-as', guests.tess.name);
     await expect(travis.locator('.ep-chip')).toHaveText('00:01:00');
     await expect(
-      page.locator('.ep-hosted .person-chip', { hasText: 'RobbieTheWagner' })
-    ).toHaveAttribute('data-speaks-as', 'Robbie Wagner');
+      page.locator('.ep-hosted .person-chip', { hasText: hosts.ada.name })
+    ).toHaveAttribute('data-speaks-as', hosts.ada.speaksAs);
     await expect(
-      page.locator('.cast-member', { hasText: 'Travis Wagner' })
-    ).toHaveAttribute('data-speaks-as', 'Travis Wagner');
+      page.locator('.cast-member', { hasText: guests.tess.name })
+    ).toHaveAttribute('data-speaks-as', guests.tess.name);
   });
 
   test('a clamped transcript keeps what it hides out of reach, and opens to what it hid', async ({
     page
   }) => {
-    await page.goto('/184');
+    await page.goto(byNumber(longTranscript));
     const controls = page.locator('.transcript-section .transcript button');
     const reachable = () =>
       controls.evaluateAll(
@@ -646,7 +673,7 @@ test.describe('episode page review fixes', () => {
     page,
     browserName
   }) => {
-    await page.goto('/184');
+    await page.goto(byNumber(longTranscript));
     await page.locator('#transcript').scrollIntoViewIfNeeded();
     await page
       .locator('#transcript-heading')
@@ -666,7 +693,7 @@ test.describe('episode page review fixes', () => {
       );
     }).toPass({ timeout: 10_000 });
 
-    await page.goto('/184');
+    await page.goto(byNumber(longTranscript));
     await page
       .locator('.ep-turns[hidden]')
       .first()
@@ -683,7 +710,7 @@ test.describe('episode page review fixes', () => {
     page,
     browserName
   }) => {
-    await page.goto('/239');
+    await page.goto(byNumber(sections));
     const link = page
       .getByRole('navigation', { name: 'Episode sections' })
       .getByRole('link', { name: 'Transcript' });
@@ -713,50 +740,50 @@ test.describe('episode page review fixes', () => {
     browserName
   }) => {
     test.skip(browserName !== 'chromium', 'plays media');
-    // Ep 216's transcript calls the host "Robbie Wagner"; Ep 184 has a guest
-    // called Travis Wagner.
-    await page.goto('/216');
+    // The first-timer's transcript calls the host by her surname; the long
+    // transcript's episode has a guest who shares it.
+    await page.goto(byNumber(firstTimer));
     await page.locator('.stage-play').click();
     await page.waitForFunction(
       () =>
         (document.querySelector('video.starpod-media') as HTMLVideoElement)
           ?.currentTime > 0.5
     );
-    await page.evaluate(() => {
+    await page.evaluate((href) => {
       const link = document.createElement('a');
-      link.href = '/184';
-      link.id = 'to-184';
-      link.textContent = 'Ep 184';
+      link.href = href;
+      link.id = 'to-long';
+      link.textContent = 'The long transcript';
       document.body.append(link);
-    });
-    await page.locator('#to-184').evaluate((link: HTMLElement) => link.click());
+    }, byNumber(longTranscript));
+    await page.locator('#to-long').evaluate((link: HTMLElement) => link.click());
     // Client-side navigations take up to ~9s on CI's runners under load.
-    await expect(page).toHaveURL(/\/184$/, { timeout: 15_000 });
-    // Play on from one of Robbie's lines.
-    const robbie = await page.evaluate(async () => {
-      const cues = await (
-        await fetch(
-          '/api/cues/why-open-source-might-be-your-best-career-move-w-shruti-kapoor.json'
-        )
-      ).json();
-      return cues.find(
-        (cue: { n?: string; s: number }) =>
-          cue.n === 'Robbie Wagner' && cue.s > 60
-      ).s;
+    await expect(page).toHaveURL(new RegExp(`${byNumber(longTranscript)}$`), {
+      timeout: 15_000
     });
+    // Play on from one of the host's lines.
+    const hostLine = await page.evaluate(
+      async ({ slug, speaksAs }) => {
+        const cues = await (await fetch(`/api/cues/${slug}.json`)).json();
+        return cues.find(
+          (cue: { n?: string; s: number }) => cue.n === speaksAs && cue.s > 60
+        ).s;
+      },
+      { slug: firstTimer.slug, speaksAs: hosts.ada.speaksAs }
+    );
     await page.evaluate((at) => {
       const media = document.querySelector(
         '.starpod-media'
       ) as HTMLMediaElement;
       media.currentTime = at + 0.5;
       void media.play();
-    }, robbie);
+    }, hostLine);
     const hostChip = page.locator('.ep-hosted .person-chip', {
-      hasText: 'RobbieTheWagner'
+      hasText: hosts.ada.name
     });
     await expect(hostChip).toHaveAttribute('data-speaking', '');
     await expect(
-      page.locator('[data-ep-person]', { hasText: 'Travis Wagner' })
+      page.locator('[data-ep-person]', { hasText: guests.tess.name })
     ).not.toHaveAttribute('data-speaking');
   });
 });
@@ -765,10 +792,12 @@ test.describe('the section bar and the dock', () => {
   test('at scroll 0 the bar sits under the dock, whose play button takes the click', async ({
     page
   }) => {
-    // Ep 50's stage is short enough that, at this size, the bar falls right
-    // where the dock floats before the page has scrolled at all.
+    // A short stage: at the right window height, the bar falls right where
+    // the dock floats before the page has scrolled at all. The height is
+    // found below, as fonts set the stage a little differently in each
+    // browser.
     await page.setViewportSize({ width: 1460, height: 880 });
-    await page.goto('/50');
+    await page.goto(byNumber(shortStage));
     await page.locator('.stage-play').click();
     const media = page.locator('.starpod-media');
     await expect
@@ -779,6 +808,19 @@ test.describe('the section bar and the dock', () => {
     const dock = page.locator('.island');
     const play = dock.locator('.dock-play');
     await expect(play).toBeVisible();
+    // The dock floats a fixed way up from the window's bottom: size the
+    // window so it centres on the bar.
+    const [before, floating] = await Promise.all([
+      page.locator('.ep-bar').boundingBox(),
+      dock.boundingBox()
+    ]);
+    await page.setViewportSize({
+      width: 1460,
+      height: Math.round(
+        before!.y + before!.height / 2 + (880 - floating!.y) - floating!.height / 2
+      )
+    });
+    await page.evaluate(() => scrollTo(0, 0));
     const [bar, island] = await Promise.all([
       page.locator('.ep-bar').boundingBox(),
       dock.boundingBox()
@@ -803,7 +845,7 @@ test.describe('the stage, split', () => {
       browserName !== 'chromium',
       'anchored-auto-layout needs typed attr() (Chromium); elsewhere the stage keeps its grid'
     );
-    await page.goto('/230');
+    await page.goto(byNumber(split));
     await page.evaluate(() => localStorage.removeItem('starpod:split'));
     await page.reload();
 
@@ -879,7 +921,7 @@ test.describe('the stage, split', () => {
     // window widened and narrowed: it stays Read, and the indicator never
     // animates.
     await page.setViewportSize({ width: 1040, height: 800 });
-    await page.goto('/230');
+    await page.goto(byNumber(split));
     await page.evaluate(() => localStorage.removeItem('starpod:split'));
     await page.reload();
     const read = page.locator('.ep-presets [data-preset=read]');
@@ -921,7 +963,7 @@ test.describe('the stage, split', () => {
       });
     });
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/230');
+    await page.goto(byNumber(split));
     const presets = page.getByRole('group', { name: 'Stage layout' });
     for (const name of ['Watch', 'Read', 'Balanced']) {
       await presets.getByRole('button', { name }).click();
@@ -934,7 +976,7 @@ test.describe('the stage, split', () => {
 
   test('phones keep the stacked stage with no divider', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/230');
+    await page.goto(byNumber(split));
     await expect(page.locator('.stage-room')).toBeVisible();
     await expect(page.locator('.ep-split')).toBeHidden();
     await expect(page.locator('.ep-presets')).toBeHidden();
@@ -952,7 +994,7 @@ test.describe('the stage on phones', () => {
     page
   }) => {
     await page.setViewportSize({ width: 393, height: 659 });
-    await page.goto('/230');
+    await page.goto(byNumber(split));
     await expect(page.locator('.script[data-state="preview"]')).toBeVisible();
 
     // Before playback: picture, then the title on the first screen, then
@@ -978,7 +1020,7 @@ test.describe('the stage on phones', () => {
     page
   }) => {
     await page.setViewportSize({ width: 734, height: 343 });
-    await page.goto('/230');
+    await page.goto(byNumber(split));
     const box = async (selector: string) =>
       (await page.locator(selector).first().boundingBox())!;
     const floor = (await box('.tabbar')).y;
@@ -998,9 +1040,7 @@ test.describe('the stage on phones', () => {
 test('going back to an episode left by its number morphs into its card', async ({
   page
 }) => {
-  await page.goto(
-    '/throwback-frameworks-tailwind-fandom-and-css-with-jhey-tompkins'
-  );
+  await page.goto(markdownAndFeed.path);
   const previous = page.locator('.ep-pager-link[rel="prev"]');
   const slugPath = await previous.getAttribute('href');
   const number = (await previous.innerText()).match(/Ep (\d+)/)?.[1];
@@ -1017,7 +1057,7 @@ test('going back to an episode left by its number morphs into its card', async (
   await expect(page).toHaveURL(new RegExp(`/${number}$`));
 
   await page.goBack();
-  await expect(page).toHaveURL(/jhey-tompkins$/);
+  await expect(page).toHaveURL(new RegExp(`${markdownAndFeed.path}$`));
   await expect(
     page.locator(`[data-ep-card][href="${slugPath}"] .ep-card-art`),
     'the card for the episode left is named so the stage flies home into it'

@@ -1,9 +1,12 @@
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
+
+import { episodes } from '../fixture-site/feed/episodes';
+import { expect, test } from './fixture';
 
 /*
   The home page's explorer: everything happens in the page (no reload), and
-  the state lives in the URL query. Counts depend on the live feed, so these
-  check what the cards say about themselves rather than fixed numbers.
+  the state lives in the URL query. These mostly check what the cards say
+  about themselves rather than fixed numbers, so they hold for any feed.
 */
 
 const cards = (page: Page) => page.locator('.xp-card:not([hidden])');
@@ -28,6 +31,9 @@ const shown = (page: Page) =>
         year: (li as HTMLElement).dataset.year
       }))
   );
+
+/** The back catalogue's oldest year, a year menu choice. */
+const oldestYear = episodes.at(-1)!.published.slice(0, 4);
 
 const count = (page: Page) => page.locator('[data-xp-shown]');
 
@@ -137,19 +143,19 @@ test('filters by video and audio', async ({ page }) => {
 });
 
 test('filters by year', async ({ page }) => {
-  await pick(page, 'xp-year', '2024');
-  await expect(page).toHaveURL(/#year=2024$/);
-  await expect(page.locator('[data-xp-label="year"]')).toHaveText('2024');
+  await pick(page, 'xp-year', oldestYear);
+  await expect(page).toHaveURL(new RegExp(`#year=${oldestYear}$`));
+  await expect(page.locator('[data-xp-label="year"]')).toHaveText(oldestYear);
   const results = await shown(page);
   expect(results.length).toBeGreaterThan(0);
-  expect(results.every((card) => card.year === '2024')).toBe(true);
+  expect(results.every((card) => card.year === oldestYear)).toBe(true);
 });
 
 test('a set filter turns solid, and its × clears it', async ({ page }) => {
   const year = page.locator('[popovertarget="xp-year"]');
   const clear = page.getByRole('button', { name: 'Clear year filter' });
   await expect(clear).toBeHidden();
-  await pick(page, 'xp-year', '2024');
+  await pick(page, 'xp-year', oldestYear);
   await expect(year).toHaveAttribute('data-on', '');
   await clear.click();
   await expect(page).toHaveURL(/\/#all$/);
@@ -300,14 +306,15 @@ test('keeps every card in its place as the window moves', async ({ page }) => {
         top: Math.round(card.getBoundingClientRect().top + scrollY)
       };
     }, index);
+  // Far enough down that eight screens back up stay among the cards.
   await page.evaluate(() =>
-    scrollTo(0, document.documentElement.scrollHeight * 0.3)
+    scrollTo(0, document.documentElement.scrollHeight * 0.7)
   );
   await expect.poll(() => parksInView(page)).toBe(false);
   const before = await place();
   // Down, back past it to the top, and back: cards leave the grid and come
   // into it again from either side.
-  for (const at of [0.8, 0.02, 0.3]) {
+  for (const at of [0.95, 0.02, 0.7]) {
     await page.evaluate(
       (at) => scrollTo(0, document.documentElement.scrollHeight * at),
       at
@@ -747,7 +754,7 @@ test('treats a filter the menus do not offer as no filter', async ({
     'data-on',
     ''
   );
-  expect(await cards(page).count()).toBeGreaterThan(100);
+  await expect(cards(page)).toHaveCount(episodes.length);
 });
 
 test('hides the In progress chip once it is off and nothing is started', async ({
