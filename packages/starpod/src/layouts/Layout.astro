@@ -23,6 +23,7 @@ import {
   RailIcon
 } from '../components/icons';
 
+import { absoluteUrl } from '../lib/absolute-url';
 import { hostVoices } from '../lib/cast';
 import { getShowInfo } from '../lib/rss';
 import starpodConfig from 'virtual:starpod/config';
@@ -63,6 +64,7 @@ const { imageUrl, title } = Astro.props;
 const canonicalURL =
   Astro.props.canonicalURL ?? new URL(Astro.url.pathname, Astro.site);
 const description = Astro.props.description ?? starpodConfig.description;
+const image = absoluteUrl(imageUrl ?? show.image, Astro.site);
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isHome = path === '/';
 
@@ -153,9 +155,9 @@ const publicationLinkTag =
     <meta content={description} name="twitter:description" />
 
     <!-- Image -->
-    <meta content={imageUrl ?? show.image} property="og:image" />
+    <meta content={image} property="og:image" />
     <meta content="summary" name="twitter:card" />
-    <meta content={imageUrl ?? show.image} name="twitter:image:src" />
+    <meta content={image} name="twitter:image:src" />
 
     <meta property="og:site_name" content={show.title} />
 
@@ -184,7 +186,7 @@ const publicationLinkTag =
           name: show.title,
           url: canonicalURL.origin
         },
-        image: show.image
+        image: absoluteUrl(show.image, Astro.site)
       }}
     />
 

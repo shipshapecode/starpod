@@ -18,6 +18,7 @@ import starpodConfig from 'virtual:starpod/config';
 
 import Layout from '../layouts/Layout.astro';
 import '../styles/episode.css';
+import { absoluteUrl } from '../lib/absolute-url';
 import { factGivesCount, matchNames, personFact, sortCast } from '../lib/cast';
 import { getEpisodeCues, prefetchFeedTranscripts } from '../lib/episode-cues';
 import { optimizeImage } from '../lib/optimize-episode-image';
@@ -108,7 +109,7 @@ const voiceCss = [...speakerVoices]
 // timestamp variants so clicking one can load this episode.
 const playerEpisode = toPlayable(episode, show);
 
-const canonicalURL = new URL(`/${episode.episodeSlug}`, Astro.url);
+const canonicalURL = new URL(`/${episode.episodeSlug}`, Astro.site);
 
 // Its hosts and guests: the database's, else the feed's (src/lib/people.ts).
 const castBySlug = await peopleBySlug();
@@ -295,7 +296,7 @@ const documentLinkTag =
       description: episode.description,
       episodeNumber: episode.episodeNumber,
       url: canonicalURL.toString(),
-      image: episode.episodeImage || show.image,
+      image: absoluteUrl(episode.episodeImage || show.image, Astro.site),
       duration: `PT${Math.floor(episode.duration / 60)}M${episode.duration % 60}S`,
       associatedMedia: {
         '@type': 'MediaObject',
