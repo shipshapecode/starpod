@@ -18,13 +18,14 @@ pnpm install
 pnpm dev
 ```
 
-The scaffolder asks for your show's name and RSS feed and generates a
-ready-to-deploy project.
+The scaffolder asks for your show's name, RSS feed and host, and generates a
+ready-to-deploy project. It deploys to any Node host by default; pass
+`--adapter vercel` for Vercel (see Deploying).
 
 ## Existing Astro project
 
 ```bash
-pnpm add starpod @astrojs/preact preact
+pnpm add starpod @astrojs/preact preact @astrojs/node
 pnpm add -D sharp
 ```
 
@@ -52,9 +53,11 @@ export default defineStarpodConfig({
 });
 ```
 
-Then wire it up in `astro.config.mjs`:
+Then wire it up in `astro.config.mjs`, with an adapter for your host (see
+Deploying):
 
 ```js
+import node from '@astrojs/node';
 import { defineConfig } from 'astro/config';
 import starpod from 'starpod';
 
@@ -62,6 +65,8 @@ import starpodConfig from './starpod.config';
 
 export default defineConfig({
   site: 'https://your-podcast.com',
+  output: 'static',
+  adapter: node({ mode: 'standalone' }),
   integrations: [starpod(starpodConfig)]
 });
 ```
@@ -294,13 +299,85 @@ without the guests and sponsors sections.
 | `ASTRO_DB_REMOTE_URL` | Turso database URL (`database: true` only) |
 | `ASTRO_DB_APP_TOKEN` | Turso auth token (`database: true` only) |
 
-## Deployment
+## Deploying
 
-Built and tested with the Vercel adapter. On Vercel, pages with markdown
-twins are also served via `Accept: text/markdown` content negotiation
-(per [acceptmarkdown.com](https://acceptmarkdown.com)) — the integration
-patches the build output automatically. On other hosts everything works
-except that negotiation; the `.html.md` URLs are always available.
+Pick a host the standard Astro way: set `adapter` in `astro.config.mjs`.
+Starpod reads which adapter you chose and turns on the extras that host
+supports. It never picks or wraps the adapter for you.
+
+### Node (the default)
+
+`npx starpod new` writes the [Node adapter](https://docs.astro.build/en/guides/integrations-guide/node/)
+in standalone mode:
+
+```js
+import node from '@astrojs/node';
+
+export default defineConfig({
+  output: 'static',
+  adapter: node({ mode: 'standalone' }),
+  integrations: [starpod(starpodConfig)]
+});
+```
+
+`pnpm build`, then `node dist/server/entry.mjs` (the scaffold's
+`pnpm start`) serves the whole site on `PORT` (default 4321). That runs on
+any Node host: Fly, Render, Railway, a Docker image, or a VPS. Pages are
+prerendered; the server handles the contact form and the agent-friendly 404s.
+
+Images go through Astro's own image service (sharp), so episode artwork is
+resized to real files under `dist/client/_astro/` at build time. A large back
+catalogue makes that the slowest part of a cold build. Astro keeps the
+results in `node_modules/.astro/assets/` and reuses them on the next build,
+so keep that directory between builds (in CI, cache it).
+
+### Vercel
+
+```js
+import vercel from '@astrojs/vercel';
+
+export default defineConfig({
+  output: 'static',
+  adapter: vercel({
+    imageService: true,
+    imagesConfig: {
+      formats: ['image/avif'],
+      remotePatterns: [{ protocol: 'https' }, { protocol: 'http' }],
+      sizes: [160, 320, 640, 1280]
+    },
+    webAnalytics: { enabled: true }
+  }),
+  integrations: [starpod(starpodConfig)]
+});
+```
+
+`npx starpod new --adapter vercel` writes this for you. Vercel adds what the
+Node build can't:
+
+- **Image CDN.** With `imageService: true`, artwork is resized on request by
+  Vercel instead of at build time, so builds skip the image work.
+- **Web Analytics**, through the adapter's `webAnalytics` option.
+- **Speed Insights.** Starpod adds the script automatically under the Vercel
+  adapter, and only there. Enable both in your Vercel project's dashboard.
+- **Markdown negotiation.** Pages with markdown twins also answer
+  `Accept: text/markdown` (per [acceptmarkdown.com](https://acceptmarkdown.com)):
+  Starpod patches `.vercel/output/config.json` after the build.
+
+### Markdown on other hosts
+
+Every page with a markdown twin also has a `.html.md` URL, such as
+`/about.html.md` or `/<episode-slug>.html.md`, on every host. Only the
+`Accept: text/markdown` negotiation is Vercel-only: the Node adapter serves
+prerendered pages as static files before any Astro code runs, so nothing can
+choose markdown for them. `llms.txt` and `<link rel="alternate">` tags point
+agents at the `.html.md` URLs.
+
+### Netlify, Cloudflare and others
+
+Starpod only needs an adapter that can serve a static Astro site with a few
+on-demand routes, so [`@astrojs/netlify`](https://docs.astro.build/en/guides/integrations-guide/netlify/)
+and [`@astrojs/cloudflare`](https://docs.astro.build/en/guides/integrations-guide/cloudflare/)
+should work. Neither is tested yet.
 
 ## Testing your site
 

@@ -320,10 +320,11 @@ Agents can also request any page that has a markdown twin with an
 URL, per [acceptmarkdown.com](https://acceptmarkdown.com). Both variants are
 served with `Vary: Accept` so CDNs cache them separately.
 
-The integration injects the Accept-based rewrite routes into the Vercel build
-output automatically during `astro build` — no extra build step. (Deploying
-somewhere other than Vercel? The `.html.md` URLs still work everywhere; only
-the Accept-header negotiation is Vercel-specific.)
+Under the Vercel adapter, the integration injects the Accept-based rewrite
+routes into the Vercel build output during `astro build`, with no extra build
+step. Other hosts serve prerendered pages as static files before any Astro
+code runs, so there the `.html.md` URLs are the way to get markdown. See
+Deploying in the [package README](packages/starpod/README.md#deploying).
 
 #### Agent-Friendly Errors
 

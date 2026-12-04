@@ -11,6 +11,20 @@ markdown twins of every page, and an OpenAPI-documented JSON API.
 - `pnpm build` — type-check and build for production
 - `pnpm preview` — preview the production build
 
+## Deploying
+
+`astro.config.mjs` sets the host through Astro's `adapter` field. With the
+Node adapter (the default), `pnpm build` and then
+`node dist/server/entry.mjs` serves the site on `PORT` from any Node host:
+Fly, Render, Railway, Docker or a VPS. Episode artwork is resized at build
+time; keep `node_modules/.astro/` between builds so the next build reuses it.
+
+On Vercel, swap in `@astrojs/vercel` (or scaffold with `--adapter vercel`).
+That adds Vercel's image CDN, Web Analytics and Speed Insights, and
+`Accept: text/markdown` negotiation for prerendered pages. Elsewhere, agents
+get the markdown from each page's `.html.md` URL. See Deploying in the
+[Starpod README](https://github.com/shipshapecode/starpod/tree/main/packages/starpod#deploying).
+
 ## Configure your show
 
 Everything starts in `starpod.config.ts`: title blurb, description, hosts, and
