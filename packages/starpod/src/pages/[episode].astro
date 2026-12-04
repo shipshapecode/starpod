@@ -108,7 +108,7 @@ const voiceCss = [...speakerVoices]
 // timestamp variants so clicking one can load this episode.
 const playerEpisode = toPlayable(episode, show);
 
-const canonicalURL = new URL(`/${episode.episodeSlug}`, Astro.url);
+const canonicalURL = new URL(`/${episode.episodeSlug}`, Astro.site);
 
 // Its hosts and guests: the database's, else the feed's (src/lib/people.ts).
 const castBySlug = await peopleBySlug();
