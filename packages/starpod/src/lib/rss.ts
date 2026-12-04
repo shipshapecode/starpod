@@ -1,8 +1,21 @@
 import { htmlToText } from 'html-to-text';
 import parseFeed from 'rss-to-json';
-import { array, number, object, optional, parse, string, union } from 'valibot';
-
 import {
+  array,
+  fallback,
+  number,
+  object,
+  optional,
+  parse,
+  pipe,
+  string,
+  transform,
+  union
+} from 'valibot';
+
+import { decodeEntities } from './entities';
+import {
+  extractGuids,
   extractPeopleByGuid,
   extractVideosByGuid,
   type FeedPerson,
@@ -162,6 +175,23 @@ function pickTranscript(
   );
 }
 
+// An `<itunes:duration>` is seconds or a clock time (`HH:MM:SS` or `MM:SS`).
+function toSeconds(duration: number | string): number {
+  const seconds =
+    typeof duration === 'number'
+      ? duration
+      : duration
+          .split(':')
+          .reduce((total, part) => total * 60 + Number(part), 0);
+  return Number.isFinite(seconds) ? seconds : 0;
+}
+
+// fast-xml-parser, under rss-to-json, turns all-digit text into a number.
+const Text = pipe(
+  union([string(), number()]),
+  transform((text) => `${text}`)
+);
+
 export const getShowInfo = once(async (config?: StarpodConfig) => {
   const showInfo = (await parseFeedXml(await resolveRssFeed(config))) as Show;
   showInfo.image = (await optimizeImage(showInfo.image, {
@@ -175,17 +205,21 @@ export const getAllEpisodes = once(async (config?: StarpodConfig) => {
   let FeedSchema = object({
     items: array(
       object({
-        id: string(),
-        title: string(),
-        published: number(),
-        description: string(),
+        title: pipe(Text, transform(decodeEntities)),
+        // NaN when the pubDate doesn't parse.
+        published: fallback(number(), 0),
+        description: optional(Text),
+        itunes_summary: optional(Text),
         content_encoded: optional(string()),
         podcast_transcript: optional(
           union([TranscriptSchema, array(TranscriptSchema)])
         ),
-        itunes_duration: number(),
+        itunes_duration: optional(
+          pipe(union([number(), string()]), transform(toSeconds)),
+          0
+        ),
         itunes_episode: optional(number()),
-        itunes_episodeType: string(),
+        itunes_episodeType: optional(string(), 'full'),
         itunes_image: optional(object({ href: optional(string()) })),
         // A feed may list several enclosures (e.g. the audio file plus a
         // generated cover image); the image enclosure has no `type`.
@@ -206,16 +240,21 @@ export const getAllEpisodes = once(async (config?: StarpodConfig) => {
   ]);
   const videos = extractVideosByGuid(xml);
   const people = extractPeopleByGuid(xml);
-  let items = parse(FeedSchema, feed).items;
+  const guids = extractGuids(xml);
+  let items = parse(FeedSchema, feed).items.map((item, index) => ({
+    ...item,
+    guid: guids[index]
+  }));
 
   let episodes: Array<Episode> = await Promise.all(
     items
       .filter((item) => item.itunes_episodeType !== 'trailer')
       .map(
         async ({
-          description,
+          description: feedDescription,
+          itunes_summary,
           content_encoded,
-          id,
+          guid,
           title,
           enclosures,
           published,
@@ -228,16 +267,19 @@ export const getAllEpisodes = once(async (config?: StarpodConfig) => {
           const episodeNumber =
             itunes_episodeType === 'bonus' ? 'Bonus' : `${itunes_episode}`;
           const episodeSlug = dasherize(title);
+          const description =
+            feedDescription ?? itunes_summary ?? content_encoded ?? '';
           const episodeContent = content_encoded || description;
           const transcript = pickTranscript(podcast_transcript);
           const audioEnclosure =
             enclosures.find((enclosure) =>
               enclosure.type?.toLowerCase().startsWith('audio/')
             ) ?? enclosures[0];
+          const id = guid ?? audioEnclosure.url;
 
           return {
             id,
-            title: `${title}`,
+            title,
             content: episodeContent,
             description: truncate(htmlToText(description), 260),
             duration: itunes_duration,
