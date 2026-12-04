@@ -1,0 +1,171 @@
+/**
+ * Writes the fixture feed and every transcript from episodes.ts. Run
+ * `pnpm feed:write` after changing the episodes; a unit test fails while the
+ * files on disk and episodes.ts disagree.
+ */
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+import {
+  AUDIO,
+  ORIGINS,
+  feedItems,
+  show,
+  type FeedPerson,
+  type FixtureEpisode
+} from './episodes';
+
+const escape = (text: string) =>
+  text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+
+const cdata = (html: string) => `<![CDATA[${html}]]>`;
+
+const person = ({ name, role, img, href }: FeedPerson) =>
+  `<podcast:person${role ? ` role="${role}"` : ''}${img ? ` img="${escape(img)}"` : ''}${href ? ` href="${escape(href)}"` : ''}>${escape(name)}</podcast:person>`;
+
+const AUDIO_BYTES = 300_429;
+const STREAM = `${ORIGINS.media}/video/master.m3u8`;
+
+function enclosure(episode: FixtureEpisode) {
+  const { url, type, length } = episode.enclosure ?? {
+    url: AUDIO,
+    type: 'audio/mpeg',
+    length: AUDIO_BYTES
+  };
+  return `<enclosure url="${escape(url)}"${length ? ` length="${length}"` : ''} type="${type}"/>`;
+}
+
+function transcriptTag(episode: FixtureEpisode) {
+  const { format, served, type } = episode.feedTranscript!;
+  const url = `${ORIGINS.feed}/transcripts/${served ? `${served}/` : ''}${transcriptFile(episode)}`;
+  return `<podcast:transcript url="${url}"${type === null ? '' : ` type="${TRANSCRIPT_TYPES[format]}"`}/>`;
+}
+
+function item(episode: FixtureEpisode): string {
+  const lines = [
+    `<title>${escape(episode.title)}</title>`,
+    `<guid isPermaLink="false">${episode.guid}</guid>`,
+    `<pubDate>${new Date(episode.published).toUTCString()}</pubDate>`,
+    `<description>${episode.escapedSummary ? escape(episode.summary) : cdata(episode.summary)}</description>`,
+    episode.notes && `<content:encoded>${cdata(episode.notes)}</content:encoded>`,
+    enclosure(episode),
+    `<itunes:duration>${episode.duration}</itunes:duration>`,
+    `<itunes:episodeType>${episode.type}</itunes:episodeType>`,
+    episode.season !== undefined &&
+      `<itunes:season>${episode.season}</itunes:season>`,
+    episode.number !== undefined &&
+      `<itunes:episode>${episode.number}</itunes:episode>`,
+    episode.art && `<itunes:image href="${escape(episode.art)}"/>`,
+    // The audio again first, so the site must pick the video out of several.
+    episode.video &&
+      `<podcast:alternateEnclosure type="audio/mpeg" length="${AUDIO_BYTES}" title="Audio"><podcast:source uri="${AUDIO}"/></podcast:alternateEnclosure>`,
+    episode.video &&
+      `<podcast:alternateEnclosure type="application/x-mpegURL" title="Video"><podcast:source uri="${STREAM}"/></podcast:alternateEnclosure>`,
+    episode.feedTranscript && transcriptTag(episode),
+    ...(episode.people ?? []).map(person)
+  ];
+  return `<item>\n${lines
+    .filter(Boolean)
+    .map((line) => `  ${line}`)
+    .join('\n')}\n</item>`;
+}
+
+export function feedXml(): string {
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:podcast="https://podcastindex.org/namespace/1.0">
+<channel>
+<title>${escape(show.title)}</title>
+<link>${show.link}</link>
+<description>${escape(show.description)}</description>
+<language>en</language>
+<itunes:image href="${show.art}"/>
+<image><url>${show.art}</url><title>${escape(show.title)}</title><link>${show.link}</link></image>
+${feedItems.map(item).join('\n')}
+</channel>
+</rss>
+`;
+}
+
+const clock = (seconds: number) =>
+  [seconds / 3600, (seconds % 3600) / 60, seconds % 60]
+    .map((part) => String(Math.floor(part)).padStart(2, '0'))
+    .join(':');
+
+const transcriptFile = (episode: FixtureEpisode) =>
+  `${episode.guid}.${episode.feedTranscript!.format}`;
+
+const TRANSCRIPT_TYPES = {
+  json: 'application/json',
+  srt: 'application/x-subrip',
+  vtt: 'text/vtt'
+};
+
+function feedTranscript({ format, lines, raw }: NonNullable<FixtureEpisode['feedTranscript']>) {
+  if (raw !== undefined) {
+    return raw;
+  }
+  if (format === 'json') {
+    return JSON.stringify(
+      {
+        version: '1.0.0',
+        segments: lines.map(({ at, speaker, text }) => ({
+          speaker,
+          startTime: at,
+          endTime: at + 4,
+          body: text
+        }))
+      },
+      null,
+      2
+    );
+  }
+  const separator = format === 'vtt' ? '.' : ',';
+  const cues = lines.map(
+    ({ at, speaker, text }, i) =>
+      `${format === 'srt' ? `${i + 1}\n` : ''}${clock(at)}${separator}000 --> ${clock(at + 4)}${separator}000\n${format === 'vtt' ? `<v ${speaker}>` : ''}${text}`
+  );
+  return [...(format === 'vtt' ? ['WEBVTT'] : []), ...cues].join('\n\n');
+}
+
+function markdownTranscript({ style, lines }: NonNullable<FixtureEpisode['markdown']>) {
+  return lines
+    .map(({ at, speaker, text }) =>
+      style === 'timed'
+        ? `[${clock(at)}] **${speaker}:** ${text}`
+        : `**${speaker}:** [${clock(at).slice(3)}] ${text}`
+    )
+    .join('\n\n');
+}
+
+/** Each transcript, keyed by its path in the fixture site. */
+function transcriptFiles(): Record<string, string> {
+  return Object.fromEntries(
+    feedItems.flatMap((episode) => [
+      ...(episode.feedTranscript && episode.feedTranscript.served !== 'missing'
+        ? [[`feed/files/transcripts/${transcriptFile(episode)}`, feedTranscript(episode.feedTranscript)]]
+        : []),
+      ...(episode.markdown
+        ? [[`src/content/transcripts/${episode.number}.md`, markdownTranscript(episode.markdown)]]
+        : [])
+    ])
+  );
+}
+
+const SITE = new URL('../', import.meta.url);
+
+/** Every generated file, keyed by its path in the fixture site. */
+export function fixtureFiles(): Record<string, string> {
+  return { 'feed/files/feed.xml': feedXml(), ...transcriptFiles() };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  for (const [path, text] of Object.entries(fixtureFiles())) {
+    const file = new URL(path, SITE);
+    mkdirSync(new URL('./', file), { recursive: true });
+    writeFileSync(file, text);
+  }
+}

@@ -1,0 +1,782 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:podcast="https://podcastindex.org/namespace/1.0">
+<channel>
+<title>The Fixture Show</title>
+<link>https://fixture.starpod.dev</link>
+<description>The Fixture Show is a made-up podcast that exists to test Starpod. Every episode is five minutes of silence.</description>
+<language>en</language>
+<itunes:image href="https://art.fixture.example/show.jpg"/>
+<image><url>https://art.fixture.example/show.jpg</url><title>The Fixture Show</title><link>https://fixture.starpod.dev</link></image>
+<item>
+  <title>Will the Robots Write Our CSS? The Quiet Picture</title>
+  <guid isPermaLink="false">fixture-hero</guid>
+  <pubDate>Fri, 20 Nov 2026 12:00:00 GMT</pubDate>
+  <description><![CDATA[<p>The newest episode, with video, a JSON transcript in the feed, people from the feed and long show notes.</p>]]></description>
+  <content:encoded><![CDATA[<p>A long look at a quiet stage, with <a href="https://example.com/notes">a link in the notes</a> and some <strong>formatting</strong>.</p>
+<h2>Links</h2>
+<ul>
+<li><a href="https://example.com/css">CSS anchor positioning</a></li>
+<li><a href="https://example.com/js">JavaScript signals</a></li>
+<li><a href="https://example.com/html">The popover attribute</a></li>
+</ul>
+<h2>Chapters</h2>
+<p>00:00 Hello<br>01:30 The stage<br>03:00 Whatnot</p>
+<h2>Whatnot</h2>
+<p>Every episode ends somewhere. Every episode ends somewhere. Every episode ends somewhere. Every episode ends somewhere. Every episode ends somewhere. Every episode ends somewhere. Every episode ends somewhere. Every episode ends somewhere. Every episode ends somewhere. Every episode ends somewhere. Every episode ends somewhere. Every episode ends somewhere.</p>]]></content:encoded>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>4375</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>70</itunes:episode>
+  <itunes:image href="https://art.fixture.example/episode-teal.jpg"/>
+  <podcast:alternateEnclosure type="audio/mpeg" length="300429" title="Audio"><podcast:source uri="https://media.fixture.example/quiet-5min.mp3"/></podcast:alternateEnclosure>
+  <podcast:alternateEnclosure type="application/x-mpegURL" title="Video"><podcast:source uri="https://media.fixture.example/video/master.m3u8"/></podcast:alternateEnclosure>
+  <podcast:transcript url="https://feed.fixture.example/transcripts/fixture-hero.json" type="application/json"/>
+  <podcast:person role="host" href="https://example.com/ada">AdaTheHost</podcast:person>
+  <podcast:person role="host" href="https://example.com/grace">Grace Byte</podcast:person>
+  <podcast:person role="guest" img="https://art.fixture.example/person-feed.jpg" href="https://example.com/feed-guest">Feed Guest</podcast:person>
+</item>
+<item>
+  <title>Colour Bars and Other Quiet Pictures</title>
+  <guid isPermaLink="false">fixture-hero-neighbour</guid>
+  <pubDate>Fri, 13 Nov 2026 12:00:00 GMT</pubDate>
+  <description><![CDATA[<p>A video episode with nothing else to it.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>4611</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>69</itunes:episode>
+  <itunes:image href="https://art.fixture.example/episode-amber.jpg"/>
+  <podcast:alternateEnclosure type="audio/mpeg" length="300429" title="Audio"><podcast:source uri="https://media.fixture.example/quiet-5min.mp3"/></podcast:alternateEnclosure>
+  <podcast:alternateEnclosure type="application/x-mpegURL" title="Video"><podcast:source uri="https://media.fixture.example/video/master.m3u8"/></podcast:alternateEnclosure>
+</item>
+<item>
+  <title>Flogging Fixtures with Casey and Devon</title>
+  <guid isPermaLink="false">fixture-sections</guid>
+  <pubDate>Fri, 06 Nov 2026 12:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Every section of an episode page: notes, people, a sponsor, a transcript and more episodes.</p>]]></description>
+  <content:encoded><![CDATA[<p>A long look at a quiet stage, with <a href="https://example.com/notes">a link in the notes</a> and some <strong>formatting</strong>.</p>
+<h2>Links</h2>
+<ul>
+<li><a href="https://example.com/css">CSS anchor positioning</a></li>
+<li><a href="https://example.com/js">JavaScript signals</a></li>
+<li><a href="https://example.com/html">The popover attribute</a></li>
+</ul>
+<h2>Chapters</h2>
+<p>00:00 Hello<br>01:30 The stage<br>03:00 Whatnot</p>
+<h2>Whatnot</h2>
+<p>Every episode ends somewhere. Every episode ends somewhere. Every episode ends somewhere. Every episode ends somewhere. Every episode ends somewhere. Every episode ends somewhere. Every episode ends somewhere. Every episode ends somewhere. Every episode ends somewhere. Every episode ends somewhere. Every episode ends somewhere. Every episode ends somewhere.</p>]]></content:encoded>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>5173</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>68</itunes:episode>
+  <podcast:alternateEnclosure type="audio/mpeg" length="300429" title="Audio"><podcast:source uri="https://media.fixture.example/quiet-5min.mp3"/></podcast:alternateEnclosure>
+  <podcast:alternateEnclosure type="application/x-mpegURL" title="Video"><podcast:source uri="https://media.fixture.example/video/master.m3u8"/></podcast:alternateEnclosure>
+  <podcast:transcript url="https://feed.fixture.example/transcripts/fixture-sections.vtt" type="text/vtt"/>
+</item>
+<item>
+  <title>Another Video Before the Sections</title>
+  <guid isPermaLink="false">fixture-sections-neighbour</guid>
+  <pubDate>Fri, 30 Oct 2026 12:00:00 GMT</pubDate>
+  <description><![CDATA[<p>A video episode, older than the one with every section.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>4412</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>67</itunes:episode>
+  <podcast:alternateEnclosure type="audio/mpeg" length="300429" title="Audio"><podcast:source uri="https://media.fixture.example/quiet-5min.mp3"/></podcast:alternateEnclosure>
+  <podcast:alternateEnclosure type="application/x-mpegURL" title="Video"><podcast:source uri="https://media.fixture.example/video/master.m3u8"/></podcast:alternateEnclosure>
+</item>
+<item>
+  <title>Splitting the Stage Between Picture and Words</title>
+  <guid isPermaLink="false">fixture-split</guid>
+  <pubDate>Fri, 23 Oct 2026 12:00:00 GMT</pubDate>
+  <description><![CDATA[<p>A video episode with a timed markdown transcript, for the split stage.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>3747</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>66</itunes:episode>
+  <podcast:alternateEnclosure type="audio/mpeg" length="300429" title="Audio"><podcast:source uri="https://media.fixture.example/quiet-5min.mp3"/></podcast:alternateEnclosure>
+  <podcast:alternateEnclosure type="application/x-mpegURL" title="Video"><podcast:source uri="https://media.fixture.example/video/master.m3u8"/></podcast:alternateEnclosure>
+</item>
+<item>
+  <title>Why Fixtures Might Be Your Best Career Move w/ Priya Newcomer</title>
+  <guid isPermaLink="false">fixture-first-timer</guid>
+  <pubDate>Fri, 16 Oct 2026 12:00:00 GMT</pubDate>
+  <description><![CDATA[<p>A first-time guest and a guest host, with a timed markdown transcript.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>2527</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>65</itunes:episode>
+  <podcast:alternateEnclosure type="audio/mpeg" length="300429" title="Audio"><podcast:source uri="https://media.fixture.example/quiet-5min.mp3"/></podcast:alternateEnclosure>
+  <podcast:alternateEnclosure type="application/x-mpegURL" title="Video"><podcast:source uri="https://media.fixture.example/video/master.m3u8"/></podcast:alternateEnclosure>
+</item>
+<item>
+  <title>Six Hundred Turns of Talk</title>
+  <guid isPermaLink="false">fixture-long-transcript</guid>
+  <pubDate>Fri, 09 Oct 2026 12:00:00 GMT</pubDate>
+  <description><![CDATA[<p>An audio episode with a very long markdown transcript.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>3437</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>64</itunes:episode>
+</item>
+<item>
+  <title>Open-Source Ethics with Casey Archer</title>
+  <guid isPermaLink="false">fixture-ethics</guid>
+  <pubDate>Fri, 02 Oct 2026 12:00:00 GMT</pubDate>
+  <description><![CDATA[<p>An audio episode with Casey.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>3406</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>63</itunes:episode>
+</item>
+<item>
+  <title>Throwback Fixtures, Markdown Fandom and CSS</title>
+  <guid isPermaLink="false">fixture-markdown-and-feed</guid>
+  <pubDate>Fri, 25 Sep 2026 12:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Have you ever wondered which transcript wins? This audio episode has a markdown one and one in the feed.</p>]]></description>
+  <enclosure url="https://tracker.fixture.example/a/quiet-5min.mp3" type="audio/mpeg"/>
+  <itunes:duration>3930</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>62</itunes:episode>
+  <itunes:image href="https://art.fixture.example/episode-amber.jpg"/>
+  <podcast:transcript url="https://feed.fixture.example/transcripts/fixture-markdown-and-feed.vtt" type="text/vtt"/>
+</item>
+<item>
+  <title>A Short Stage</title>
+  <guid isPermaLink="false">fixture-short-stage</guid>
+  <pubDate>Fri, 18 Sep 2026 12:00:00 GMT</pubDate>
+  <description><![CDATA[<p>An audio episode whose stage is short. Its description runs on like a real one, past what the stage shows. Its description runs on like a real one, past what the stage shows. Its description runs on like a real one, past what the stage shows. Its description runs on like a real one, past what the stage shows. Its description runs on like a real one, past what the stage shows. Its description runs on like a real one, past what the stage shows. Its description runs on like a real one, past what the stage shows. Its description runs on like a real one, past what the stage shows. </p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>3317</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>61</itunes:episode>
+  <podcast:transcript url="https://feed.fixture.example/transcripts/fixture-short-stage.vtt" type="text/vtt"/>
+</item>
+<item>
+  <title>Dark Rye, SubRip and Whatnot</title>
+  <guid isPermaLink="false">fixture-feed-only</guid>
+  <pubDate>Fri, 11 Sep 2026 12:00:00 GMT</pubDate>
+  <description><![CDATA[<p>An audio episode with an SRT transcript in the feed and no markdown.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>2657</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>60</itunes:episode>
+  <podcast:transcript url="https://feed.fixture.example/transcripts/fixture-feed-only.srt" type="application/x-subrip"/>
+</item>
+<item>
+  <title>Fixture Crossover: AI, VR and the Future of Testing</title>
+  <guid isPermaLink="false">fixture-bonus</guid>
+  <pubDate>Tue, 08 Sep 2026 12:00:00 GMT</pubDate>
+  <description><![CDATA[<p>In this crossover episode, the hosts join another made-up show. A bonus has no number.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>2200</itunes:duration>
+  <itunes:episodeType>bonus</itunes:episodeType>
+  <itunes:image href="https://art.fixture.example/episode-amber.jpg"/>
+</item>
+<item>
+  <title>CSS Container Queries, Part 1</title>
+  <guid isPermaLink="false">fixture-archive-58</guid>
+  <pubDate>Fri, 04 Sep 2026 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 58 of the back catalogue, about CSS Container Queries.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>1800</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>58</itunes:episode>
+  <itunes:image href="https://art.fixture.example/moved/episode-teal.jpg"/>
+</item>
+<item>
+  <title>JavaScript Signals, Part 1</title>
+  <guid isPermaLink="false">fixture-archive-57</guid>
+  <pubDate>Fri, 21 Aug 2026 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 57 of the back catalogue, about JavaScript Signals.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>4021</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>57</itunes:episode>
+  <itunes:image href="https://art.fixture.example/image?id=episode-amber"/>
+</item>
+<item>
+  <title>AI Coding Tools, Part 1</title>
+  <guid isPermaLink="false">fixture-archive-56</guid>
+  <pubDate>Fri, 07 Aug 2026 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 56 of the back catalogue, about AI Coding Tools.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>2762</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>56</itunes:episode>
+  <itunes:image href="https://art.fixture.example/episode-plum.png"/>
+</item>
+<item>
+  <title>HTML Popovers, Part 1</title>
+  <guid isPermaLink="false">fixture-archive-55</guid>
+  <pubDate>Fri, 24 Jul 2026 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 55 of the back catalogue, about HTML Popovers.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>4983</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>55</itunes:episode>
+  <itunes:image href="https://art.fixture.example/episode-sage.webp"/>
+</item>
+<item>
+  <title>Web Components, Part 1</title>
+  <guid isPermaLink="false">fixture-archive-54</guid>
+  <pubDate>Fri, 10 Jul 2026 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 54 of the back catalogue, about Web Components.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>3724</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>54</itunes:episode>
+  <itunes:image href="https://art.fixture.example/unlabeled/episode-teal.jpg"/>
+</item>
+<item>
+  <title>Accessible Dialogs, Part 1</title>
+  <guid isPermaLink="false">fixture-archive-53</guid>
+  <pubDate>Fri, 26 Jun 2026 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 53 of the back catalogue, about Accessible Dialogs.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>2465</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>53</itunes:episode>
+</item>
+<item>
+  <title>Edge Rendering, Part 1</title>
+  <guid isPermaLink="false">fixture-archive-52</guid>
+  <pubDate>Fri, 12 Jun 2026 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 52 of the back catalogue, about Edge Rendering.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>4686</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>52</itunes:episode>
+  <itunes:image href="https://art.fixture.example/episode-large.jpg"/>
+</item>
+<item>
+  <title>Design Tokens, Part 1</title>
+  <guid isPermaLink="false">fixture-archive-51</guid>
+  <pubDate>Fri, 29 May 2026 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 51 of the back catalogue, about Design Tokens.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>3427</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>51</itunes:episode>
+  <itunes:image href="http://art.fixture.example/episode-amber.jpg"/>
+</item>
+<item>
+  <title>CSS Container Queries, Part 2</title>
+  <guid isPermaLink="false">fixture-archive-50</guid>
+  <pubDate>Fri, 15 May 2026 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 50 of the back catalogue, about CSS Container Queries.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>2168</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>50</itunes:episode>
+</item>
+<item>
+  <title>JavaScript Signals, Part 2</title>
+  <guid isPermaLink="false">fixture-archive-49</guid>
+  <pubDate>Fri, 01 May 2026 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 49 of the back catalogue, about JavaScript Signals.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="1" type="audio/x-m4a"/>
+  <itunes:duration>4389</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>49</itunes:episode>
+</item>
+<item>
+  <title>Q&amp;A: &lt;dialog&gt; &amp; Friends</title>
+  <guid isPermaLink="false">fixture-archive-48</guid>
+  <pubDate>Fri, 17 Apr 2026 00:00:00 GMT</pubDate>
+  <description>&lt;p&gt;An &lt;em&gt;escaped&lt;/em&gt; description &amp;amp; its entities.&lt;/p&gt;</description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>3130</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>48</itunes:episode>
+</item>
+<item>
+  <title>Café Ünïcödé 🎙️ — Ça Va?</title>
+  <guid isPermaLink="false">fixture-archive-47</guid>
+  <pubDate>Fri, 03 Apr 2026 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 47 of the back catalogue, about HTML Popovers.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>1871</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>47</itunes:episode>
+</item>
+<item>
+  <title>A Very Long Title About Everything a Podcast Episode Might Cover in One Sitting, Including CSS, JavaScript, Accessibility, Performance, Design Systems, Testing, Deployment and Whatever Else Came Up</title>
+  <guid isPermaLink="false">fixture-archive-46</guid>
+  <pubDate>Fri, 20 Mar 2026 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 46 of the back catalogue, about Web Components.</p>]]></description>
+  <content:encoded><![CDATA[<p>Show notes with an image, a list and a link:</p>
+<p><img src="https://art.fixture.example/episode-teal.jpg" alt="Colour"></p>
+<ul><li>One</li><li><a href="https://example.com/two">Two</a></li></ul>
+<p>A long paragraph of notes. <p>A long paragraph of notes. <p>A long paragraph of notes. <p>A long paragraph of notes. <p>A long paragraph of notes. <p>A long paragraph of notes. <p>A long paragraph of notes. <p>A long paragraph of notes. <p>A long paragraph of notes. <p>A long paragraph of notes. <p>A long paragraph of notes. <p>A long paragraph of notes. <p>A long paragraph of notes. <p>A long paragraph of notes. <p>A long paragraph of notes. <p>A long paragraph of notes. <p>A long paragraph of notes. <p>A long paragraph of notes. <p>A long paragraph of notes. <p>A long paragraph of notes. <p>A long paragraph of notes. <p>A long paragraph of notes. <p>A long paragraph of notes. <p>A long paragraph of notes. <p>A long paragraph of notes. <p>A long paragraph of notes. <p>A long paragraph of notes. <p>A long paragraph of notes. <p>A long paragraph of notes. <p>A long paragraph of notes. <p>A long paragraph of notes. <p>A long paragraph of notes. <p>A long paragraph of notes. <p>A long paragraph of notes. <p>A long paragraph of notes. <p>A long paragraph of notes. <p>A long paragraph of notes. <p>A long paragraph of notes. <p>A long paragraph of notes. <p>A long paragraph of notes. </p>]]></content:encoded>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>4092</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>46</itunes:episode>
+</item>
+<item>
+  <title>Accessible Dialogs, Part 2</title>
+  <guid isPermaLink="false">fixture-archive-45</guid>
+  <pubDate>Fri, 06 Mar 2026 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 45 of the back catalogue, about Accessible Dialogs.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>2833</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:season>3</itunes:season>
+  <itunes:episode>45</itunes:episode>
+</item>
+<item>
+  <title>Edge Rendering, Part 2</title>
+  <guid isPermaLink="false">fixture-archive-44</guid>
+  <pubDate>Fri, 15 Aug 2025 06:30:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 44 of the back catalogue, about Edge Rendering.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>5054</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>44</itunes:episode>
+</item>
+<item>
+  <title>Design Tokens, Part 2</title>
+  <guid isPermaLink="false">fixture-archive-43</guid>
+  <pubDate>Tue, 01 Jan 2030 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 43 of the back catalogue, about Design Tokens.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>3795</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>43</itunes:episode>
+</item>
+<item>
+  <title>CSS Container Queries, Part 3</title>
+  <guid isPermaLink="false">fixture-archive-42</guid>
+  <pubDate>Fri, 23 Jan 2026 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 42 of the back catalogue, about CSS Container Queries.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>2536</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>42</itunes:episode>
+  <podcast:transcript url="https://feed.fixture.example/transcripts/fixture-archive-42.vtt"/>
+</item>
+<item>
+  <title>JavaScript Signals, Part 3</title>
+  <guid isPermaLink="false">fixture-archive-41</guid>
+  <pubDate>Fri, 09 Jan 2026 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 41 of the back catalogue, about JavaScript Signals.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>4757</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>41</itunes:episode>
+  <podcast:transcript url="https://feed.fixture.example/transcripts/mislabeled/fixture-archive-41.json" type="application/json"/>
+</item>
+<item>
+  <title>AI Coding Tools, Part 3</title>
+  <guid isPermaLink="false">fixture-archive-40</guid>
+  <pubDate>Fri, 26 Dec 2025 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 40 of the back catalogue, about AI Coding Tools.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>3498</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>40</itunes:episode>
+  <podcast:transcript url="https://feed.fixture.example/transcripts/missing/fixture-archive-40.vtt" type="text/vtt"/>
+</item>
+<item>
+  <title>HTML Popovers, Part 3</title>
+  <guid isPermaLink="false">fixture-archive-39</guid>
+  <pubDate>Fri, 12 Dec 2025 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 39 of the back catalogue, about HTML Popovers.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>2239</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>39</itunes:episode>
+  <podcast:transcript url="https://feed.fixture.example/transcripts/fixture-archive-39.json" type="application/json"/>
+</item>
+<item>
+  <title>Web Components, Part 3</title>
+  <guid isPermaLink="false">fixture-archive-38</guid>
+  <pubDate>Fri, 28 Nov 2025 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 38 of the back catalogue, about Web Components.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>4460</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>38</itunes:episode>
+  <podcast:transcript url="https://feed.fixture.example/transcripts/fixture-archive-38.vtt" type="text/vtt"/>
+</item>
+<item>
+  <title>Accessible Dialogs, Part 3</title>
+  <guid isPermaLink="false">fixture-archive-37</guid>
+  <pubDate>Fri, 14 Nov 2025 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 37 of the back catalogue, about Accessible Dialogs.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>3201</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>37</itunes:episode>
+</item>
+<item>
+  <title>Edge Rendering, Part 3</title>
+  <guid isPermaLink="false">fixture-archive-36</guid>
+  <pubDate>Fri, 31 Oct 2025 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 36 of the back catalogue, about Edge Rendering.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>1942</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>36</itunes:episode>
+</item>
+<item>
+  <title>Design Tokens, Part 3</title>
+  <guid isPermaLink="false">fixture-archive-35</guid>
+  <pubDate>Fri, 17 Oct 2025 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 35 of the back catalogue, about Design Tokens.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>4163</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>35</itunes:episode>
+</item>
+<item>
+  <title>CSS Container Queries, Part 4</title>
+  <guid isPermaLink="false">fixture-archive-34</guid>
+  <pubDate>Fri, 03 Oct 2025 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 34 of the back catalogue, about CSS Container Queries.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>2904</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>34</itunes:episode>
+</item>
+<item>
+  <title>JavaScript Signals, Part 4</title>
+  <guid isPermaLink="false">fixture-archive-33</guid>
+  <pubDate>Fri, 19 Sep 2025 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 33 of the back catalogue, about JavaScript Signals.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>5125</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>33</itunes:episode>
+</item>
+<item>
+  <title>AI Coding Tools, Part 4</title>
+  <guid isPermaLink="false">fixture-archive-32</guid>
+  <pubDate>Fri, 05 Sep 2025 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 32 of the back catalogue, about AI Coding Tools.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>3866</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>32</itunes:episode>
+</item>
+<item>
+  <title>HTML Popovers, Part 4</title>
+  <guid isPermaLink="false">fixture-archive-31</guid>
+  <pubDate>Fri, 22 Aug 2025 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 31 of the back catalogue, about HTML Popovers.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>2607</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>31</itunes:episode>
+</item>
+<item>
+  <title>Web Components, Part 4</title>
+  <guid isPermaLink="false">fixture-archive-30</guid>
+  <pubDate>Fri, 08 Aug 2025 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 30 of the back catalogue, about Web Components.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>4828</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>30</itunes:episode>
+</item>
+<item>
+  <title>Accessible Dialogs, Part 4</title>
+  <guid isPermaLink="false">fixture-archive-29</guid>
+  <pubDate>Fri, 25 Jul 2025 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 29 of the back catalogue, about Accessible Dialogs.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>3569</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>29</itunes:episode>
+</item>
+<item>
+  <title>Edge Rendering, Part 4</title>
+  <guid isPermaLink="false">fixture-archive-28</guid>
+  <pubDate>Fri, 11 Jul 2025 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 28 of the back catalogue, about Edge Rendering.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>2310</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>28</itunes:episode>
+</item>
+<item>
+  <title>Design Tokens, Part 4</title>
+  <guid isPermaLink="false">fixture-archive-27</guid>
+  <pubDate>Fri, 27 Jun 2025 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 27 of the back catalogue, about Design Tokens.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>4531</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>27</itunes:episode>
+</item>
+<item>
+  <title>CSS Container Queries, Part 5</title>
+  <guid isPermaLink="false">fixture-archive-26</guid>
+  <pubDate>Fri, 13 Jun 2025 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 26 of the back catalogue, about CSS Container Queries.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>3272</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>26</itunes:episode>
+</item>
+<item>
+  <title>JavaScript Signals, Part 5</title>
+  <guid isPermaLink="false">fixture-archive-25</guid>
+  <pubDate>Fri, 30 May 2025 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 25 of the back catalogue, about JavaScript Signals.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>2013</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>25</itunes:episode>
+</item>
+<item>
+  <title>AI Coding Tools, Part 5</title>
+  <guid isPermaLink="false">fixture-archive-24</guid>
+  <pubDate>Fri, 16 May 2025 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 24 of the back catalogue, about AI Coding Tools.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>4234</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>24</itunes:episode>
+</item>
+<item>
+  <title>HTML Popovers, Part 5</title>
+  <guid isPermaLink="false">fixture-archive-23</guid>
+  <pubDate>Fri, 02 May 2025 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 23 of the back catalogue, about HTML Popovers.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>2975</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>23</itunes:episode>
+</item>
+<item>
+  <title>Web Components, Part 5</title>
+  <guid isPermaLink="false">fixture-archive-22</guid>
+  <pubDate>Fri, 18 Apr 2025 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 22 of the back catalogue, about Web Components.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>5196</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>22</itunes:episode>
+</item>
+<item>
+  <title>Accessible Dialogs, Part 5</title>
+  <guid isPermaLink="false">fixture-archive-21</guid>
+  <pubDate>Fri, 04 Apr 2025 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 21 of the back catalogue, about Accessible Dialogs.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>3937</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>21</itunes:episode>
+</item>
+<item>
+  <title>Edge Rendering, Part 5</title>
+  <guid isPermaLink="false">fixture-archive-20</guid>
+  <pubDate>Fri, 21 Mar 2025 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 20 of the back catalogue, about Edge Rendering.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>2678</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>20</itunes:episode>
+</item>
+<item>
+  <title>Design Tokens, Part 5</title>
+  <guid isPermaLink="false">fixture-archive-19</guid>
+  <pubDate>Fri, 07 Mar 2025 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 19 of the back catalogue, about Design Tokens.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>4899</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>19</itunes:episode>
+</item>
+<item>
+  <title>CSS Container Queries, Part 6</title>
+  <guid isPermaLink="false">fixture-archive-18</guid>
+  <pubDate>Fri, 21 Feb 2025 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 18 of the back catalogue, about CSS Container Queries.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>3640</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>18</itunes:episode>
+</item>
+<item>
+  <title>JavaScript Signals, Part 6</title>
+  <guid isPermaLink="false">fixture-archive-17</guid>
+  <pubDate>Fri, 07 Feb 2025 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 17 of the back catalogue, about JavaScript Signals.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>2381</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>17</itunes:episode>
+</item>
+<item>
+  <title>AI Coding Tools, Part 6</title>
+  <guid isPermaLink="false">fixture-archive-16</guid>
+  <pubDate>Fri, 24 Jan 2025 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 16 of the back catalogue, about AI Coding Tools.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>4602</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>16</itunes:episode>
+</item>
+<item>
+  <title>HTML Popovers, Part 6</title>
+  <guid isPermaLink="false">fixture-archive-15</guid>
+  <pubDate>Fri, 10 Jan 2025 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 15 of the back catalogue, about HTML Popovers.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>3343</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>15</itunes:episode>
+</item>
+<item>
+  <title>Web Components, Part 6</title>
+  <guid isPermaLink="false">fixture-archive-14</guid>
+  <pubDate>Fri, 27 Dec 2024 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 14 of the back catalogue, about Web Components.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>2084</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>14</itunes:episode>
+</item>
+<item>
+  <title>Accessible Dialogs, Part 6</title>
+  <guid isPermaLink="false">fixture-archive-13</guid>
+  <pubDate>Fri, 13 Dec 2024 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 13 of the back catalogue, about Accessible Dialogs.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>4305</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>13</itunes:episode>
+</item>
+<item>
+  <title>Edge Rendering, Part 6</title>
+  <guid isPermaLink="false">fixture-archive-12</guid>
+  <pubDate>Fri, 29 Nov 2024 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 12 of the back catalogue, about Edge Rendering.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>3046</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>12</itunes:episode>
+</item>
+<item>
+  <title>Design Tokens, Part 6</title>
+  <guid isPermaLink="false">fixture-archive-11</guid>
+  <pubDate>Fri, 15 Nov 2024 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 11 of the back catalogue, about Design Tokens.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>5267</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>11</itunes:episode>
+</item>
+<item>
+  <title>CSS Container Queries, Part 7</title>
+  <guid isPermaLink="false">fixture-archive-10</guid>
+  <pubDate>Fri, 01 Nov 2024 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 10 of the back catalogue, about CSS Container Queries.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>4008</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>10</itunes:episode>
+</item>
+<item>
+  <title>JavaScript Signals, Part 7</title>
+  <guid isPermaLink="false">fixture-archive-9</guid>
+  <pubDate>Fri, 18 Oct 2024 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 9 of the back catalogue, about JavaScript Signals.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>2749</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>9</itunes:episode>
+</item>
+<item>
+  <title>AI Coding Tools, Part 7</title>
+  <guid isPermaLink="false">fixture-archive-8</guid>
+  <pubDate>Fri, 04 Oct 2024 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 8 of the back catalogue, about AI Coding Tools.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>4970</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>8</itunes:episode>
+</item>
+<item>
+  <title>HTML Popovers, Part 7</title>
+  <guid isPermaLink="false">fixture-archive-7</guid>
+  <pubDate>Fri, 20 Sep 2024 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 7 of the back catalogue, about HTML Popovers.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>3711</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>7</itunes:episode>
+</item>
+<item>
+  <title>Web Components, Part 7</title>
+  <guid isPermaLink="false">fixture-archive-6</guid>
+  <pubDate>Fri, 06 Sep 2024 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 6 of the back catalogue, about Web Components.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>2452</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>6</itunes:episode>
+</item>
+<item>
+  <title>Accessible Dialogs, Part 7</title>
+  <guid isPermaLink="false">fixture-archive-5</guid>
+  <pubDate>Fri, 23 Aug 2024 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 5 of the back catalogue, about Accessible Dialogs.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>4673</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>5</itunes:episode>
+</item>
+<item>
+  <title>Edge Rendering, Part 7</title>
+  <guid isPermaLink="false">fixture-archive-4</guid>
+  <pubDate>Fri, 09 Aug 2024 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 4 of the back catalogue, about Edge Rendering.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>3414</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>4</itunes:episode>
+</item>
+<item>
+  <title>Design Tokens, Part 7</title>
+  <guid isPermaLink="false">fixture-archive-3</guid>
+  <pubDate>Fri, 26 Jul 2024 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 3 of the back catalogue, about Design Tokens.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>2155</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>3</itunes:episode>
+</item>
+<item>
+  <title>CSS Container Queries, Part 8</title>
+  <guid isPermaLink="false">fixture-archive-2</guid>
+  <pubDate>Fri, 12 Jul 2024 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 2 of the back catalogue, about CSS Container Queries.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>4376</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>2</itunes:episode>
+</item>
+<item>
+  <title>JavaScript Signals, Part 8</title>
+  <guid isPermaLink="false">fixture-archive-1</guid>
+  <pubDate>Fri, 28 Jun 2024 00:00:00 GMT</pubDate>
+  <description><![CDATA[<p>Episode 1 of the back catalogue, about JavaScript Signals.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>3117</itunes:duration>
+  <itunes:episodeType>full</itunes:episodeType>
+  <itunes:episode>1</itunes:episode>
+</item>
+<item>
+  <title>The Show Trailer</title>
+  <guid isPermaLink="false">fixture-trailer</guid>
+  <pubDate>Mon, 01 Jan 2024 12:00:00 GMT</pubDate>
+  <description><![CDATA[<p>A trailer, which the site leaves out.</p>]]></description>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <itunes:duration>60</itunes:duration>
+  <itunes:episodeType>trailer</itunes:episodeType>
+</item>
+</channel>
+</rss>
