@@ -48,7 +48,7 @@ async function cardArt(src: string | undefined, fallback: string) {
   try {
     const image = await getLoadableImage({
       src,
-      format: 'avif',
+      format: 'webp',
       height: 320,
       quality: 75,
       width: 320,

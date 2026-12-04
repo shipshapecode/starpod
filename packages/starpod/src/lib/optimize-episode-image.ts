@@ -7,7 +7,9 @@ export async function optimizeImage(
       const { getLoadableImage } = await import('./remote-image');
       const optimizedImage = await getLoadableImage({
         src: image,
-        format: 'avif',
+        // Vercel's image CDN picks its own format; sharp encodes WebP far
+        // faster than AVIF, at build time and in dev.
+        format: 'webp',
         height: options?.height ?? 160,
         width: options?.width ?? 160,
         quality: 75
