@@ -165,7 +165,7 @@ jobs:
             exit 1
           fi
           PORT=4321 node dist/server/entry.mjs &
-          npx --yes wait-on@8.0.3 -t 30000 http://localhost:4321/
+          curl -fsS --retry 30 --retry-delay 1 --retry-all-errors -o /dev/null http://localhost:4321/
           curl -fsS http://localhost:4321/ -o index.html
           images=$(grep -oE '/_astro/[^"'"'"' ?]+\.(webp|avif|png|jpe?g)' index.html | sort -u | head -5)
           test -n "$images"
