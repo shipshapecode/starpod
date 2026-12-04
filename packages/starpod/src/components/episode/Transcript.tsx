@@ -10,7 +10,7 @@ type Props = { paragraphs: Array<TranscriptParagraph> };
 /**
  * An RSS-sourced transcript as turns, each headed by a seek chip, in the
  * shape the rehype plugin gives markdown ones (long transcripts in groups).
- * Rendered on the server only, as children of `MarkdownTranscript`, whose
+ * Rendered on the server only, as children of `InteractiveTranscript`, whose
  * one delegated handler makes every chip seek.
  */
 export default function Transcript({ paragraphs }: Props) {

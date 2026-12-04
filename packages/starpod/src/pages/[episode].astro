@@ -3,7 +3,7 @@ import { getEntry, render } from 'astro:content';
 import { Schema } from 'astro-seo-schema';
 
 import BarPlay from '../components/episode/BarPlay';
-import MarkdownTranscript from '../components/episode/MarkdownTranscript';
+import InteractiveTranscript from '../components/episode/InteractiveTranscript';
 import Onward from '../components/episode/Onward.astro';
 import People from '../components/episode/People.astro';
 import SectionBar from '../components/episode/SectionBar.astro';
@@ -446,7 +446,7 @@ const documentLinkTag =
                 }
               }}
             />
-            <MarkdownTranscript
+            <InteractiveTranscript
               client:load
               episode={playerEpisode}
               speakers={Transcript ? speakers : undefined}
@@ -456,7 +456,7 @@ const documentLinkTag =
               ) : (
                 <RssTranscript paragraphs={rssTranscript!} />
               )}
-            </MarkdownTranscript>
+            </InteractiveTranscript>
 
             <button
               class="button-secondary halo ep-more"

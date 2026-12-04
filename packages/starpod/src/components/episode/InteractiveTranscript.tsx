@@ -21,7 +21,7 @@ type Props = {
  * delegated click handler on the container drives every `[data-seek]` button
  * rather than hydrating each one.
  */
-export default function MarkdownTranscript({
+export default function InteractiveTranscript({
   episode,
   children,
   speakers = {}
