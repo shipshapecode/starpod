@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { prefetchFeedTranscripts } from 'starpod/src/lib/episode-cues';
+import {
+  getEpisodeCues,
+  prefetchFeedTranscripts
+} from 'starpod/src/lib/episode-cues';
 import type { Episode } from 'starpod/src/lib/rss';
 
 vi.mock('astro:content', () => ({
@@ -38,5 +41,20 @@ describe('prefetchFeedTranscripts', () => {
       'https://example.com/prefetch-8.vtt',
       'https://example.com/prefetch-bonus.vtt'
     ]);
+  });
+
+  it('leaves an episode with neither transcript alone, and gives it no lines', async () => {
+    vi.stubEnv('DEV', false);
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const episode = {
+      episodeNumber: '9',
+      transcriptUrl: undefined
+    } as unknown as Episode;
+
+    await prefetchFeedTranscripts([episode]);
+
+    expect(await getEpisodeCues(episode)).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
