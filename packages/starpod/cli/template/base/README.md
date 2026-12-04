@@ -16,7 +16,8 @@ markdown twins of every page, and an OpenAPI-documented JSON API.
 `astro.config.mjs` sets the host through Astro's `adapter` field. With the
 Node adapter (the default), `pnpm build` and then
 `node dist/server/entry.mjs` serves the site on `PORT` from any Node host:
-Fly, Render, Railway, Docker or a VPS. Episode artwork is resized at build
+Fly, Render, Railway, Docker or a VPS. In a container, also set
+`HOST=0.0.0.0`; the server listens on `localhost` otherwise. Episode artwork is resized at build
 time; keep `node_modules/.astro/` between builds so the next build reuses it.
 
 On Vercel, swap in `@astrojs/vercel` (or scaffold with `--adapter vercel`).

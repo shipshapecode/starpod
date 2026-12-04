@@ -322,8 +322,11 @@ export default defineConfig({
 
 `pnpm build`, then `node dist/server/entry.mjs` (the scaffold's
 `pnpm start`) serves the whole site on `PORT` (default 4321). That runs on
-any Node host: Fly, Render, Railway, a Docker image, or a VPS. Pages are
-prerendered; the server handles the contact form and the agent-friendly 404s.
+any Node host: Fly, Render, Railway, a Docker image, or a VPS. It listens on
+`localhost` unless `HOST` says otherwise, so in a container set
+`HOST=0.0.0.0` to reach it through a published port. Pages are prerendered;
+the server handles the contact form, the agent-friendly 404s, and Astro's
+`/_image` endpoint, which resizes the 404 page's images on request.
 
 Images go through Astro's own image service (sharp), so episode artwork is
 resized to real files under `dist/client/_astro/` at build time. A large back
