@@ -149,6 +149,34 @@ describe('the feed', () => {
       ]);
     });
 
+    it('keeps a guid with no attributes, and finds its video by it', async () => {
+      const episodes = await episodesOf(
+        item('plain', (xml) =>
+          xml.replace(
+            /<guid.*<\/guid>/,
+            `<guid>plain</guid>
+            <podcast:alternateEnclosure type="video/mp4">
+              <podcast:source uri="https://show.example/plain.mp4"/>
+            </podcast:alternateEnclosure>`
+          )
+        )
+      );
+
+      expect(episodes[1].id).toBe('plain');
+      expect(episodes[1].video?.src).toBe('https://show.example/plain.mp4');
+    });
+
+    it('keeps an all-digit title as text', async () => {
+      const episodes = await episodesOf(
+        item('digits', (xml) =>
+          xml.replace(/<title>.*<\/title>/, '<title>1984</title>')
+        )
+      );
+
+      expect(episodes[1].title).toBe('1984');
+      expect(episodes[1].episodeSlug).toBe('1984');
+    });
+
     it('treats an item with no itunes:episodeType as a full episode', async () => {
       const episodes = await episodesOf(
         item('untyped', (xml) =>
