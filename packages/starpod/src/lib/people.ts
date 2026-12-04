@@ -8,7 +8,6 @@
  * Server-only.
  */
 import type { ImageMetadata } from 'astro';
-import { getImage } from 'astro:assets';
 import { eq } from 'drizzle-orm';
 import { database } from 'virtual:starpod/config';
 
@@ -18,6 +17,7 @@ import { createDb } from '../db';
 import { HostOrGuest, Person } from '../db/schema';
 import { dasherize } from '../utils/dasherize';
 import { matchEach, type CastPerson } from './cast';
+import { getLoadableImage } from './remote-image';
 import { getAllEpisodes } from './rss';
 
 interface Records {
@@ -136,7 +136,12 @@ export function faceOf(
         }
         try {
           return (
-            await getImage({ src, width: size, height: size, format: 'webp' })
+            await getLoadableImage({
+              src,
+              width: size,
+              height: size,
+              format: 'webp'
+            })
           ).src;
         } catch {
           return avatar;

@@ -4,8 +4,8 @@ export async function optimizeImage(
 ) {
   if (image) {
     try {
-      const { getImage } = await import('astro:assets');
-      const optimizedImage = await getImage({
+      const { getLoadableImage } = await import('./remote-image');
+      const optimizedImage = await getLoadableImage({
         src: image,
         format: 'avif',
         height: options?.height ?? 160,
