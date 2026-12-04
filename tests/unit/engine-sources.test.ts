@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // A stand-in hls.js that attaches a stream to the element it is given.
-vi.mock('../../packages/starpod/node_modules/hls.js', () => {
+vi.mock('../../packages/starpod/node_modules/hls.js/dist/hls.mjs', () => {
   class FakeHls {
     static Events = { ERROR: 'hlsError' };
     static isSupported = () => true;

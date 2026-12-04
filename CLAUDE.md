@@ -40,7 +40,7 @@ unless it says the site's `src/`.
 
 ### Framework Stack
 
-- **Astro 6** with static output, deployed to Vercel
+- **Astro 7** with static output, deployed to Vercel (Node 22.23.4 or later)
 - **Preact** for interactive components (player, search, contact form)
 - **Tailwind CSS v4** via Vite plugin
 - **Drizzle ORM** with Turso/libSQL for episode guests and sponsors

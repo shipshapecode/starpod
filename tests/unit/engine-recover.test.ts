@@ -2,8 +2,8 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 // A stand-in hls.js: each instance is kept, with its options and handlers.
 const made = vi.hoisted(() => [] as Array<{ startPosition: number; handlers: Record<string, (event: string, data: { fatal: boolean }) => void> }>);
-// Resolved from the site's package, as the engine's own import of it is.
-vi.mock('../../packages/starpod/node_modules/hls.js', () => {
+// The ESM build, which the engine's `import('hls.js')` resolves to.
+vi.mock('../../packages/starpod/node_modules/hls.js/dist/hls.mjs', () => {
   class FakeHls {
     static Events = { ERROR: 'hlsError' };
     static isSupported = () => true;

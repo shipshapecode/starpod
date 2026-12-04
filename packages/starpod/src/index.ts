@@ -1,6 +1,7 @@
 import { resolve as resolvePath } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { unified } from '@astrojs/markdown-remark';
 import preact from '@astrojs/preact';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
@@ -206,6 +207,9 @@ export default function starpod(
           build: {
             inlineStylesheets: 'auto'
           },
+          // Astro 7's default, 'jsx', drops the whitespace between inline
+          // elements on separate lines, which Starpod's markup relies on.
+          compressHTML: true,
           experimental: {
             clientPrerender: true
           },
@@ -231,7 +235,7 @@ export default function starpod(
               subsets: ['latin'],
               weights: ['400 900'],
               options: {
-                experimental: { variableAxis: { wdth: ['62..125'] } }
+                experimental: { variableAxis: { wdth: [[62, 125]] } }
               }
             },
             {
@@ -265,8 +269,9 @@ export default function starpod(
           ],
           markdown: {
             // Makes bracketed timestamps in markdown transcripts clickable
-            // for seeking.
-            rehypePlugins: [rehypeTranscriptTimestamps]
+            // for seeking. Astro 7 renders with Sätteri by default, which
+            // does not run rehype plugins.
+            processor: unified({ rehypePlugins: [rehypeTranscriptTimestamps] })
           },
           prefetch: {
             prefetchAll: true,
@@ -274,6 +279,11 @@ export default function starpod(
           },
           trailingSlash: 'never',
           vite: {
+            build: {
+              // Vite 8 minifies CSS with Lightning CSS, which rejects
+              // `@container anchored(...)` queries.
+              cssMinify: 'esbuild'
+            },
             plugins: [
               tailwindcss(),
               starpodVitePlugin(starpodConfig, options, config.root)
