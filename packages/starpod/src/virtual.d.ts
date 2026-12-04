@@ -3,6 +3,8 @@ declare module 'virtual:starpod/config' {
   export default config;
   /** Whether the guests/sponsors database was enabled via integration options. */
   export const database: boolean;
+  /** Whether the site builds with the Vercel adapter. */
+  export const vercel: boolean;
 }
 
 declare module 'virtual:starpod/user-css' {

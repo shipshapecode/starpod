@@ -69,7 +69,8 @@ const VIRTUAL_COMPONENT_PREFIX = 'virtual:starpod/components/';
 function starpodVitePlugin(
   config: StarpodConfig,
   options: StarpodOptions,
-  root: URL
+  root: URL,
+  onVercel: () => boolean
 ): VitePlugin {
   const rootDir = fileURLToPath(root);
 
@@ -102,7 +103,8 @@ function starpodVitePlugin(
       if (id === RESOLVED_VIRTUAL_CONFIG_ID) {
         return [
           `export default ${JSON.stringify(config)};`,
-          `export const database = ${options.database === true};`
+          `export const database = ${options.database === true};`,
+          `export const vercel = ${onVercel()};`
         ].join('\n');
       }
       if (id === RESOLVED_VIRTUAL_USER_CSS_ID) {
@@ -194,6 +196,9 @@ export default function starpod(
   // get checked.
   const starpodConfig = validateStarpodConfig(config);
   let projectRoot: URL;
+  // The site picks its adapter in astro.config.mjs; Starpod only reads it.
+  // Known once astro:config:done runs, before any module loads.
+  let onVercel = false;
 
   return {
     name: 'starpod',
@@ -288,14 +293,25 @@ export default function starpod(
             },
             plugins: [
               tailwindcss(),
-              starpodVitePlugin(starpodConfig, options, config.root)
+              starpodVitePlugin(
+                starpodConfig,
+                options,
+                config.root,
+                () => onVercel
+              )
             ]
           }
         });
       },
+      'astro:config:done': ({ config }) => {
+        onVercel = config.adapter?.name === '@astrojs/vercel';
+      },
       'astro:build:done': ({ dir, assets }) => {
+        if (!onVercel) {
+          return;
+        }
         // Injects `Accept: text/markdown` content-negotiation routes into the
-        // Vercel build output. No-ops for other adapters. The adapter runs
+        // Vercel build output. The adapter runs
         // first in astro:build:done (Astro unshifts it), so config.json exists
         // here — but the static dir is only copied afterwards, so the markdown
         // twin paths are derived from the build's generated assets, not the

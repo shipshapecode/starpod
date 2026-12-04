@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { vercel } from 'virtual:starpod/config';
 
 export const getRobotsTxt = (sitemapURL: URL, siteURL: URL) => `
 # Welcome AI agents and crawlers!
@@ -17,8 +18,12 @@ Sitemap: ${sitemapURL.href}
 # - ${siteURL.origin}/[episode-slug].html.md - Individual episodes with transcripts
 # - ${siteURL.origin}/openapi.json - OpenAPI spec for the JSON API endpoints
 #
-# Content pages also serve markdown via the Accept header
-# (Accept: text/markdown) or at their .html.md twin URL.
+${
+  vercel
+    ? `# Content pages also serve markdown via the Accept header
+# (Accept: text/markdown) or at their .html.md twin URL.`
+    : '# Content pages also serve markdown at their .html.md twin URL.'
+}
 # 
 # All content includes:
 # - Podcast metadata (hosts, description, platforms)
