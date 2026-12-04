@@ -26,11 +26,15 @@
    to their value the same way. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
+    /* Never a scroll anchor: WebKit anchors to the transformed box, so a
+       heading's rise settling after a section link lands read as a 24px
+       layout shift, and the page scrolled to undo it. */
     .ep-reveal,
     .ep-grow {
       animation: ep-reveal linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 120px;
+      overflow-anchor: none;
     }
 
     .ep-grow {
