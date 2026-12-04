@@ -84,6 +84,43 @@ export function fetchTranscriptText(
   return pending;
 }
 
+// Pages build one at a time, so downloads started from them run back to back:
+// 125 transcripts at ~200ms each held a build up for ~25s. A few at once
+// overlap that wait without crowding the feed's host.
+const PREFETCH_CONCURRENCY = 8;
+
+const prefetchQueue = new Set<string>();
+let prefetchWorkers = 0;
+
+/**
+ * Queue every episode's feed transcript for download, a few at a time, so the
+ * pages that render them later find the download done or under way. Routes
+ * share one queue and one set of workers. Only for builds: in dev each page
+ * fetches its own transcript when it is visited.
+ */
+export function prefetchTranscripts(episodes: Array<Episode>): void {
+  if (import.meta.env.DEV) {
+    return;
+  }
+  for (const { transcriptUrl } of episodes) {
+    if (transcriptUrl && !downloads.has(transcriptUrl)) {
+      prefetchQueue.add(transcriptUrl);
+    }
+  }
+  while (prefetchWorkers < PREFETCH_CONCURRENCY && prefetchQueue.size) {
+    prefetchWorkers += 1;
+    void drainPrefetchQueue();
+  }
+}
+
+async function drainPrefetchQueue() {
+  for (const url of prefetchQueue) {
+    prefetchQueue.delete(url);
+    await fetchTranscriptText(url);
+  }
+  prefetchWorkers -= 1;
+}
+
 // Cache parsed transcripts by URL so the episode page and its `.html.md`
 // counterpart don't parse the same transcript twice during a build.
 const cache = new Map<string, Array<TranscriptParagraph> | null>();

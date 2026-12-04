@@ -1,6 +1,9 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
 
-import { getEpisodeCues } from '../../../lib/episode-cues';
+import {
+  getEpisodeCues,
+  prefetchFeedTranscripts
+} from '../../../lib/episode-cues';
 import { getAllEpisodes, type Episode } from '../../../lib/rss';
 
 /**
@@ -9,6 +12,7 @@ import { getAllEpisodes, type Episode } from '../../../lib/rss';
  */
 export const getStaticPaths: GetStaticPaths = async () => {
   const episodes = await getAllEpisodes();
+  void prefetchFeedTranscripts(episodes);
   return episodes.map((episode) => ({
     params: { episode: episode.episodeSlug },
     props: { episode }

@@ -1,7 +1,8 @@
-import { getEntry } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 
 import { getRssCues, parseMarkdownCues, type TranscriptCue } from './cues';
 import type { Episode } from './rss';
+import { prefetchTranscripts } from './transcript';
 
 /**
  * Timed lines for an episode: a markdown transcript in the site's content
@@ -25,4 +26,31 @@ export async function getEpisodeCues(
     }
   }
   return getRssCues(episode);
+}
+
+/**
+ * Start downloading the feed transcripts the build will read: those of the
+ * episodes whose timed lines `getEpisodeCues` can't take from a markdown
+ * transcript. Server-only.
+ */
+export async function prefetchFeedTranscripts(
+  episodes: Array<Episode>
+): Promise<void> {
+  let timed: Set<string>;
+  try {
+    const entries = await getCollection('transcripts');
+    timed = new Set(
+      entries
+        .filter((entry) => entry.body && parseMarkdownCues(entry.body).length)
+        .map((entry) => entry.id)
+    );
+  } catch {
+    timed = new Set();
+  }
+  prefetchTranscripts(
+    episodes.filter(
+      ({ episodeNumber }) =>
+        !episodeNumber || episodeNumber === 'Bonus' || !timed.has(episodeNumber)
+    )
+  );
 }

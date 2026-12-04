@@ -3,7 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   getRssTranscriptParagraphs,
   getRssTranscriptText,
-  parseCues
+  parseCues,
+  prefetchTranscripts
 } from 'starpod/src/lib/transcript';
 import { getRssCues } from 'starpod/src/lib/cues';
 import type { Episode } from 'starpod/src/lib/rss';
@@ -41,6 +42,7 @@ function mockFetch(response: {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 describe('getRssTranscriptParagraphs', () => {
@@ -318,6 +320,91 @@ describe('shared transcript download', () => {
     expect(await getRssTranscriptParagraphs(episode)).toEqual([
       { start: 2, text: 'Back again.' }
     ]);
+  });
+});
+
+describe('prefetchTranscripts', () => {
+  function body(text: string) {
+    return JSON.stringify({ segments: [{ start: 0, text }] });
+  }
+
+  // A fetch that answers only when the test releases it, recording how many
+  // downloads are in flight at once.
+  function gatedFetch() {
+    const waiting: Array<() => void> = [];
+    let inFlight = 0;
+    let peak = 0;
+    const fetchMock = vi.fn(async (url: string) => {
+      inFlight += 1;
+      peak = Math.max(peak, inFlight);
+      await new Promise<void>((resolve) => waiting.push(resolve));
+      inFlight -= 1;
+      return {
+        ok: true,
+        text: async () => body(url),
+        headers: { get: () => 'application/json' }
+      };
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+    return {
+      fetchMock,
+      peak: () => peak,
+      async releaseAll() {
+        while (waiting.length) {
+          waiting.splice(0).forEach((resolve) => resolve());
+          await flush();
+        }
+      }
+    };
+  }
+
+  it('downloads each transcript once, and pages then read it without fetching', async () => {
+    vi.stubEnv('DEV', false);
+    const fetchMock = mockFetch({ body: body('Prefetched.') });
+    const episode = makeEpisode();
+
+    prefetchTranscripts([episode, episode]);
+    expect(await getRssTranscriptParagraphs(episode)).toEqual([
+      { start: 0, text: 'Prefetched.' }
+    ]);
+    expect(await getRssCues(episode)).toEqual([{ s: 0, t: 'Prefetched.' }]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps at most 8 downloads in flight, across every route that asks', async () => {
+    vi.stubEnv('DEV', false);
+    const gate = gatedFetch();
+    const episodes = Array.from({ length: 20 }, () => makeEpisode());
+
+    prefetchTranscripts(episodes.slice(0, 12));
+    prefetchTranscripts(episodes);
+    await gate.releaseAll();
+
+    expect(gate.peak()).toBe(8);
+    expect(gate.fetchMock).toHaveBeenCalledTimes(20);
+    expect(new Set(gate.fetchMock.mock.calls.map(([url]) => url)).size).toBe(20);
+  });
+
+  it('does not remember a failed download, so the page retries it', async () => {
+    vi.stubEnv('DEV', false);
+    const episode = makeEpisode();
+    mockFetch({ ok: false });
+    prefetchTranscripts([episode]);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    const retry = mockFetch({ body: body('Second try.') });
+    expect(await getRssTranscriptParagraphs(episode)).toEqual([
+      { start: 0, text: 'Second try.' }
+    ]);
+    expect(retry).toHaveBeenCalledTimes(1);
+  });
+
+  it('downloads nothing ahead in dev', () => {
+    vi.stubEnv('DEV', true);
+    const fetchMock = mockFetch({ body: body('Unused.') });
+    prefetchTranscripts([makeEpisode()]);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
 
