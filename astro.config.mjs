@@ -1,31 +1,31 @@
+import process from 'node:process';
+
+import node from '@astrojs/node';
 import vercel from '@astrojs/vercel';
 import { defineConfig } from 'astro/config';
 import starpod from 'starpod';
 
 import starpodConfig from './starpod.config';
 
+// whiskey.fm deploys on Vercel, which sets VERCEL=1 in its builds. Every
+// other build (local, CI) is the Node server a Starpod site gets by default.
+const adapter = process.env.VERCEL
+  ? vercel({
+      imageService: true,
+      imagesConfig: {
+        formats: ['image/avif'],
+        minimumCacheTTL: 3600,
+        remotePatterns: [{ protocol: 'https' }, { protocol: 'http' }],
+        sizes: [160, 320, 640, 1280]
+      },
+      webAnalytics: { enabled: true }
+    })
+  : node({ mode: 'standalone' });
+
 // https://astro.build/config
 export default defineConfig({
   output: 'static',
-  adapter: vercel({
-    imageService: true,
-    imagesConfig: {
-      formats: ['image/avif'],
-      minimumCacheTTL: 3600,
-      remotePatterns: [
-        {
-          protocol: 'https'
-        },
-        {
-          protocol: 'http'
-        }
-      ],
-      sizes: [160, 320, 640, 1280]
-    },
-    webAnalytics: {
-      enabled: true
-    }
-  }),
+  adapter,
   site: 'https://whiskey.fm',
   integrations: [starpod(starpodConfig, { database: true })],
   // These were specific redirects we needed for our podcast, if you do not have any routes to redirect, you can safely remove this.
