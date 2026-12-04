@@ -14,7 +14,7 @@ const art = (file: string) => `${ORIGINS.art}/${file}`;
 /** The one audio file every episode plays: five minutes of near silence. */
 export const AUDIO = `${ORIGINS.media}/quiet-5min.mp3`;
 
-/** A timed line of speech. */
+/** A timed line of speech; captions have no speaker. */
 export interface Line {
   at: number;
   speaker: string;
@@ -129,6 +129,15 @@ function talk(
   }));
 }
 
+/** `count` short caption lines, 3.5 seconds apart, with no speakers. */
+function captions(count: number): Array<Line> {
+  return Array.from({ length: count }, (_, i) => ({
+    at: Math.round(i * 35) / 10,
+    speaker: '',
+    text: `Caption ${i + 1}, a few words long.`
+  }));
+}
+
 const NOTES = `<p>A long look at a quiet stage, with <a href="https://example.com/notes">a link in the notes</a> and some <strong>formatting</strong>.</p>
 <h2>Links</h2>
 <ul>
@@ -208,9 +217,9 @@ const featuredEpisodes = {
     video: true,
     feedTranscript: {
       format: 'vtt',
-      // Voiced by the hosts alone, so the guests' names on the page are
-      // their own buttons.
-      lines: talk([hosts.ada.speaksAs, hosts.grace.speaksAs], 120)
+      // Captions as hosts send them: short, unvoiced and many (an hour's
+      // worth), so the open transcript is as long as a real one.
+      lines: captions(1200)
     }
   },
   sectionsNeighbour: {

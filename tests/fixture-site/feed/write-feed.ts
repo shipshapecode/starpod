@@ -126,7 +126,7 @@ function feedTranscript({ format, lines, raw }: NonNullable<FixtureEpisode['feed
   const separator = format === 'vtt' ? '.' : ',';
   const cues = lines.map(
     ({ at, speaker, text }, i) =>
-      `${format === 'srt' ? `${i + 1}\n` : ''}${clock(at)}${separator}000 --> ${clock(at + 4)}${separator}000\n${format === 'vtt' ? `<v ${speaker}>` : ''}${text}`
+      `${format === 'srt' ? `${i + 1}\n` : ''}${clock(at)}${separator}000 --> ${clock(at + 4)}${separator}000\n${format === 'vtt' && speaker ? `<v ${speaker}>` : ''}${text}`
   );
   return [...(format === 'vtt' ? ['WEBVTT'] : []), ...cues].join('\n\n');
 }
