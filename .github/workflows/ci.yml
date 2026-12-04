@@ -77,16 +77,32 @@ jobs:
             ${{ runner.os }}-pnpm-store-
       - name: Install dependencies
         run: pnpm install
+      # The build inlines the database URL and token into dist/, which is a
+      # public artifact, so it gets a local database seeded from db/data, never
+      # the production one. The e2e jobs need it at this same path.
+      - name: Seed a local database
+        run: |
+          pnpm exec drizzle-kit push
+          pnpm db:seed
+        env:
+          ASTRO_DB_REMOTE_URL: file:${{ github.workspace }}/ci.db
       - name: Build the site
         run: pnpm exec astro build
         env:
           E2E_PRODUCTION: 1
-          ASTRO_DB_REMOTE_URL: ${{ secrets.ASTRO_DB_REMOTE_URL }}
-          ASTRO_DB_APP_TOKEN: ${{ secrets.ASTRO_DB_APP_TOKEN }}
+          ASTRO_DB_REMOTE_URL: file:${{ github.workspace }}/ci.db
+      - name: Check the build holds no credentials
+        run: |
+          if grep -rElI 'libsql://|eyJ[A-Za-z0-9_-]{10,}\.' dist/; then
+            echo "::error::dist/ contains a database URL or a JWT"
+            exit 1
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: dist
-          path: dist/
+          path: |
+            dist/
+            ci.db
           retention-days: 1
 
   e2e:
@@ -135,12 +151,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: dist
-          path: dist/
       - name: Run Playwright tests
         run: pnpm exec playwright test --project=${{ matrix.project }}
-        env:
-          ASTRO_DB_REMOTE_URL: ${{ secrets.ASTRO_DB_REMOTE_URL }}
-          ASTRO_DB_APP_TOKEN: ${{ secrets.ASTRO_DB_APP_TOKEN }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

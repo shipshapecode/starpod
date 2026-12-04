@@ -31,7 +31,9 @@ Whatnot podcast).
   swaps in `@astrojs/node` (Vercel's adapter has no preview server), and
   Playwright serves `dist/` with `node dist/server/entry.mjs`. The build keeps
   Vercel's image service, so pages carry the same `/_vercel/image` URLs, but
-  nothing resizes them and those images 404
+  nothing resizes them and those images 404. CI builds against a local SQLite
+  database seeded from `db/data`, never the production one, because the build inlines
+  the database URL and token into `dist/`, which CI uploads as a public artifact
 - **Seed remote DB:** `pnpm db:seed`
 - **Push schema to DB:** `pnpm db:push`
 - **Drizzle Studio:** `pnpm db:studio`
