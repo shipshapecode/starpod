@@ -25,13 +25,13 @@ test('index page has correct meta', async ({ page }) => {
   const ogImage = page.locator('meta[property="og:image"]');
   await expect(ogImage).toHaveAttribute(
     'content',
-    `/_image?href=${encodeURIComponent(indexMeta.image)}&w=640&q=75`
+    `https://whiskey.fm/_image?href=${encodeURIComponent(indexMeta.image)}&w=640&q=75`
   );
 
   const twitterImage = page.locator('meta[name="twitter:image:src"]');
   await expect(twitterImage).toHaveAttribute(
     'content',
-    `/_image?href=${encodeURIComponent(indexMeta.image)}&w=640&q=75`
+    `https://whiskey.fm/_image?href=${encodeURIComponent(indexMeta.image)}&w=640&q=75`
   );
 
   const firstEpisodeThumbnail = page.locator(
