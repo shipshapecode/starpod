@@ -790,8 +790,16 @@ test.describe('episode page review fixes', () => {
 
 test.describe('the section bar and the dock', () => {
   test('at scroll 0 the bar sits under the dock, whose play button takes the click', async ({
-    page
+    page,
+    browserName
   }) => {
+    // CI's Playwright image has no sound server, so its Firefox can't play
+    // this audio episode: the local MP3 fails at once, before it counts as
+    // playing (player.spec.ts skips its audio tests there alike).
+    test.skip(
+      browserName === 'firefox' && !!process.env.CI,
+      "CI's Firefox has no audio output"
+    );
     // A short stage: at the right window height, the bar falls right where
     // the dock floats before the page has scrolled at all. The height is
     // found below, as fonts set the stage a little differently in each
