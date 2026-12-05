@@ -1,7 +1,6 @@
 import { resolve as resolvePath } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { unified } from '@astrojs/markdown-remark';
 import preact from '@astrojs/preact';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
@@ -9,7 +8,7 @@ import type { AstroIntegration } from 'astro';
 import { fontProviders } from 'astro/config';
 import type { Plugin as VitePlugin } from 'vite';
 
-import rehypeTranscriptTimestamps from './lib/rehype-transcript-timestamps.mjs';
+import { withTranscriptTimestamps } from './markdown-processor';
 import { validateStarpodConfig, type StarpodConfig } from './utils/config';
 import {
   main as applyVercelMarkdownNegotiation,
@@ -144,8 +143,14 @@ const ROUTES: Array<{ pattern: string; entrypoint: string }> = [
   { pattern: '/openapi.json', entrypoint: 'openapi.json.ts' },
   { pattern: '/robots.txt', entrypoint: 'robots.txt.ts' },
   { pattern: '/api/contact', entrypoint: 'api/contact.ts' },
-  { pattern: '/api/episodes/[page].json', entrypoint: 'api/episodes/[page].json.ts' },
-  { pattern: '/api/cues/[episode].json', entrypoint: 'api/cues/[episode].json.ts' },
+  {
+    pattern: '/api/episodes/[page].json',
+    entrypoint: 'api/episodes/[page].json.ts'
+  },
+  {
+    pattern: '/api/cues/[episode].json',
+    entrypoint: 'api/cues/[episode].json.ts'
+  },
   {
     pattern: '/api/episodes/search.json',
     entrypoint: 'api/episodes/search.json.ts'
@@ -268,10 +273,7 @@ export default function starpod(
             })
           ],
           markdown: {
-            // Makes bracketed timestamps in markdown transcripts clickable
-            // for seeking. Astro 7 renders with Sätteri by default, which
-            // does not run rehype plugins.
-            processor: unified({ rehypePlugins: [rehypeTranscriptTimestamps] })
+            processor: withTranscriptTimestamps(config.markdown.processor)
           },
           prefetch: {
             prefetchAll: true,
@@ -311,4 +313,8 @@ export default function starpod(
   };
 }
 
-export { defineStarpodConfig, type Host, type StarpodConfig } from './utils/config';
+export {
+  defineStarpodConfig,
+  type Host,
+  type StarpodConfig
+} from './utils/config';
