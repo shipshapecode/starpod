@@ -20,7 +20,10 @@ vi.mock('starpod/src/lib/optimize-episode-image', () => ({
 // the e2e suite use.
 const server = setupServer(
   http.all(/\.fixture\.example\//, ({ request }) => {
-    const { status, headers, body } = respond(request.url, request.headers.get('range'))!;
+    const { status, headers, body } = respond(
+      request.url,
+      request.headers.get('range')
+    )!;
     return new HttpResponse(body.length ? body : null, { status, headers });
   })
 );
@@ -39,7 +42,10 @@ async function load() {
 describe('the fixture feed', () => {
   test('is on disk as episodes.ts describes it (run `pnpm feed:write` if not)', () => {
     for (const [path, text] of Object.entries(fixtureFiles())) {
-      expect(readFileSync(resolve('tests/fixture-site', path), 'utf8'), path).toBe(text);
+      expect(
+        readFileSync(resolve('tests/fixture-site', path), 'utf8'),
+        path
+      ).toBe(text);
     }
   });
 
@@ -75,7 +81,10 @@ describe('the fixture feed', () => {
     const parsed = await getAllEpisodes(config);
     for (const number of [42, 41]) {
       const episode = parsed.find(({ id }) => id === archived(number).guid)!;
-      expect((await getRssTranscriptParagraphs(episode))?.length, `${number}`).toBeGreaterThan(0);
+      expect(
+        (await getRssTranscriptParagraphs(episode))?.length,
+        `${number}`
+      ).toBeGreaterThan(0);
     }
   });
 
@@ -90,11 +99,46 @@ describe('the fixture feed', () => {
   });
 
   test('fails the build with the reason when the feed host errors', async () => {
-    server.use(http.get(`${ORIGINS.feed}/show.xml`, () => new HttpResponse(null, { status: 500 })));
+    server.use(
+      http.get(
+        `${ORIGINS.feed}/show.xml`,
+        () => new HttpResponse(null, { status: 500 })
+      )
+    );
     const { getAllEpisodes } = await load();
     await expect(getAllEpisodes(config)).rejects.toThrow(
       `Fetching the feed ${ORIGINS.feed}/show.xml failed: 500`
     );
     server.resetHandlers();
+  });
+});
+
+describe('the fixture hosts', () => {
+  const vtt = `${ORIGINS.feed}/transcripts/fixture-sections.vtt`;
+  const size = readFileSync(
+    resolve(
+      __dirname,
+      '../fixture-site/feed/files/transcripts/fixture-sections.vtt'
+    )
+  ).length;
+
+  test('answer a suffix range longer than the file with the whole file', () => {
+    const { status, headers, body } = respond(vtt, `bytes=-${size + 1000}`)!;
+    expect(status).toBe(206);
+    expect(headers['content-range']).toBe(`bytes 0-${size - 1}/${size}`);
+    expect(body.length).toBe(size);
+  });
+
+  test('refuse a range that starts past the end', () => {
+    const { status, headers } = respond(vtt, `bytes=${size}-`)!;
+    expect(status).toBe(416);
+    expect(headers['content-range']).toBe(`bytes */${size}`);
+  });
+
+  test('serve artwork only for a plain id', () => {
+    expect(respond(`${ORIGINS.art}/image?id=episode-amber`)!.status).toBe(200);
+    expect(
+      respond(`${ORIGINS.art}/image?id=../../../art/episode-amber`)!.status
+    ).toBe(404);
   });
 });

@@ -75,8 +75,18 @@ function file(path, range, type = TYPES[extname(path)]) {
     return { status: 200, headers, body };
   }
   const size = body.length;
-  const start = asked[1] ? Number(asked[1]) : size - Number(asked[2]);
-  const end = asked[1] && asked[2] ? Math.min(Number(asked[2]), size - 1) : size - 1;
+  const start = asked[1]
+    ? Number(asked[1])
+    : Math.max(0, size - Number(asked[2]));
+  const end =
+    asked[1] && asked[2] ? Math.min(Number(asked[2]), size - 1) : size - 1;
+  if (start >= size || start > end) {
+    return {
+      status: 416,
+      headers: { ...headers, 'content-range': `bytes */${size}` },
+      body: ''
+    };
+  }
   return {
     status: 206,
     headers: { ...headers, 'content-range': `bytes ${start}-${end}/${size}` },
@@ -139,7 +149,8 @@ export function respond(url, range) {
       }
       // A query string and no extension.
       if (path === 'image') {
-        return file(`art/${searchParams.get('id')}.jpg`, range);
+        const id = searchParams.get('id') ?? '';
+        return /^[\w-]+$/.test(id) ? file(`art/${id}.jpg`, range) : notFound;
       }
       // Gone, or a web page where the image should be.
       if (path.startsWith('gone/')) {
@@ -154,7 +165,11 @@ export function respond(url, range) {
       }
       // A JPEG its host doesn't name.
       if (path.startsWith('unlabeled/')) {
-        return file(`art/${path.slice('unlabeled/'.length)}`, range, 'application/octet-stream');
+        return file(
+          `art/${path.slice('unlabeled/'.length)}`,
+          range,
+          'application/octet-stream'
+        );
       }
       return file(`art/${path}`, range);
     }
