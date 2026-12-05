@@ -6,7 +6,7 @@ export default [
   js.configs.recommended,
   ...eslintPluginAstro.configs.recommended,
   {
-    ignores: ['.astro/**', '.vercel/**', 'dist/**', 'node_modules/**']
+    ignores: ['**/.astro/**', '.vercel/**', '**/dist/**', 'node_modules/**']
   },
   {
     languageOptions: {
@@ -18,5 +18,10 @@ export default [
       // override/add rules settings here, such as:
       // "astro/no-set-html-directive": "error"
     }
+  },
+  {
+    // The fixture site's feed host and its launcher run in Node.
+    files: ['tests/fixture-site/feed/*.mjs'],
+    languageOptions: { globals: { ...globals.node } }
   }
 ];

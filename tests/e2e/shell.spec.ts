@@ -1,4 +1,9 @@
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
+
+import { hosts as showHosts } from '../fixture-site/feed/episodes';
+import { expect, test } from './fixture';
+
+const [firstHost, secondHost] = [showHosts.ada.name, showHosts.grace.name];
 
 // The collapsible rail, its names and flyouts, and the search palette.
 
@@ -473,7 +478,7 @@ test.describe('desktop rail', () => {
     // At rest: one credit line beside overlapping faces, and the links
     // still each named for assistive tech.
     await expect(hosts.locator('.host-credit')).toHaveText(
-      'RobbieTheWagner & Adam Argyle'
+      `${firstHost} & ${secondHost}`
     );
     await expect(hosts.locator('.host-credit')).toHaveAttribute(
       'aria-hidden',
@@ -495,7 +500,7 @@ test.describe('desktop rail', () => {
           faces.every((face) => getComputedStyle(face).position !== 'static')
         )
     ).toBe(true);
-    for (const name of ['RobbieTheWagner', 'Adam Argyle']) {
+    for (const name of [firstHost, secondHost]) {
       await expect(hosts.getByRole('link', { name })).toHaveAttribute(
         'href',
         /^https:/
@@ -517,10 +522,10 @@ test.describe('desktop rail', () => {
     await expect.poll(async () => (await faces())[1]!.y).toBe(rest[1]!.y);
 
     // Focus inside fans it out too, and the link keeps its name.
-    await hosts.getByRole('link', { name: 'Adam Argyle' }).focus();
+    await hosts.getByRole('link', { name: secondHost }).focus();
     await expect.poll(namesShown).toBe(true);
     await expect(
-      hosts.getByRole('link', { name: 'Adam Argyle' })
+      hosts.getByRole('link', { name: secondHost })
     ).toBeFocused();
   });
 
@@ -541,7 +546,7 @@ test.describe('desktop rail', () => {
     await expect(followFly).toBeHidden();
 
     await page.getByRole('button', { name: 'Hosted by' }).click();
-    await expect(page.locator('#rail-hosts-fly')).toContainText('Adam Argyle');
+    await expect(page.locator('#rail-hosts-fly')).toContainText(secondHost);
 
     // Stacked, the platform links are left to the flyout.
     expect(
@@ -828,7 +833,8 @@ test.describe('search palette', () => {
     // shortcut has been pressed.
     let loaded!: () => void;
     const held = new Promise<void>((done) => (loaded = done));
-    await page.route(/SearchDialog\.tsx/, async (route) => {
+    // Its module: SearchDialog.tsx under astro dev, a hashed chunk in the build.
+    await page.route(/\/SearchDialog\.(tsx|[\w-]+\.js)/, async (route) => {
       await held;
       await route.continue();
     });

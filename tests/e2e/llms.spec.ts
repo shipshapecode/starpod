@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixture';
 
 test.describe('llms.txt', () => {
   test('includes when-to-use guidance and developer resources', async ({

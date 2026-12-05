@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixture';
 
 test.describe('OpenAPI spec', () => {
   test('is published at /openapi.json', async ({ request }) => {

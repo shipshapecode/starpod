@@ -1,0 +1,35 @@
+{
+  "version": "1.0.0",
+  "segments": [
+    {
+      "speaker": "Speaker",
+      "startTime": 5,
+      "endTime": 9,
+      "body": "Line 1. Every word of this conversation is made up, and the audio under it is silent, so nothing here belongs to anyone."
+    },
+    {
+      "speaker": "Speaker",
+      "startTime": 15,
+      "endTime": 19,
+      "body": "Line 2. Every word of this conversation is made up, and the audio under it is silent, so nothing here belongs to anyone."
+    },
+    {
+      "speaker": "Speaker",
+      "startTime": 25,
+      "endTime": 29,
+      "body": "Line 3. Every word of this conversation is made up, and the audio under it is silent, so nothing here belongs to anyone."
+    },
+    {
+      "speaker": "Speaker",
+      "startTime": 35,
+      "endTime": 39,
+      "body": "Line 4. Every word of this conversation is made up, and the audio under it is silent, so nothing here belongs to anyone."
+    },
+    {
+      "speaker": "Speaker",
+      "startTime": 45,
+      "endTime": 49,
+      "body": "Line 5. Every word of this conversation is made up, and the audio under it is silent, so nothing here belongs to anyone."
+    }
+  ]
+}

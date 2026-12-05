@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixture';
 
 test.describe('agent-friendly 404s', () => {
   test('nonexistent paths return a real 404 with the styled page', async ({
