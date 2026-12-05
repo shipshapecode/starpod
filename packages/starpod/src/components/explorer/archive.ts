@@ -6,11 +6,11 @@
  *
  * Server-only.
  */
-import { getImage } from 'astro:assets';
 import starpodConfig from 'virtual:starpod/config';
 
 import { sortCast, type CastPerson } from '../../lib/cast';
 import { faceOf, peopleBySlug } from '../../lib/people';
+import { getLoadableImage } from '../../lib/remote-image';
 import type { Episode, Show } from '../../lib/rss';
 
 export interface ArchivePerson {
@@ -46,7 +46,7 @@ async function cardArt(src: string | undefined, fallback: string) {
     return { src: fallback };
   }
   try {
-    const image = await getImage({
+    const image = await getLoadableImage({
       src,
       format: 'avif',
       height: 320,

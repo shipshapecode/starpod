@@ -27,6 +27,10 @@ export default defineConfig({
       'astro:content': fileURLToPath(
         new URL('./tests/unit/stubs/astro-content.ts', import.meta.url)
       ),
+      // Image services exist only inside an Astro build; tests stub getImage.
+      'astro:assets': fileURLToPath(
+        new URL('./tests/unit/stubs/astro-assets.ts', import.meta.url)
+      ),
       // The dock navigates with Astro's client router; tests stub it.
       'astro:transitions/client': fileURLToPath(
         new URL('./tests/unit/stubs/astro-transitions-client.ts', import.meta.url)
