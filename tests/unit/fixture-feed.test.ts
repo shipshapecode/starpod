@@ -135,6 +135,15 @@ describe('the fixture hosts', () => {
     expect(headers['content-range']).toBe(`bytes */${size}`);
   });
 
+  test('keep double-encoded dot segments inside the fixture files', () => {
+    expect(
+      respond(
+        `${ORIGINS.media}/%252e%252e/%252e%252e/%252e%252e/package.json`,
+        null
+      )!.status
+    ).toBe(404);
+  });
+
   test('serve artwork only for a plain id', () => {
     expect(respond(`${ORIGINS.art}/image?id=episode-amber`, null)!.status).toBe(
       200

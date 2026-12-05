@@ -162,9 +162,11 @@ function feedTranscript({ format, lines, raw }: NonNullable<FixtureEpisode['feed
     );
   }
   const separator = format === 'vtt' ? '.' : ',';
+  const stamp = (seconds: number) =>
+    `${clock(seconds)}${separator}${String(Math.round((seconds % 1) * 1000)).padStart(3, '0')}`;
   const cues = lines.map(
     ({ at, speaker, text }, i) =>
-      `${format === 'srt' ? `${i + 1}\n` : ''}${clock(at)}${separator}000 --> ${clock(at + 4)}${separator}000\n${format === 'vtt' && speaker ? `<v ${speaker}>` : ''}${text}`
+      `${format === 'srt' ? `${i + 1}\n` : ''}${stamp(at)} --> ${stamp(at + 4)}\n${format === 'vtt' && speaker ? `<v ${speaker}>` : ''}${text}`
   );
   return [...(format === 'vtt' ? ['WEBVTT'] : []), ...cues].join('\n\n');
 }

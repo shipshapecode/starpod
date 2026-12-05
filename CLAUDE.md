@@ -148,12 +148,15 @@ connection is configured in `src/db/index.ts`.
 - **E2E tests** (`tests/e2e/`): Playwright testing against chromium, firefox,
   and webkit. They run on `tests/fixture-site`, a Starpod site for a made-up
   show, not on whiskey.fm. Its episodes, people and transcripts are defined
-  once in `tests/fixture-site/feed/episodes.ts`, which writes the feed
+  once in `tests/fixture-site/feed/episodes.ts`, which writes the feed, its
+  transcripts and the site's markdown transcripts in `src/content/transcripts`
   (`pnpm --filter starpod-fixture-site feed:write`) and which the specs import
   for slugs and titles. Every fixture URL (`*.fixture.example`) is answered
   from `feed/routes.mjs`: in the build by MSW (`feed/msw.mjs`, preloaded with
   `--import`), and in the browser by the `test` in `tests/e2e/fixture.ts`,
-  which every spec imports. Any other request fails the build or the test.
+  which every spec imports. Any other request fails the build or the test,
+  except the build's requests to Google Fonts, which Astro's font resolver
+  needs and `feed/msw.mjs` lets through.
   The media is generated silence and colour bars (`feed/media.sh`). The
   database is a local SQLite file seeded from its `db/data`.
 

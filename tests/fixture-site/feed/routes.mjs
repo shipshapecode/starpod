@@ -59,9 +59,13 @@ const notFound = { status: 404, headers: {}, body: '' };
  * @returns {Answer}
  */
 function file(path, range, type = TYPES[extname(path)]) {
+  const location = new URL(path, FILES);
+  if (!location.href.startsWith(FILES.href)) {
+    return notFound;
+  }
   let body;
   try {
-    body = readFileSync(fileURLToPath(new URL(path, FILES)));
+    body = readFileSync(fileURLToPath(location));
   } catch {
     return notFound;
   }
