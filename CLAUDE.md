@@ -13,12 +13,12 @@ Whatnot podcast).
 ## Commands
 
 - **Dev server:** `pnpm dev` (runs on localhost:4321)
-- **Build:** `pnpm build` (runs `astro check` and `astro build`). It builds
-  for Node (`dist/`, served by `node dist/server/entry.mjs`) unless `VERCEL`
-  is set, as it is in Vercel's builds. `VERCEL=1 pnpm build` reproduces the
-  production `.vercel/output`; under the Vercel adapter the integration's
-  `astro:build:done` hook runs `packages/starpod/src/vercel-md-negotiation.mjs`,
-  which injects `Accept: text/markdown` content-negotiation routes into it.
+- **Build:** `pnpm build` (runs `astro check` and `astro build`). whiskey.fm
+  uses the Vercel adapter, so the integration's `astro:build:done` hook runs
+  `packages/starpod/src/vercel-md-negotiation.mjs`, which injects
+  `Accept: text/markdown` content-negotiation routes into the Vercel build
+  output. A Starpod site picks its own adapter in `astro.config.mjs`; new
+  projects default to Node.
 - **Lint:** `pnpm lint` (ESLint with caching)
 - **Lint fix:** `pnpm lint:fix`
 - **All tests:** `pnpm test` (runs unit + e2e concurrently)
