@@ -25,7 +25,7 @@ import {
 
 import { hostVoices } from '../lib/cast';
 import { getShowInfo } from '../lib/rss';
-import starpodConfig from 'virtual:starpod/config';
+import starpodConfig, { vercel } from 'virtual:starpod/config';
 
 import '../styles/global.css';
 // Site-provided stylesheets from the integration's `customCss` option; loads
@@ -565,7 +565,7 @@ const publicationLinkTag =
     <script>
       import '../components/search-shortcut';
     </script>
-    <SpeedInsights />
+    {vercel && <SpeedInsights />}
 
     <script>
       // The rail's divider, toggle, keys and touch, its flyouts, and the

@@ -13,11 +13,12 @@ Whatnot podcast).
 ## Commands
 
 - **Dev server:** `pnpm dev` (runs on localhost:4321)
-- **Build:** `pnpm build` (runs `astro check` and `astro build`; the
-  integration's `astro:build:done` hook then runs
+- **Build:** `pnpm build` (runs `astro check` and `astro build`). whiskey.fm
+  uses the Vercel adapter, so the integration's `astro:build:done` hook runs
   `packages/starpod/src/vercel-md-negotiation.mjs`, which injects
   `Accept: text/markdown` content-negotiation routes into the Vercel build
-  output)
+  output. A Starpod site picks its own adapter in `astro.config.mjs`; new
+  projects default to Node.
 - **Lint:** `pnpm lint` (ESLint with caching)
 - **Lint fix:** `pnpm lint:fix`
 - **All tests:** `pnpm test` (runs unit + e2e concurrently)
@@ -40,7 +41,9 @@ unless it says the site's `src/`.
 
 ### Framework Stack
 
-- **Astro 7** with static output, deployed to Vercel (Node 22.23.4 or later)
+- **Astro 7** with static output (Node 22.23.4 or later). whiskey.fm deploys
+  to Vercel; new Starpod sites default to the Node adapter and run on any
+  Node host
 - **Preact** for interactive components (player, search, contact form)
 - **Tailwind CSS v4** via Vite plugin
 - **Drizzle ORM** with Turso/libSQL for episode guests and sponsors
@@ -51,8 +54,14 @@ unless it says the site's `src/`.
 - `starpod.config.ts` — podcast metadata (hosts, platforms, RSS feed URL,
   description). Uses `defineStarpodConfig()` from `src/utils/config.ts` for type
   safety and validation.
-- `astro.config.mjs` — Astro config with Vercel adapter, Preact, and sitemap
-  integrations.
+- `astro.config.mjs` — Astro config. It picks the Vercel adapter when
+  `VERCEL` is set and the Node adapter otherwise. The site always chooses
+  the adapter; the integration only reads `config.adapter.name` in
+  `astro:config:done` and turns on the Vercel-only extras (Speed Insights,
+  markdown negotiation, and the Accept-header lines in llms.txt, robots.txt
+  and openapi.json) through `vercel` from `virtual:starpod/config`. The Node
+  build resizes images with sharp and caches them in
+  `node_modules/.astro/assets/`.
 - `drizzle.config.ts` — Drizzle Kit config for schema push, migrations, and
   studio.
 

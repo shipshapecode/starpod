@@ -109,13 +109,19 @@ jobs:
           path: playwright-report/
           retention-days: 30
 
-  # Builds a freshly scaffolded consumer project against the local package.
-  # This exercises the installed-from-npm code path (JSX transform for
-  # node_modules sources, CJS interop, bundled assets, dependency pins) that
-  # the workspace build cannot see.
+  # Builds a freshly scaffolded consumer project against the local package,
+  # once per adapter the scaffold writes. This exercises the
+  # installed-from-npm code path (JSX transform for node_modules sources, CJS
+  # interop, bundled assets, dependency pins) that the workspace build cannot
+  # see.
   scaffold:
+    name: scaffold (${{ matrix.adapter }})
     timeout-minutes: 20
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        adapter: [node, vercel]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -124,15 +130,46 @@ jobs:
       - uses: pnpm/action-setup@v4
       - name: Scaffold a project against the local package
         run: |
-          node packages/starpod/cli/index.mjs new /tmp/scaffold-smoke --yes --name "Scaffold Smoke" --rss "https://rss.flightcast.com/w7bqgc792i30fd43a32uawx0.xml"
+          node packages/starpod/cli/index.mjs new /tmp/scaffold-smoke --yes --adapter ${{ matrix.adapter }} --name "Scaffold Smoke" --rss "https://rss.flightcast.com/w7bqgc792i30fd43a32uawx0.xml"
           node -e "const fs=require('fs');const f='/tmp/scaffold-smoke/package.json';const p=JSON.parse(fs.readFileSync(f));p.dependencies.starpod='file:'+process.env.GITHUB_WORKSPACE+'/packages/starpod';fs.writeFileSync(f,JSON.stringify(p,null,2))"
+      - name: Install the scaffolded project
+        working-directory: /tmp/scaffold-smoke
+        run: pnpm install
+      # The Node build resizes every episode's artwork with sharp. Astro keeps
+      # the results here and reuses them, so a warm build skips that work.
+      - uses: actions/cache@v4
+        if: matrix.adapter == 'node'
+        with:
+          path: /tmp/scaffold-smoke/node_modules/.astro
+          key: scaffold-astro-assets-${{ github.run_id }}
+          restore-keys: scaffold-astro-assets-
       - name: Build the scaffolded project
         working-directory: /tmp/scaffold-smoke
-        run: |
-          pnpm install
-          pnpm exec astro build
-      - name: Verify agent endpoints in the output
+        run: pnpm exec astro build
+      - name: Verify the Vercel output
+        if: matrix.adapter == 'vercel'
         run: |
           test -f /tmp/scaffold-smoke/.vercel/output/static/llms.txt
           test -f /tmp/scaffold-smoke/.vercel/output/static/openapi.json
           node -e "const c=require('/tmp/scaffold-smoke/.vercel/output/config.json');const n=c.routes.filter(r=>JSON.stringify(r).includes('text/markdown')).length;if(!n)throw new Error('no negotiation routes in config.json');console.log('negotiation routes:',n)"
+          grep -q '/_vercel/image' /tmp/scaffold-smoke/.vercel/output/static/index.html
+          grep -q 'speed-insights' /tmp/scaffold-smoke/.vercel/output/static/index.html
+      - name: Serve the Node build and fetch a page and its images
+        if: matrix.adapter == 'node'
+        working-directory: /tmp/scaffold-smoke
+        run: |
+          test -f dist/client/llms.txt
+          test -f dist/client/openapi.json
+          if grep -rlq -e '/_vercel/' -e 'speed-insights' dist/client --include='*.html'; then
+            echo "::error::the Node build references Vercel-only URLs"
+            exit 1
+          fi
+          PORT=4321 node dist/server/entry.mjs &
+          curl -fsS --retry 30 --retry-delay 1 --retry-all-errors -o /dev/null http://localhost:4321/
+          curl -fsS http://localhost:4321/ -o index.html
+          images=$(grep -oE '/_astro/[^"'"'"' ?]+\.(webp|avif|png|jpe?g)' index.html | sort -u | head -5)
+          test -n "$images"
+          for image in $images; do
+            curl -fsS -o /dev/null -w "%{http_code} %{content_type} $image\n" "http://localhost:4321$image"
+          done
+          curl -fsS http://localhost:4321/about.html.md | head -3

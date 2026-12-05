@@ -1,3 +1,5 @@
+import { vercel } from 'virtual:starpod/config';
+
 import type { Show } from './rss';
 import type { StarpodConfig } from '../utils/config';
 
@@ -20,7 +22,9 @@ export function generateOpenApiSpec(
       description:
         `Public API and machine-readable content endpoints for ${show.title}. ` +
         `${config.blurb} ` +
-        `Content pages also serve markdown via the Accept header (Accept: text/markdown) or at their .html.md twin URL. ` +
+        (vercel
+          ? `Content pages also serve markdown via the Accept header (Accept: text/markdown) or at their .html.md twin URL. `
+          : `Content pages also serve markdown at their .html.md twin URL. `) +
         `See ${baseUrl}/llms.txt for a structured overview of all resources.`,
       version: '1.0.0',
       contact: {

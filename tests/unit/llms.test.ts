@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   formatDuration,
   formatDate,
@@ -17,6 +17,13 @@ import {
 } from 'starpod/src/lib/llms';
 import type { Episode, Show } from 'starpod/src/lib/rss';
 import type { StarpodConfig } from 'starpod/src/utils/config';
+
+const host = vi.hoisted(() => ({ vercel: false }));
+vi.mock('virtual:starpod/config', () => ({
+  get vercel() {
+    return host.vercel;
+  }
+}));
 
 describe('LLM Utilities', () => {
   describe('formatDuration', () => {
@@ -250,9 +257,26 @@ describe('LLM Utilities', () => {
       const siteUrl = new URL('https://podcast.example.com');
       const result = generateWhenToUseSection(mockShow, siteUrl);
 
-      expect(result).toContain('Accept: text/markdown');
+      expect(result).toContain('https://podcast.example.com/about.html.md');
       expect(result).toContain('https://podcast.example.com/llms.txt');
       expect(result).toContain('https://podcast.example.com/openapi.json');
+    });
+
+    it('offers Accept negotiation only on Vercel, which serves it', () => {
+      const siteUrl = new URL('https://podcast.example.com');
+
+      expect(generateWhenToUseSection(mockShow, siteUrl)).not.toContain(
+        'Accept: text/markdown'
+      );
+
+      host.vercel = true;
+      try {
+        expect(generateWhenToUseSection(mockShow, siteUrl)).toContain(
+          'Accept: text/markdown'
+        );
+      } finally {
+        host.vercel = false;
+      }
     });
   });
 

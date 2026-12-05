@@ -1,4 +1,5 @@
 import { htmlToText } from 'html-to-text';
+import { vercel } from 'virtual:starpod/config';
 
 import type { Episode, Show } from './rss';
 import type { StarpodConfig } from '../utils/config';
@@ -86,7 +87,7 @@ export function generateWhenToUseSection(show: Show, siteUrl?: URL): string {
   content += `- Answer questions about the show itself: hosts, format, topics covered, and how to subscribe\n\n`;
   content += `Do not use this site for topics unrelated to ${show.title} or its episodes.\n\n`;
   content += `How to fetch content:\n\n`;
-  content += `- Every content page has a markdown twin at \`{path}.html.md\` (for example \`${baseUrl}/about.html.md\`), or request any page with an \`Accept: text/markdown\` header\n`;
+  content += `- Every content page has a markdown twin at \`{path}.html.md\` (for example \`${baseUrl}/about.html.md\`)${vercel ? ', or request any page with an \`Accept: text/markdown\` header' : ''}\n`;
   content += `- Start from [llms.txt](${baseUrl}/llms.txt) or the [Episodes Index](${baseUrl}/episodes-index.html.md)\n`;
   content += `- Structured JSON endpoints are described in the [OpenAPI specification](${baseUrl}/openapi.json)\n\n`;
 
