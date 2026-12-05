@@ -9,6 +9,20 @@ import { setupServer } from 'msw/node';
 
 import { respond } from './routes.mjs';
 
+/**
+ * The body as a stream that has already ended. MSW never settles a reader's
+ * cancel() on a body it streams itself, and Astro's image probe
+ * (inferRemoteSize) cancels once it has an image's size, so every artwork
+ * timed out unread and the build kept the feed's URLs.
+ */
+const closedStream = (body) =>
+  new ReadableStream({
+    start(controller) {
+      controller.enqueue(typeof body === 'string' ? new TextEncoder().encode(body) : body);
+      controller.close();
+    }
+  });
+
 const server = setupServer(
   http.all(
     /^https?:\/\/[^/]+\.fixture\.example\//,
@@ -17,11 +31,15 @@ const server = setupServer(
         request.url,
         request.headers.get('range')
       );
-      return new HttpResponse(body.length ? body : null, { status, headers });
+      return new HttpResponse(body.length ? closedStream(body) : null, {
+        status,
+        headers
+      });
     }
   ),
-  // The integration's typefaces, which Astro downloads and self-hosts.
-  http.all(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, () => passthrough())
+  // The integration's typefaces, which Astro downloads and self-hosts
+  // (fonts.google.com lists them for Astro 7's font resolver).
+  http.all(/^https:\/\/fonts\.(google|googleapis|gstatic)\.com\//, () => passthrough())
 );
 
 server.listen({
