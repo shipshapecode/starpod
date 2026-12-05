@@ -136,9 +136,12 @@ describe('the fixture hosts', () => {
   });
 
   test('serve artwork only for a plain id', () => {
-    expect(respond(`${ORIGINS.art}/image?id=episode-amber`)!.status).toBe(200);
+    expect(respond(`${ORIGINS.art}/image?id=episode-amber`, null)!.status).toBe(
+      200
+    );
     expect(
-      respond(`${ORIGINS.art}/image?id=../../../art/episode-amber`)!.status
+      respond(`${ORIGINS.art}/image?id=../../../art/episode-amber`, null)!
+        .status
     ).toBe(404);
   });
 });
