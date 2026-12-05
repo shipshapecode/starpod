@@ -236,6 +236,7 @@
   <itunes:duration>2465</itunes:duration>
   <itunes:episodeType>full</itunes:episodeType>
   <itunes:episode>53</itunes:episode>
+  <itunes:image href="https://art.fixture.example/page/episode-teal.jpg"/>
 </item>
 <item>
   <title>Edge Rendering, Part 1</title>
@@ -268,6 +269,7 @@
   <itunes:duration>2168</itunes:duration>
   <itunes:episodeType>full</itunes:episodeType>
   <itunes:episode>50</itunes:episode>
+  <itunes:image href="https://art.fixture.example/gone/episode-teal.jpg"/>
 </item>
 <item>
   <title>JavaScript Signals, Part 2</title>
@@ -405,7 +407,7 @@
   <pubDate>Fri, 14 Nov 2025 00:00:00 GMT</pubDate>
   <description><![CDATA[<p>Episode 37 of the back catalogue, about Accessible Dialogs.</p>]]></description>
   <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
-  <itunes:duration>3201</itunes:duration>
+  <itunes:duration>01:02:03</itunes:duration>
   <itunes:episodeType>full</itunes:episodeType>
   <itunes:episode>37</itunes:episode>
 </item>
@@ -415,26 +417,27 @@
   <pubDate>Fri, 31 Oct 2025 00:00:00 GMT</pubDate>
   <description><![CDATA[<p>Episode 36 of the back catalogue, about Edge Rendering.</p>]]></description>
   <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
-  <itunes:duration>1942</itunes:duration>
+  <itunes:duration>67:57</itunes:duration>
   <itunes:episodeType>full</itunes:episodeType>
   <itunes:episode>36</itunes:episode>
 </item>
 <item>
   <title>Design Tokens, Part 3</title>
-  <guid isPermaLink="false">fixture-archive-35</guid>
+  <guid>fixture-archive-35</guid>
   <pubDate>Fri, 17 Oct 2025 00:00:00 GMT</pubDate>
   <description><![CDATA[<p>Episode 35 of the back catalogue, about Design Tokens.</p>]]></description>
   <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
   <itunes:duration>4163</itunes:duration>
   <itunes:episodeType>full</itunes:episodeType>
   <itunes:episode>35</itunes:episode>
+  <podcast:alternateEnclosure type="audio/mpeg" length="300429" title="Audio"><podcast:source uri="https://media.fixture.example/quiet-5min.mp3"/></podcast:alternateEnclosure>
+  <podcast:alternateEnclosure type="application/x-mpegURL" title="Video"><podcast:source uri="https://media.fixture.example/video/master.m3u8"/></podcast:alternateEnclosure>
 </item>
 <item>
   <title>CSS Container Queries, Part 4</title>
-  <guid isPermaLink="false">fixture-archive-34</guid>
   <pubDate>Fri, 03 Oct 2025 00:00:00 GMT</pubDate>
   <description><![CDATA[<p>Episode 34 of the back catalogue, about CSS Container Queries.</p>]]></description>
-  <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
+  <enclosure url="https://media.fixture.example/quiet-5min.mp3?item=34" length="300429" type="audio/mpeg"/>
   <itunes:duration>2904</itunes:duration>
   <itunes:episodeType>full</itunes:episodeType>
   <itunes:episode>34</itunes:episode>
@@ -456,14 +459,13 @@
   <description><![CDATA[<p>Episode 32 of the back catalogue, about AI Coding Tools.</p>]]></description>
   <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
   <itunes:duration>3866</itunes:duration>
-  <itunes:episodeType>full</itunes:episodeType>
   <itunes:episode>32</itunes:episode>
 </item>
 <item>
   <title>HTML Popovers, Part 4</title>
   <guid isPermaLink="false">fixture-archive-31</guid>
   <pubDate>Fri, 22 Aug 2025 00:00:00 GMT</pubDate>
-  <description><![CDATA[<p>Episode 31 of the back catalogue, about HTML Popovers.</p>]]></description>
+  <itunes:summary>A description only itunes:summary carries, as plain text.</itunes:summary>
   <enclosure url="https://media.fixture.example/quiet-5min.mp3" length="300429" type="audio/mpeg"/>
   <itunes:duration>2607</itunes:duration>
   <itunes:episodeType>full</itunes:episodeType>
@@ -480,7 +482,7 @@
   <itunes:episode>30</itunes:episode>
 </item>
 <item>
-  <title>Accessible Dialogs, Part 4</title>
+  <title>It&#8217;s the Caf&#233;&#8217;s &#x1F600; Hour</title>
   <guid isPermaLink="false">fixture-archive-29</guid>
   <pubDate>Fri, 25 Jul 2025 00:00:00 GMT</pubDate>
   <description><![CDATA[<p>Episode 29 of the back catalogue, about Accessible Dialogs.</p>]]></description>

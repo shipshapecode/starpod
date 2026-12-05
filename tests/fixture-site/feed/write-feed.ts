@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   AUDIO,
+  AUDIO_BYTES,
   ORIGINS,
   feedItems,
   show,
@@ -27,7 +28,6 @@ const cdata = (html: string) => `<![CDATA[${html}]]>`;
 const person = ({ name, role, img, href }: FeedPerson) =>
   `<podcast:person${role ? ` role="${role}"` : ''}${img ? ` img="${escape(img)}"` : ''}${href ? ` href="${escape(href)}"` : ''}>${escape(name)}</podcast:person>`;
 
-const AUDIO_BYTES = 300_429;
 const STREAM = `${ORIGINS.media}/video/master.m3u8`;
 
 function enclosure(episode: FixtureEpisode) {
@@ -45,16 +45,54 @@ function transcriptTag(episode: FixtureEpisode) {
   return `<podcast:transcript url="${url}"${type === null ? '' : ` type="${TRANSCRIPT_TYPES[format]}"`}/>`;
 }
 
+/** Every non-ASCII character as a numeric reference: decimal, or hex past the BMP. */
+const numericEntities = (text: string) =>
+  [...text]
+    .map((char) => {
+      const code = char.codePointAt(0)!;
+      if (code < 128) {
+        return char;
+      }
+      return code > 0xffff ? `&#x${code.toString(16).toUpperCase()};` : `&#${code};`;
+    })
+    .join('');
+
+function guidTag({ guid, written }: FixtureEpisode) {
+  if (written?.guid === 'missing') {
+    return undefined;
+  }
+  return written?.guid === 'plain' ? `<guid>${guid}</guid>` : `<guid isPermaLink="false">${guid}</guid>`;
+}
+
+function duration({ duration: seconds, written }: FixtureEpisode) {
+  if (written?.duration === 'HH:MM:SS') {
+    return clock(seconds);
+  }
+  if (written?.duration === 'MM:SS') {
+    return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+  }
+  return seconds;
+}
+
+function description(episode: FixtureEpisode) {
+  if (episode.written?.description === 'summary-only') {
+    return `<itunes:summary>${escape(episode.summary)}</itunes:summary>`;
+  }
+  return `<description>${episode.escapedSummary ? escape(episode.summary) : cdata(episode.summary)}</description>`;
+}
+
 function item(episode: FixtureEpisode): string {
+  const title = escape(episode.title);
   const lines = [
-    `<title>${escape(episode.title)}</title>`,
-    `<guid isPermaLink="false">${episode.guid}</guid>`,
+    `<title>${episode.written?.title === 'numeric-entities' ? numericEntities(title) : title}</title>`,
+    guidTag(episode),
     `<pubDate>${new Date(episode.published).toUTCString()}</pubDate>`,
-    `<description>${episode.escapedSummary ? escape(episode.summary) : cdata(episode.summary)}</description>`,
+    description(episode),
     episode.notes && `<content:encoded>${cdata(episode.notes)}</content:encoded>`,
     enclosure(episode),
-    `<itunes:duration>${episode.duration}</itunes:duration>`,
-    `<itunes:episodeType>${episode.type}</itunes:episodeType>`,
+    `<itunes:duration>${duration(episode)}</itunes:duration>`,
+    episode.written?.episodeType !== 'missing' &&
+      `<itunes:episodeType>${episode.type}</itunes:episodeType>`,
     episode.season !== undefined &&
       `<itunes:season>${episode.season}</itunes:season>`,
     episode.number !== undefined &&

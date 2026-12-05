@@ -141,6 +141,17 @@ export function respond(url, range) {
       if (path === 'image') {
         return file(`art/${searchParams.get('id')}.jpg`, range);
       }
+      // Gone, or a web page where the image should be.
+      if (path.startsWith('gone/')) {
+        return notFound;
+      }
+      if (path.startsWith('page/')) {
+        return {
+          status: 200,
+          headers: { 'content-type': 'text/html; charset=utf-8' },
+          body: '<!doctype html><title>Not an image</title><p>Nothing here.</p>'
+        };
+      }
       // A JPEG its host doesn't name.
       if (path.startsWith('unlabeled/')) {
         return file(`art/${path.slice('unlabeled/'.length)}`, range, 'application/octet-stream');

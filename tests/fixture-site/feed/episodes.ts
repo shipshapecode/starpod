@@ -13,6 +13,7 @@ const art = (file: string) => `${ORIGINS.art}/${file}`;
 
 /** The one audio file every episode plays: five minutes of near silence. */
 export const AUDIO = `${ORIGINS.media}/quiet-5min.mp3`;
+export const AUDIO_BYTES = 300_429;
 
 /** A timed line of speech; captions have no speaker. */
 export interface Line {
@@ -73,6 +74,19 @@ export interface FixtureEpisode {
   markdown?: { style: 'timed' | 'speaker-first'; lines: Array<Line> };
   /** podcast:person tags. */
   people?: Array<FeedPerson>;
+  /**
+   * How the item departs from a tidy one in the feed, for the same episode:
+   * its duration as a clock time, its guid with no attributes or left out,
+   * no itunes:episodeType, an itunes:summary in place of a description, or
+   * its title's non-ASCII characters as numeric character references.
+   */
+  written?: {
+    duration?: 'HH:MM:SS' | 'MM:SS';
+    guid?: 'plain' | 'missing';
+    episodeType?: 'missing';
+    description?: 'summary-only';
+    title?: 'numeric-entities';
+  };
 }
 
 export interface Episode extends FixtureEpisode {
@@ -414,6 +428,10 @@ const quirks: Record<number, Partial<FixtureEpisode>> = {
   54: { art: art('unlabeled/episode-teal.jpg') },
   52: { art: art('episode-large.jpg') },
   51: { art: art('episode-amber.jpg').replace('https:', 'http:') },
+  // Artwork that can't load: gone (404), or a web page where the image
+  // should be.
+  50: { art: art('gone/episode-teal.jpg') },
+  53: { art: art('page/episode-teal.jpg') },
   // Enclosures: a type that doesn't match the file.
   49: { enclosure: { url: AUDIO, type: 'audio/x-m4a', length: 1 } },
   // Text: escaped rather than CDATA, entities and markup in the title,
@@ -435,7 +453,25 @@ const quirks: Record<number, Partial<FixtureEpisode>> = {
   41: { feedTranscript: { format: 'json', lines: talk(['Speaker'], 5), served: 'mislabeled' } },
   40: { feedTranscript: { format: 'vtt', lines: [], served: 'missing' } },
   39: { feedTranscript: { format: 'json', lines: [], raw: '{"segments": [' } },
-  38: { feedTranscript: { format: 'vtt', lines: [], raw: '' } }
+  38: { feedTranscript: { format: 'vtt', lines: [], raw: '' } },
+  // Item shapes: a duration as HH:MM:SS or MM:SS (past the hour), a guid with
+  // no isPermaLink (on a video episode, whose video the site finds by guid),
+  // no guid at all (so its audio has an address of its own, as real ones
+  // do), no episodeType, only an itunes:summary, and a title in numeric
+  // character references.
+  37: { duration: 3723, written: { duration: 'HH:MM:SS' } },
+  36: { duration: 4077, written: { duration: 'MM:SS' } },
+  35: { video: true, written: { guid: 'plain' } },
+  34: {
+    enclosure: { url: `${AUDIO}?item=34`, type: 'audio/mpeg', length: AUDIO_BYTES },
+    written: { guid: 'missing' }
+  },
+  32: { written: { episodeType: 'missing' } },
+  31: {
+    summary: 'A description only itunes:summary carries, as plain text.',
+    written: { description: 'summary-only' }
+  },
+  29: { title: 'It’s the Café’s 😀 Hour', written: { title: 'numeric-entities' } }
 };
 
 /**
