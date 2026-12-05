@@ -128,24 +128,37 @@ const { label, sections } = Astro.props;
         addEventListener(type, done, { signal: yours.signal, passive: true });
       }
       signal.addEventListener('abort', done, { signal: yours.signal });
-      addEventListener(
-        'scrollend',
-        () => {
-          done();
-          const off = target.getBoundingClientRect().top - landing(target);
-          const room =
-            off > 0
-              ? document.documentElement.scrollHeight - innerHeight - scrollY
-              : scrollY;
-          if (tries && Math.abs(off) > 2 && room > 1) {
-            target.scrollIntoView({ behavior: 'smooth' });
-            glideOn(target, tries - 1);
-          } else {
-            hold(target);
-          }
-        },
-        { once: true, signal: yours.signal }
-      );
+      const page = document.documentElement;
+      const aim =
+        scrollY + target.getBoundingClientRect().top - landing(target);
+      const land = () => {
+        done();
+        const off = target.getBoundingClientRect().top - landing(target);
+        const room =
+          off > 0 ? page.scrollHeight - innerHeight - scrollY : scrollY;
+        if (tries && Math.abs(off) > 2 && room > 1) {
+          target.scrollIntoView({ behavior: 'smooth' });
+          glideOn(target, tries - 1);
+        } else {
+          hold(target);
+        }
+      };
+      addEventListener('scrollend', land, {
+        once: true,
+        signal: yours.signal
+      });
+      // A scroll with nowhere to go ends without a scrollend. The section
+      // can already be there, or the page can shrink to where the glide is
+      // (a transcript group above the section settling shorter than its
+      // estimate) before the re-aimed scroll starts.
+      const resized = new ResizeObserver(() => {
+        const end = Math.min(Math.max(aim, 0), page.scrollHeight - innerHeight);
+        if (Math.abs(end - scrollY) <= 1) {
+          land();
+        }
+      });
+      resized.observe(page);
+      yours.signal.addEventListener('abort', () => resized.disconnect());
     }
 
     // Groups above a landed section can still settle to their real height
