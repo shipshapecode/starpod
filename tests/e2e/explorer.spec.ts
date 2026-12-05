@@ -33,7 +33,9 @@ const shown = (page: Page) =>
   );
 
 /** The back catalogue's oldest year, a year menu choice. */
-const oldestYear = episodes.at(-1)!.published.slice(0, 4);
+const oldestYear = episodes
+  .map(({ published }) => published.slice(0, 4))
+  .sort()[0];
 
 const count = (page: Page) => page.locator('[data-xp-shown]');
 

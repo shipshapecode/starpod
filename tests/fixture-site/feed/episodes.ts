@@ -528,7 +528,7 @@ export const feedItems: Array<Episode> = [
   withPath(trailer)
 ];
 
-/** The episodes the site shows, newest first. */
+/** The episodes the site shows, in feed order, as `getAllEpisodes` returns them. */
 export const episodes = feedItems.filter(({ type }) => type !== 'trailer');
 
 /** The back catalogue's episode by number. */
