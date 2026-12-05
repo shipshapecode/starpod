@@ -1,5 +1,49 @@
 # Changelog
 
+## Release (2026-12-05)
+
+* starpod 2.0.0 (major)
+
+#### :boom: Breaking Change
+* `starpod`
+  * [#126](https://github.com/shipshapecode/starpod/pull/126) Deploy Starpod anywhere: Node by default, Vercel extras only under its adapter ([@RobbieTheWagner](https://github.com/RobbieTheWagner))
+  * [#131](https://github.com/shipshapecode/starpod/pull/131) Upgrade to Astro 7 to close the AVIF and Host header advisories ([@RobbieTheWagner](https://github.com/RobbieTheWagner))
+  * [#110](https://github.com/shipshapecode/starpod/pull/110) Video-first media redesign ([@RobbieTheWagner](https://github.com/RobbieTheWagner))
+
+#### :rocket: Enhancement
+* `starpod`
+  * [#122](https://github.com/shipshapecode/starpod/pull/122) Download a build's feed transcripts eight at a time, ahead of the pages ([@RobbieTheWagner](https://github.com/RobbieTheWagner))
+  * [#103](https://github.com/shipshapecode/starpod/pull/103) Move the rail's script to rail.ts and hydrate the search palette when idle ([@RobbieTheWagner](https://github.com/RobbieTheWagner))
+  * [#96](https://github.com/shipshapecode/starpod/pull/96) Sample the video glow's colour only while playing, and write it as oklch() ([@RobbieTheWagner](https://github.com/RobbieTheWagner))
+  * [#104](https://github.com/shipshapecode/starpod/pull/104) Identify people and episodes the same way on every page ([@RobbieTheWagner](https://github.com/RobbieTheWagner))
+  * [#107](https://github.com/shipshapecode/starpod/pull/107) Drop the always-true data-world="stage" scope from the stage styles ([@RobbieTheWagner](https://github.com/RobbieTheWagner))
+  * [#111](https://github.com/shipshapecode/starpod/pull/111) Give the feed fetch a deadline again ([@RobbieTheWagner](https://github.com/RobbieTheWagner))
+  * [#72](https://github.com/shipshapecode/starpod/pull/72) Read episode video and timed transcript lines from the feed ([@RobbieTheWagner](https://github.com/RobbieTheWagner))
+
+#### :bug: Bug Fix
+* `starpod`
+  * [#132](https://github.com/shipshapecode/starpod/pull/132) End a section link's glide when its re-aimed scroll has nowhere to go ([@RobbieTheWagner](https://github.com/RobbieTheWagner))
+  * [#129](https://github.com/shipshapecode/starpod/pull/129) Hand Astro only remote artwork it can load ([@RobbieTheWagner](https://github.com/RobbieTheWagner))
+  * [#128](https://github.com/shipshapecode/starpod/pull/128) Test the phone card paused, and fill its More episodes when it opens ([@RobbieTheWagner](https://github.com/RobbieTheWagner))
+  * [#127](https://github.com/shipshapecode/starpod/pull/127) Read the item shapes real feeds send instead of failing the build ([@RobbieTheWagner](https://github.com/RobbieTheWagner))
+  * [#114](https://github.com/shipshapecode/starpod/pull/114) Keep scroll-revealed headings out of scroll anchoring, so WebKit lands section links under the bar ([@RobbieTheWagner](https://github.com/RobbieTheWagner))
+  * [#118](https://github.com/shipshapecode/starpod/pull/118) Keep the card closed when the dock's pause or play is tapped ([@RobbieTheWagner](https://github.com/RobbieTheWagner))
+  * [#100](https://github.com/shipshapecode/starpod/pull/100) Keep the engine's place through a source change, and retry a failed shelf once per opening ([@RobbieTheWagner](https://github.com/RobbieTheWagner))
+  * [#99](https://github.com/shipshapecode/starpod/pull/99) Open the now-playing card at its top ([@RobbieTheWagner](https://github.com/RobbieTheWagner))
+
+#### :house: Internal
+* `starpod`
+  * [#116](https://github.com/shipshapecode/starpod/pull/116) Rename the MarkdownTranscript island to InteractiveTranscript ([@RobbieTheWagner](https://github.com/RobbieTheWagner))
+  * [#115](https://github.com/shipshapecode/starpod/pull/115) Open the palette from the card without waiting a frame, and fix the WebKit palette flakes ([@RobbieTheWagner](https://github.com/RobbieTheWagner))
+  * [#112](https://github.com/shipshapecode/starpod/pull/112) Keep the Impeccable tool's working files out of the repo ([@RobbieTheWagner](https://github.com/RobbieTheWagner))
+* Other
+  * [#119](https://github.com/shipshapecode/starpod/pull/119) Give the picture's flights time to land on CI's WebKit ([@RobbieTheWagner](https://github.com/RobbieTheWagner))
+  * [#117](https://github.com/shipshapecode/starpod/pull/117) Serve a short local MP3 to the audio Up next test ([@RobbieTheWagner](https://github.com/RobbieTheWagner))
+  * [#113](https://github.com/shipshapecode/starpod/pull/113) Wait for the palette's own load in its test, not for network idle ([@RobbieTheWagner](https://github.com/RobbieTheWagner))
+
+#### Committers: 1
+- Robbie Wagner ([@RobbieTheWagner](https://github.com/RobbieTheWagner))
+
 ## Release (2026-09-02)
 
 * starpod 1.1.0 (minor)
