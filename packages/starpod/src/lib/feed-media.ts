@@ -59,15 +59,23 @@ export function isVideoType(type: string): boolean {
   return lower.startsWith('video/') || HLS_TYPES.includes(lower);
 }
 
-/** Each item's body, with its guid. */
-function* itemsOf(xml: string): Generator<[guid: string, body: string]> {
+/** Each item's body, with its guid when it has one. */
+function* itemsOf(
+  xml: string
+): Generator<[guid: string | undefined, body: string]> {
   for (const item of xml.split(/<item[\s>]/i).slice(1)) {
     const body = item.split(/<\/item>/i)[0];
     const guid = body.match(/<guid[^>]*>([\s\S]*?)<\/guid>/i)?.[1];
-    if (guid) {
-      yield [characterData(guid), body];
-    }
+    yield [guid ? characterData(guid) || undefined : undefined, body];
   }
+}
+
+/**
+ * Each item's guid, in feed order. `rss-to-json` keeps a guid only when its
+ * tag has attributes, and makes a numeric one a number.
+ */
+export function extractGuids(xml: string): Array<string | undefined> {
+  return Array.from(itemsOf(xml), ([guid]) => guid);
 }
 
 /**
@@ -77,6 +85,9 @@ export function extractVideosByGuid(xml: string): Map<string, FeedVideo> {
   const videos = new Map<string, FeedVideo>();
 
   for (const [guid, body] of itemsOf(xml)) {
+    if (!guid) {
+      continue;
+    }
     const enclosures = body.match(
       /<podcast:alternateEnclosure\b[\s\S]*?<\/podcast:alternateEnclosure>/gi
     );
@@ -110,6 +121,9 @@ export function extractPeopleByGuid(
   const people = new Map<string, Array<FeedPerson>>();
 
   for (const [guid, body] of itemsOf(xml)) {
+    if (!guid) {
+      continue;
+    }
     const found: Array<FeedPerson> = [];
     for (const [, tag, text] of body.matchAll(
       /(<podcast:person\b[^>]*>)([\s\S]*?)<\/podcast:person>/gi
