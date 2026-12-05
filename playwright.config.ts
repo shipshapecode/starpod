@@ -74,7 +74,9 @@ export default defineConfig({
 
   /* Run your local dev server before starting the tests */
   webServer: {
-    command: `pnpm exec astro dev --port ${port}`,
+    // --ignore-lock keeps it in the foreground, where Playwright can own it:
+    // Astro 7 backgrounds `astro dev` when an AI agent runs it.
+    command: `pnpm exec astro dev --port ${port} --ignore-lock`,
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 180 * 1000

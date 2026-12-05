@@ -117,14 +117,14 @@ function generatePackageJson({ name, database }) {
       })
     },
     dependencies: {
-      '@astrojs/preact': '^5.1.4',
-      '@astrojs/vercel': '^10.0.8',
-      astro: '^6.4.2',
+      '@astrojs/preact': '^6.1.6',
+      '@astrojs/vercel': '^12.0.0',
+      astro: '^7.4.14',
       preact: '^10.29.2',
       starpod: '^0.1.0'
     },
     devDependencies: {
-      '@astrojs/check': '^0.9.9',
+      '@astrojs/check': '^0.9.12',
       sharp: '^0.34.5',
       typescript: '^5.9.3',
       ...(database && {

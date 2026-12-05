@@ -8,7 +8,7 @@ import type { AstroIntegration } from 'astro';
 import { fontProviders } from 'astro/config';
 import type { Plugin as VitePlugin } from 'vite';
 
-import rehypeTranscriptTimestamps from './lib/rehype-transcript-timestamps.mjs';
+import { withTranscriptTimestamps } from './markdown-processor';
 import { validateStarpodConfig, type StarpodConfig } from './utils/config';
 import {
   main as applyVercelMarkdownNegotiation,
@@ -143,8 +143,14 @@ const ROUTES: Array<{ pattern: string; entrypoint: string }> = [
   { pattern: '/openapi.json', entrypoint: 'openapi.json.ts' },
   { pattern: '/robots.txt', entrypoint: 'robots.txt.ts' },
   { pattern: '/api/contact', entrypoint: 'api/contact.ts' },
-  { pattern: '/api/episodes/[page].json', entrypoint: 'api/episodes/[page].json.ts' },
-  { pattern: '/api/cues/[episode].json', entrypoint: 'api/cues/[episode].json.ts' },
+  {
+    pattern: '/api/episodes/[page].json',
+    entrypoint: 'api/episodes/[page].json.ts'
+  },
+  {
+    pattern: '/api/cues/[episode].json',
+    entrypoint: 'api/cues/[episode].json.ts'
+  },
   {
     pattern: '/api/episodes/search.json',
     entrypoint: 'api/episodes/search.json.ts'
@@ -206,6 +212,9 @@ export default function starpod(
           build: {
             inlineStylesheets: 'auto'
           },
+          // Astro 7's default, 'jsx', drops the whitespace between inline
+          // elements on separate lines, which Starpod's markup relies on.
+          compressHTML: true,
           experimental: {
             clientPrerender: true
           },
@@ -231,7 +240,7 @@ export default function starpod(
               subsets: ['latin'],
               weights: ['400 900'],
               options: {
-                experimental: { variableAxis: { wdth: ['62..125'] } }
+                experimental: { variableAxis: { wdth: [[62, 125]] } }
               }
             },
             {
@@ -264,9 +273,7 @@ export default function starpod(
             })
           ],
           markdown: {
-            // Makes bracketed timestamps in markdown transcripts clickable
-            // for seeking.
-            rehypePlugins: [rehypeTranscriptTimestamps]
+            processor: withTranscriptTimestamps(config.markdown.processor)
           },
           prefetch: {
             prefetchAll: true,
@@ -274,6 +281,11 @@ export default function starpod(
           },
           trailingSlash: 'never',
           vite: {
+            build: {
+              // Vite 8 minifies CSS with Lightning CSS, which rejects
+              // `@container anchored(...)` queries.
+              cssMinify: 'esbuild'
+            },
             plugins: [
               tailwindcss(),
               starpodVitePlugin(starpodConfig, options, config.root)
@@ -301,4 +313,8 @@ export default function starpod(
   };
 }
 
-export { defineStarpodConfig, type Host, type StarpodConfig } from './utils/config';
+export {
+  defineStarpodConfig,
+  type Host,
+  type StarpodConfig
+} from './utils/config';
