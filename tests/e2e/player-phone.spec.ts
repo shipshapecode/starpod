@@ -1,11 +1,14 @@
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
+
+import { featured } from '../fixture-site/feed/episodes';
+import { expect, test } from './fixture';
 
 // The player on a phone's screen (the site's phone query: up to 767px wide,
 // or a landscape screen up to 500px tall).
 test.use({ viewport: { width: 393, height: 659 }, hasTouch: true });
 
-// Episode 260 has video and a transcript of seek chips.
-const VIDEO_EPISODE = '/will-ai-kill-us-all-jev-says-87';
+// The hero has video and a transcript of seek chips.
+const VIDEO_EPISODE = featured.hero.path;
 
 const media = (page: Page) => page.locator('video.starpod-media');
 const home = (page: Page) => media(page).evaluate((video) => video.parentElement?.className ?? '');
