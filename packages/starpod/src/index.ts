@@ -175,10 +175,15 @@ function warnOnVercelImageSizes(
   logger: AstroIntegrationLogger,
   onVercel: boolean
 ) {
+  if (!onVercel) {
+    return;
+  }
+  // A service set as { entrypoint } alone, or split into build and runtime
+  // targets, may carry no config at all.
   const service = config.image.service;
-  const sizes: unknown = ('config' in service ? service : service.build).config
-    .sizes;
-  if (!onVercel || !Array.isArray(sizes)) {
+  const target = 'config' in service ? service : service.build;
+  const sizes: unknown = target?.config?.sizes;
+  if (!Array.isArray(sizes)) {
     return;
   }
   const missing = IMAGE_WIDTHS.filter((width) => !sizes.includes(width));
