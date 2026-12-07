@@ -173,7 +173,14 @@ const voiceName: Record<number, string> = {
                 data-props-to=".ab-host"
               >
                 {host.photo ? (
-                  <Image alt="" class={hostPhoto} src={host.photo} width={720} />
+                  <Image
+                    alt=""
+                    class={hostPhoto}
+                    sizes="(min-width: 768px) 400px, 100vw"
+                    src={host.photo}
+                    width={960}
+                    widths={[320, 640, 960]}
+                  />
                 ) : (
                   <img
                     alt=""
