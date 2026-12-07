@@ -1,5 +1,16 @@
 # Changelog
 
+## Release (2026-12-07)
+
+* starpod 2.0.1 (patch)
+
+#### :bug: Bug Fix
+* `starpod`
+  * [#133](https://github.com/shipshapecode/starpod/pull/133) Let Vercel serve the widths Starpod's images ask for ([@RobbieTheWagner](https://github.com/RobbieTheWagner))
+
+#### Committers: 1
+- Robbie Wagner ([@RobbieTheWagner](https://github.com/RobbieTheWagner))
+
 ## Release (2026-12-06)
 
 * starpod 2.0.0 (major)
