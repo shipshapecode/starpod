@@ -4,7 +4,11 @@ import { fileURLToPath } from 'node:url';
 import preact from '@astrojs/preact';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
-import type { AstroIntegration } from 'astro';
+import type {
+  AstroConfig,
+  AstroIntegration,
+  AstroIntegrationLogger
+} from 'astro';
 import { fontProviders } from 'astro/config';
 import type { Plugin as VitePlugin } from 'vite';
 
@@ -160,6 +164,36 @@ const ROUTES: Array<{ pattern: string; entrypoint: string }> = [
   { pattern: '/api/palette.json', entrypoint: 'api/palette.json.ts' }
 ];
 
+// Widths Starpod's own images ask for. Vercel's image CDN serves only the
+// widths in the adapter's imagesConfig.sizes and snaps any other request to
+// the nearest one (down, on a tie), so a list missing these serves the stage
+// art and host photos visibly soft on high-density screens.
+const IMAGE_WIDTHS = [160, 320, 640, 960];
+
+function warnOnVercelImageSizes(
+  config: AstroConfig,
+  logger: AstroIntegrationLogger,
+  onVercel: boolean
+) {
+  if (!onVercel) {
+    return;
+  }
+  // A service set as { entrypoint } alone, or split into build and runtime
+  // targets, may carry no config at all.
+  const service = config.image.service;
+  const target = 'config' in service ? service : service.build;
+  const sizes: unknown = target?.config?.sizes;
+  if (!Array.isArray(sizes)) {
+    return;
+  }
+  const missing = IMAGE_WIDTHS.filter((width) => !sizes.includes(width));
+  if (missing.length) {
+    logger.warn(
+      `Vercel's imagesConfig.sizes is missing ${missing.join(', ')}, widths Starpod's images ask for; Vercel serves the nearest listed width instead, so artwork can look soft. Use sizes: [160, 320, 640, 960, 1280, 1920].`
+    );
+  }
+}
+
 const MISSING_CONFIG_MESSAGE = `[starpod] Missing podcast config.
 
 Create starpod.config.ts at your project root:
@@ -303,8 +337,9 @@ export default function starpod(
           }
         });
       },
-      'astro:config:done': ({ config }) => {
+      'astro:config:done': ({ config, logger }) => {
         onVercel = config.adapter?.name === '@astrojs/vercel';
+        warnOnVercelImageSizes(config, logger, onVercel);
       },
       'astro:build:done': ({ dir, assets }) => {
         if (!onVercel) {

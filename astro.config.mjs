@@ -20,7 +20,7 @@ export default defineConfig({
           protocol: 'http'
         }
       ],
-      sizes: [160, 320, 640, 1280]
+      sizes: [160, 320, 640, 960, 1280, 1920]
     },
     webAnalytics: {
       enabled: true
