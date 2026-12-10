@@ -1,3 +1,4 @@
+import { readFile, rm } from 'node:fs/promises';
 import { resolve as resolvePath } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -10,9 +11,11 @@ import type {
   AstroIntegrationLogger
 } from 'astro';
 import { fontProviders } from 'astro/config';
+import * as pagefind from 'pagefind';
 import type { Plugin as VitePlugin } from 'vite';
 
 import { withTranscriptTimestamps } from './markdown-processor';
+import type { SearchRecord } from './pages/_starpod/search-records.json';
 import { validateStarpodConfig, type StarpodConfig } from './utils/config';
 import {
   main as applyVercelMarkdownNegotiation,
@@ -194,6 +197,53 @@ function warnOnVercelImageSizes(
   }
 }
 
+// Built by `astro build` only: the episodes the show-notes index is made
+// from. The build hook indexes it, then deletes it so it does not ship.
+const SEARCH_RECORDS = '_starpod/search-records.json';
+
+/**
+ * Write the Pagefind index the search palette's "In show notes" results come
+ * from, out of the records route's episodes, to `<dir>/pagefind`. Indexing
+ * records rather than pages keeps transcripts, players and navigation out.
+ * Throws if Pagefind reports an error: a site whose index silently went
+ * missing would only find titles.
+ */
+async function writeSearchIndex(dir: URL, logger: AstroIntegrationLogger) {
+  const recordsFile = new URL(SEARCH_RECORDS, dir);
+  const records = JSON.parse(
+    await readFile(recordsFile, 'utf8')
+  ) as Array<SearchRecord>;
+  const fail = (step: string, errors: string[]) => {
+    if (errors.length) {
+      throw new Error(`[starpod] Pagefind ${step}: ${errors.join('; ')}`);
+    }
+  };
+  const { errors, index } = await pagefind.createIndex();
+  fail('createIndex', errors);
+  if (!index) {
+    throw new Error('[starpod] Pagefind createIndex returned no index');
+  }
+  try {
+    for (const { url, title, content } of records) {
+      const added = await index.addCustomRecord({
+        url,
+        content,
+        language: 'en',
+        meta: { title }
+      });
+      fail(`addCustomRecord ${url}`, added.errors);
+    }
+    const written = await index.writeFiles({
+      outputPath: fileURLToPath(new URL('pagefind', dir))
+    });
+    fail('writeFiles', written.errors);
+  } finally {
+    await pagefind.close();
+  }
+  await rm(new URL('_starpod', dir), { recursive: true, force: true });
+  logger.info(`Indexed ${records.length} episodes' show notes for search`);
+}
+
 const MISSING_CONFIG_MESSAGE = `[starpod] Missing podcast config.
 
 Create starpod.config.ts at your project root:
@@ -252,13 +302,24 @@ export default function starpod(
   return {
     name: 'starpod',
     hooks: {
-      'astro:config:setup': ({ config, injectRoute, updateConfig }) => {
+      'astro:config:setup': ({
+        command,
+        config,
+        injectRoute,
+        updateConfig
+      }) => {
         projectRoot = config.root;
 
         for (const route of ROUTES) {
           injectRoute({
             pattern: route.pattern,
             entrypoint: new URL(`./pages/${route.entrypoint}`, import.meta.url)
+          });
+        }
+        if (command === 'build') {
+          injectRoute({
+            pattern: `/${SEARCH_RECORDS}`,
+            entrypoint: new URL(`./pages/${SEARCH_RECORDS}.ts`, import.meta.url)
           });
         }
 
@@ -354,8 +415,10 @@ export default function starpod(
         warnOnVercelImageSizes(config, logger, onVercel);
       },
       'astro:build:done': async (options) => {
-        const { dir, assets } = options;
+        const { dir, assets, logger } = options;
         await sitemapHooks['astro:build:done']?.(options);
+        // Before the Vercel adapter copies `dir` to .vercel/output/static.
+        await writeSearchIndex(dir, logger);
         if (!onVercel) {
           return;
         }
