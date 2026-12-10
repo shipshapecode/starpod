@@ -11,7 +11,7 @@ import { flipFrom, layoutRect, nudge, reducedMotion } from '../motion/propflip';
 import { isSearchOpen } from './state';
 import { personFact } from '../lib/cast';
 import { loadPaletteEpisodes, type PaletteEpisode } from './palette-episodes';
-import { matchesWords } from './explorer/query';
+import { matchesWords, termRanges } from './explorer/query';
 
 /** A host or guest, as the explorer's With filter lists them. */
 export interface PalettePerson {
@@ -32,20 +32,17 @@ type Item =
  * aria-activedescendant. */
 const optionId = (item: Item) => `sp-option-${item.key}`;
 
-/** The text with each word the visitor typed left plain wherever it appears
- * and the rest in bold: the completion carries the weight, as in a search
- * suggestion. */
+/** The text with each word the visitor typed left plain where it starts a
+ * word (where the search found it) and the rest in bold: the completion
+ * carries the weight, as in a search suggestion. */
 function Completion({ text, query }: { text: string; query: string }) {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  if (!words.length) {
+  const ranges = termRanges(text, query);
+  if (!ranges.length) {
     return <>{text}</>;
   }
-  const lower = text.toLowerCase();
   const typed = new Array<boolean>(text.length).fill(false);
-  for (const word of words) {
-    for (let at = lower.indexOf(word); at >= 0; at = lower.indexOf(word, at + 1)) {
-      typed.fill(true, at, at + word.length);
-    }
+  for (const [start, end] of ranges) {
+    typed.fill(true, start, end);
   }
   const runs: Array<{ plain: boolean; text: string }> = [];
   typed.forEach((plain, i) => {

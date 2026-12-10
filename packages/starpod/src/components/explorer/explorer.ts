@@ -245,8 +245,7 @@ export function startExplorer() {
             ...idsOf(li, 'people').map((id) => everyone.get(id)?.name)
           ]
             .join(' ')
-            .replace(/\s+/g, ' ')
-            .toLowerCase());
+            .replace(/\s+/g, ' '));
         },
         video: li.dataset.video !== undefined,
         year: li.dataset.year ?? ''
