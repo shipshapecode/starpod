@@ -142,10 +142,31 @@ export default function SearchDialog({
     }
   }, [open]);
 
-  // Ask the show notes about each query. An answer for a query that has
-  // since changed is dropped; until the new one lands the last answer stays,
-  // so the bottom of the list does not flicker on every keystroke.
+  // The episodes the instant search finds: their number, title,
+  // description or people match every word typed.
   const typed = query.trim();
+  const found = useMemo(
+    () =>
+      typed
+        ? (episodes ?? []).filter((episode) =>
+            matchesWords(
+              [
+                episode.episodeNumber,
+                episode.title,
+                episode.description,
+                ...episode.people
+              ].join(' '),
+              typed
+            )
+          )
+        : [],
+    [typed, episodes]
+  );
+
+  // Ask the show notes about each query, for episodes the instant search
+  // did not find. An answer for a query that has since changed is dropped;
+  // until the new one lands the last answer stays, so the bottom of the
+  // list does not flicker on every keystroke.
   useEffect(() => {
     if (!typed) {
       setNotes(undefined);
@@ -154,13 +175,16 @@ export default function SearchDialog({
       return;
     }
     let current = true;
-    searchNotes(typed)
+    searchNotes(
+      typed,
+      found.map((episode) => episode.episodeSlug)
+    )
       .catch(() => [])
       .then((hits) => current && setNotes({ query: typed, hits }));
     return () => {
       current = false;
     };
-  }, [open, typed, notesReady]);
+  }, [open, typed, found, notesReady]);
 
   const bySlug = useMemo(
     () =>
@@ -189,17 +213,6 @@ export default function SearchDialog({
         ? people.slice(0, 6).map(asPerson)
         : (episodes ?? []).slice(0, 8).map(asEpisode);
     }
-    const found = (episodes ?? []).filter((episode) =>
-      matchesWords(
-        [
-          episode.episodeNumber,
-          episode.title,
-          episode.description,
-          ...episode.people
-        ].join(' '),
-        typed
-      )
-    );
     return [
       ...people
         .filter((person) => matchesWords(person.label, typed))
@@ -217,7 +230,7 @@ export default function SearchDialog({
         })
       )
     ];
-  }, [typed, episodes, people, notes, bySlug]);
+  }, [typed, episodes, found, people, notes, bySlug]);
   const shown = new Set(items.map((item) => item.kind));
   // An empty list says "Nothing found" only once the show notes have
   // answered this query too, or there are none to ask.

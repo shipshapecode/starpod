@@ -224,12 +224,14 @@ async function writeSearchIndex(dir: URL, logger: AstroIntegrationLogger) {
     throw new Error('[starpod] Pagefind createIndex returned no index');
   }
   try {
-    for (const { url, title, content } of records) {
+    for (const { url, slug, title, content } of records) {
       const added = await index.addCustomRecord({
         url,
         content,
         language: 'en',
-        meta: { title }
+        meta: { title },
+        // So the palette can leave out the episodes it already shows.
+        filters: { slug: [slug] }
       });
       fail(`addCustomRecord ${url}`, added.errors);
     }

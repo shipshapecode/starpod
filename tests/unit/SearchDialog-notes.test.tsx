@@ -27,6 +27,7 @@ vi.mock('astro:transitions/client', () => ({ navigate: vi.fn() }));
 const notes = vi.hoisted(() => ({
   ready: true,
   asked: [] as Array<string>,
+  excluded: new Map<string, Array<string>>(),
   answers: new Map<string, (hits: Array<NotesHit>) => void>()
 }));
 
@@ -39,8 +40,9 @@ vi.mock('starpod/src/components/notes-search', async (importActual) => {
       Promise.resolve(
         notes.ready ? { search: () => Promise.resolve([]) } : null
       ),
-    searchNotes: (query: string) => {
+    searchNotes: (query: string, exclude: Array<string>) => {
       notes.asked.push(query);
+      notes.excluded.set(query, exclude);
       return new Promise<Array<NotesHit>>((resolve) =>
         notes.answers.set(query, resolve)
       );
@@ -133,6 +135,7 @@ describe('SearchDialog with show notes', () => {
     notes.ready = true;
     notes.asked = [];
     notes.answers.clear();
+    notes.excluded.clear();
     isSearchOpen.value = false;
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,
@@ -184,6 +187,15 @@ describe('SearchDialog with show notes', () => {
     // Episodes are named once another group sits beside them.
     expect(screen.getByRole('group', { name: 'Episodes' })).toBeInTheDocument();
     expect(screen.getByText('3 results')).toBeInTheDocument();
+  });
+
+  it('asks the show notes to leave out every instant match', async () => {
+    await openAndType('ember');
+    await waitFor(() => expect(notes.asked).toContain('ember'));
+    expect(notes.excluded.get('ember')).toEqual([
+      'ember-octane',
+      'ember-polaris'
+    ]);
   });
 
   it('ignores a stale answer, and keeps the last one until the new one lands', async () => {

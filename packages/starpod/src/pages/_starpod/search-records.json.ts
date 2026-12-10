@@ -8,6 +8,8 @@ export const prerender = true;
 /** One episode as the show-notes search indexes it. */
 export interface SearchRecord {
   url: string;
+  /** The episode's slug, its `slug` filter in the index. */
+  slug: string;
   title: string;
   content: string;
 }
@@ -22,6 +24,7 @@ export const GET: APIRoute = async () => {
   const cast = await peopleBySlug();
   const records: SearchRecord[] = (await getAllEpisodes()).map((episode) => ({
     url: `/${episode.episodeSlug}`,
+    slug: episode.episodeSlug,
     title: episode.title,
     // The notes first, so a snippet from their opening lines does not run
     // on from the end of the people's names.

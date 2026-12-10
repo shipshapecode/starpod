@@ -22,17 +22,21 @@ export interface NotesMatch {
 interface PagefindModule {
   options(options: { excerptLength?: number }): Promise<void>;
   init(): Promise<void>;
-  search(query: string): Promise<{
+  search(
+    query: string,
+    options?: { filters?: { slug: { none: Array<string> } } }
+  ): Promise<{
     results: Array<{ data(): Promise<{ url: string; excerpt: string }> }>;
   } | null>;
 }
 
 export interface NotesSearch {
-  search(query: string): Promise<Array<NotesHit>>;
+  search(query: string, exclude: Array<string>): Promise<Array<NotesHit>>;
 }
 
-/** Results whose data (url and snippet) is loaded, per search. */
-const TOP_RESULTS = 12;
+/** Results whose data (url and snippet) is loaded, per search: as many as
+ * the palette shows. */
+const TOP_RESULTS = 5;
 
 let loading: Promise<NotesSearch | null> | undefined;
 
@@ -55,7 +59,10 @@ export function loadNotesSearch(): Promise<NotesSearch | null> {
       )) as PagefindModule;
       await pagefind.options({ excerptLength: 14 });
       await pagefind.init();
-      return { search: (query: string) => searchWith(pagefind, query) };
+      return {
+        search: (query: string, exclude: Array<string>) =>
+          searchWith(pagefind, query, exclude)
+      };
     } catch {
       return null;
     }
@@ -63,17 +70,30 @@ export function loadNotesSearch(): Promise<NotesSearch | null> {
   return loading;
 }
 
-/** The episodes whose show notes match, best first. */
-export async function searchNotes(query: string): Promise<Array<NotesHit>> {
+/**
+ * The episodes whose show notes match, best first, leaving out the
+ * episodes (by slug) in `exclude`: those the instant search already found.
+ * Pagefind leaves them out itself, so the hits it loads are all new.
+ */
+export async function searchNotes(
+  query: string,
+  exclude: Array<string>
+): Promise<Array<NotesHit>> {
   const notes = query.trim() ? await loadNotesSearch() : null;
-  return notes ? notes.search(query.trim()) : [];
+  return notes ? notes.search(query.trim(), exclude) : [];
 }
 
-async function searchWith(
+/** A search of a loaded Pagefind index; each record carries its episode's
+ * slug as the `slug` filter. Exported for tests. */
+export async function searchWith(
   pagefind: PagefindModule,
-  query: string
+  query: string,
+  exclude: Array<string>
 ): Promise<Array<NotesHit>> {
-  const found = await pagefind.search(query);
+  const found = await pagefind.search(
+    query,
+    exclude.length ? { filters: { slug: { none: exclude } } } : undefined
+  );
   const data = await Promise.all(
     (found?.results ?? []).slice(0, TOP_RESULTS).map((result) => result.data())
   );
