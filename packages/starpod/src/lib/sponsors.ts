@@ -2,10 +2,11 @@
  * Each episode's sponsors, for the episode pages. Server-only.
  */
 import { count, eq } from 'drizzle-orm';
-import { database } from 'virtual:starpod/config';
+import { castFile, database } from 'virtual:starpod/config';
 
 import { createDb } from '../db';
 import { Episode, Sponsor, SponsorForEpisode } from '../db/schema';
+import { getAllEpisodes } from './rss';
 
 export interface EpisodeSponsor {
   id: string;
@@ -25,10 +26,27 @@ let sponsors: Promise<Sponsors> | undefined;
 
 /**
  * Every episode's sponsors keyed by episode slug, and each sponsor's episode
- * count. Empty when the database is off. Gathered once.
+ * count, from the cast file or the database; empty with neither. Gathered once.
  */
 export function episodeSponsors(): Promise<Sponsors> {
   sponsors ??= (async () => {
+    if (castFile) {
+      const slugOf = new Map(
+        (await getAllEpisodes()).map((episode) => [episode.id, episode.episodeSlug])
+      );
+      const sponsorOf = new Map(castFile.sponsors.map((sponsor) => [sponsor.id, sponsor]));
+      const bySlug = new Map<string, Array<EpisodeSponsor>>();
+      const presented = new Map<string, number>();
+      for (const { episode, sponsorId } of castFile.sponsorships) {
+        const slug = slugOf.get(episode);
+        const sponsor = sponsorOf.get(sponsorId);
+        if (slug && sponsor) {
+          bySlug.set(slug, [...(bySlug.get(slug) ?? []), sponsor]);
+          presented.set(sponsorId, (presented.get(sponsorId) ?? 0) + 1);
+        }
+      }
+      return { bySlug, presented };
+    }
     if (!database) {
       return { bySlug: new Map(), presented: new Map() };
     }

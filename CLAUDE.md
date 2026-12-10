@@ -75,8 +75,9 @@ unless it says the site's `src/`.
 
 Episodes are fetched from the RSS feed at build time via `src/lib/rss.ts`.
 Each episode's hosts and guests come from the database where it lists the
-episode, else from the feed's `<podcast:person>` tags (`src/lib/people.ts`);
-with neither, the pieces that show people leave themselves out.
+episode (or, with the `cast` option, a JSON file of the same rows,
+`src/cast-file.ts`), else from the feed's `<podcast:person>` tags, else the
+config's `hosts` (`src/lib/people.ts`).
 Guest/sponsor data lives in `db/data/` as TypeScript files and is seeded to
 Turso via `db/seed.ts`. The DB schema is in `src/db/schema.ts` (Drizzle ORM)
 with tables: Episode, Person, HostOrGuest, Sponsor, SponsorForEpisode. The DB

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { readdir, readFile, rm } from 'node:fs/promises';
 import { resolve as resolvePath } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,6 +15,9 @@ import { fontProviders } from 'astro/config';
 import * as pagefind from 'pagefind';
 import type { Plugin as VitePlugin } from 'vite';
 
+import { parse } from 'valibot';
+
+import { CastFileSchema, type CastFile } from './cast-file';
 import { withTranscriptTimestamps } from './markdown-processor';
 import type { SearchRecord } from './pages/_starpod/search-records.json';
 import { validateStarpodConfig, type StarpodConfig } from './utils/config';
@@ -50,6 +54,12 @@ export interface StarpodOptions {
    */
   database?: boolean;
   /**
+   * A file of every episode's guests and sponsors (see `src/cast-file.ts`),
+   * for a site without the database, e.g. `'./cast.json'`. Read when the
+   * site builds; resolved from the project root.
+   */
+  cast?: string;
+  /**
    * Replace built-in components with your own, e.g.
    * `{ Hosts: './src/components/MyHosts.astro' }`. Paths are resolved from
    * the project root.
@@ -60,6 +70,19 @@ export interface StarpodOptions {
    * `['./src/styles/theme.css']`. Paths are resolved from the project root.
    */
   customCss?: string[];
+}
+
+/** The cast file, parsed; a malformed one fails the build rather than dropping people. */
+function readCastFile(rootDir: string, path: string | undefined): CastFile | null {
+  if (!path) {
+    return null;
+  }
+  const file = resolvePath(rootDir, path);
+  try {
+    return parse(CastFileSchema, JSON.parse(readFileSync(file, 'utf8')));
+  } catch (error) {
+    throw new Error(`[starpod] The cast file ${file} could not be read.`, { cause: error });
+  }
 }
 
 const VIRTUAL_CONFIG_ID = 'virtual:starpod/config';
@@ -111,6 +134,7 @@ function starpodVitePlugin(
         return [
           `export default ${JSON.stringify(config)};`,
           `export const database = ${options.database === true};`,
+          `export const castFile = ${JSON.stringify(readCastFile(rootDir, options.cast))};`,
           `export const vercel = ${onVercel()};`
         ].join('\n');
       }
