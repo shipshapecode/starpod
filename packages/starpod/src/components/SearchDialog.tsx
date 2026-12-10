@@ -11,7 +11,7 @@ import { flipFrom, layoutRect, nudge, reducedMotion } from '../motion/propflip';
 import { isSearchOpen } from './state';
 import { personFact } from '../lib/cast';
 import { loadPaletteEpisodes, type PaletteEpisode } from './palette-episodes';
-import { matchesWords, termRanges } from './explorer/query';
+import { matchesWords, searchWords, termRanges } from './explorer/query';
 import {
   loadNotesSearch,
   mergeNotes,
@@ -146,25 +146,33 @@ export default function SearchDialog({
     }
   }, [open]);
 
-  // The episodes the instant search finds: their number, title,
-  // description or people match every word typed.
+  // What the instant search reads of each episode: its number, title,
+  // description and people.
+  const haystacks = useMemo(
+    () =>
+      (episodes ?? []).map((episode) =>
+        [
+          episode.episodeNumber,
+          episode.title,
+          episode.description,
+          ...episode.people
+        ].join(' ')
+      ),
+    [episodes]
+  );
+  // Split them into words as soon as they land, not on the first keystroke
+  // (about 15ms for 264 episodes, once).
+  useEffect(() => haystacks.forEach(searchWords), [haystacks]);
+
+  // The episodes the instant search finds: their haystack matches every
+  // word typed.
   const typed = query.trim();
   const found = useMemo(
     () =>
       typed
-        ? (episodes ?? []).filter((episode) =>
-            matchesWords(
-              [
-                episode.episodeNumber,
-                episode.title,
-                episode.description,
-                ...episode.people
-              ].join(' '),
-              typed
-            )
-          )
+        ? (episodes ?? []).filter((_, i) => matchesWords(haystacks[i]!, typed))
         : [],
-    [typed, episodes]
+    [typed, episodes, haystacks]
   );
 
   // Ask the show notes about each query, for episodes the instant search
