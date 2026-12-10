@@ -41,7 +41,9 @@ export const GET: APIRoute = async () => {
             options: { uppercase: false }
           }))
         ]
-      }),
+        // Links written out as their address ("Kubernetes: https://…") are
+        // noise in a snippet and index "www" and "com".
+      }).replace(/(?:https?:\/\/|www\.)\S+/g, ''),
       episode.title,
       ...(cast.get(episode.episodeSlug)?.map((person) => person.name) ?? [])
     ].join('\n')
