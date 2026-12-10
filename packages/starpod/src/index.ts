@@ -1,4 +1,4 @@
-import { readFile, rm } from 'node:fs/promises';
+import { readdir, readFile, rm } from 'node:fs/promises';
 import { resolve as resolvePath } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -242,8 +242,23 @@ async function writeSearchIndex(dir: URL, logger: AstroIntegrationLogger) {
   } finally {
     await pagefind.close();
   }
+  await removeUnusedPagefindFiles(new URL('pagefind/', dir));
   await rm(new URL('_starpod', dir), { recursive: true, force: true });
   logger.info(`Indexed ${records.length} episodes' show notes for search`);
+}
+
+// What writeFiles emits that the palette never loads: Pagefind's own search
+// widgets and highlighter, and the wasm for pages with no language (every
+// record is 'en').
+const UNUSED_PAGEFIND_FILE =
+  /^(?:pagefind-(?:ui|component-ui|modular-ui)\.(?:js|css)|pagefind-highlight\.js|wasm\.unknown\.pagefind)$/;
+
+async function removeUnusedPagefindFiles(pagefindDir: URL) {
+  for (const name of await readdir(pagefindDir)) {
+    if (UNUSED_PAGEFIND_FILE.test(name)) {
+      await rm(new URL(name, pagefindDir));
+    }
+  }
 }
 
 const MISSING_CONFIG_MESSAGE = `[starpod] Missing podcast config.
