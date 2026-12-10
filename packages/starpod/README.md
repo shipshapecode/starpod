@@ -302,7 +302,9 @@ the show-notes results can find a little more than the instant ones.
 
 `astro dev` builds no index, so there the palette searches titles, numbers,
 descriptions and people only. Run `astro build` and `astro preview` to try
-show-notes search. The home page's episode filter searches instantly only.
+show-notes search (the Vercel adapter has no preview: serve
+`.vercel/output/static` with any static server instead). The home page's
+episode filter searches instantly only.
 
 ## Database (guests & sponsors)
 
