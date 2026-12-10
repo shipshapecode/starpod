@@ -234,6 +234,21 @@ export default function starpod(
   // Known once astro:config:done runs, before any module loads.
   let onVercel = false;
 
+  // Starpod calls the sitemap integration's hooks itself instead of adding it
+  // through updateConfig(). Integrations added that way run after the Vercel
+  // adapter has copied the static files to .vercel/output/static, so the
+  // sitemap never got deployed. Starpod's own build:done runs before that copy.
+  const sitemapHooks = sitemap({
+    filter: (page) => {
+      const pathname = new URL(page).pathname;
+      // Exclude episode number pages and only include slug pages.
+      return !/^\/\d+\/?$/.test(pathname);
+    }
+  }).hooks as Record<
+    string,
+    ((options: unknown) => void | Promise<void>) | undefined
+  >;
+
   return {
     name: 'starpod',
     hooks: {
@@ -302,13 +317,6 @@ export default function starpod(
               // installed as a dependency. Exclude everything else but keep
               // starpod's sources in the Preact JSX transform.
               exclude: [/node_modules(?!.*[\\/]starpod[\\/])/]
-            }),
-            sitemap({
-              filter: (page) => {
-                const pathname = new URL(page).pathname;
-                // Exclude episode number pages and only include slug pages.
-                return !/^\/\d+\/?$/.test(pathname);
-              }
             })
           ],
           markdown: {
@@ -337,11 +345,17 @@ export default function starpod(
           }
         });
       },
-      'astro:config:done': ({ config, logger }) => {
+      'astro:routes:resolved': (options) =>
+        sitemapHooks['astro:routes:resolved']?.(options),
+      'astro:config:done': async (options) => {
+        const { config, logger } = options;
+        await sitemapHooks['astro:config:done']?.(options);
         onVercel = config.adapter?.name === '@astrojs/vercel';
         warnOnVercelImageSizes(config, logger, onVercel);
       },
-      'astro:build:done': ({ dir, assets }) => {
+      'astro:build:done': async (options) => {
+        const { dir, assets } = options;
+        await sitemapHooks['astro:build:done']?.(options);
         if (!onVercel) {
           return;
         }

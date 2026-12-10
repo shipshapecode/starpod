@@ -232,6 +232,7 @@ jobs:
         run: |
           test -f /tmp/scaffold-smoke/.vercel/output/static/llms.txt
           test -f /tmp/scaffold-smoke/.vercel/output/static/openapi.json
+          test -f /tmp/scaffold-smoke/.vercel/output/static/sitemap-index.xml
           node -e "const c=require('/tmp/scaffold-smoke/.vercel/output/config.json');const n=c.routes.filter(r=>JSON.stringify(r).includes('text/markdown')).length;if(!n)throw new Error('no negotiation routes in config.json');console.log('negotiation routes:',n)"
           grep -q '/_vercel/image' /tmp/scaffold-smoke/.vercel/output/static/index.html
           grep -q 'speed-insights' /tmp/scaffold-smoke/.vercel/output/static/index.html
