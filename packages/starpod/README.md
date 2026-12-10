@@ -291,6 +291,18 @@ own data (the scaffolder generates all of this — run
 `npx starpod new --database`). When disabled, episode pages simply render
 without the guests and sponsors sections.
 
+A sponsor links to its `url` on every episode it sponsored. To send one
+episode somewhere else, such as a per-episode tracking link, give that
+episode's entry its own `url` in `db/data/sponsors-per-episode.ts`:
+
+```ts
+'my-episode-slug': [{ id: 'acme', url: 'https://acme.com/?ep=42' }]
+```
+
+Upgrading from a version before per-episode sponsor links: run
+`pnpm db:push` to add the `url` column to `SponsorForEpisode`, then
+`pnpm db:seed`.
+
 ## Environment variables
 
 | Variable | Used for |

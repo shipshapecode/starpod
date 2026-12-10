@@ -6,6 +6,8 @@ import {
   guests,
   hosts,
   show,
+  sponsor,
+  sponsorEpisodeUrl,
   type Episode
 } from '../fixture-site/feed/episodes';
 import { expect, test } from './fixture';
@@ -1070,4 +1072,20 @@ test('going back to an episode left by its number morphs into its card', async (
     page.locator(`[data-ep-card][href="${slugPath}"] .ep-card-art`),
     'the card for the episode left is named so the stage flies home into it'
   ).toHaveAttribute('data-ep-named', '');
+});
+
+test.describe('episode sponsors', () => {
+  test("a sponsor links to its own URL unless the episode gives one", async ({
+    page
+  }) => {
+    const card = page
+      .locator('#sponsors')
+      .getByRole('link', { name: new RegExp(sponsor.name) });
+
+    await page.goto(byNumber(sections));
+    await expect(card).toHaveAttribute('href', sponsor.url);
+
+    await page.goto(byNumber(split));
+    await expect(card).toHaveAttribute('href', sponsorEpisodeUrl);
+  });
 });
