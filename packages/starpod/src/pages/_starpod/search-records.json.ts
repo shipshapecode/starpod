@@ -23,14 +23,17 @@ export const GET: APIRoute = async () => {
   const records: SearchRecord[] = (await getAllEpisodes()).map((episode) => ({
     url: `/${episode.episodeSlug}`,
     title: episode.title,
+    // The notes first, so a snippet from their opening lines does not run
+    // on from the end of the people's names.
     content: [
-      episode.title,
-      ...(cast.get(episode.episodeSlug)?.map((person) => person.name) ?? []),
       htmlToText(episode.content, {
         wordwrap: false,
         selectors: [
           { selector: 'a', options: { ignoreHref: true } },
           { selector: 'img', format: 'skip' },
+          // No bullet: a snippet reads as prose. (An empty prefix means the
+          // default, " * ".)
+          { selector: 'ul', options: { itemPrefix: ' ' } },
           // Keep headings' own case, so "EmberConf" still splits at its
           // capital and snippets read as written.
           ...['h1', 'h2', 'h3', 'h4', 'h5', 'h6'].map((selector) => ({
@@ -38,7 +41,9 @@ export const GET: APIRoute = async () => {
             options: { uppercase: false }
           }))
         ]
-      })
+      }),
+      episode.title,
+      ...(cast.get(episode.episodeSlug)?.map((person) => person.name) ?? [])
     ].join('\n')
   }));
 
