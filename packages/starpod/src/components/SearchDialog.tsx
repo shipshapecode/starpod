@@ -59,6 +59,10 @@ const GROUPS = [
   ]
 ] as const;
 
+/** How long, in ms, the query must be still before the show notes are
+ * searched for it. */
+const NOTES_DELAY = 150;
+
 /** A row's element id, stable across re-filters, for the input's
  * aria-activedescendant. */
 const optionId = (item: Item) => `sp-option-${item.key}`;
@@ -164,9 +168,11 @@ export default function SearchDialog({
   );
 
   // Ask the show notes about each query, for episodes the instant search
-  // did not find. An answer for a query that has since changed is dropped;
-  // until the new one lands the last answer stays, so the bottom of the
-  // list does not flicker on every keystroke.
+  // did not find, once the query has been still for NOTES_DELAY: every
+  // search downloads index chunks, so the prefixes typed on the way are
+  // not worth one each. An answer for a query that has since changed is
+  // dropped; until the new one lands the last answer stays, so the bottom
+  // of the list does not flicker on every keystroke.
   useEffect(() => {
     if (!typed) {
       setNotes(undefined);
@@ -175,14 +181,17 @@ export default function SearchDialog({
       return;
     }
     let current = true;
-    searchNotes(
-      typed,
-      found.map((episode) => episode.episodeSlug)
-    )
-      .catch(() => [])
-      .then((hits) => current && setNotes({ query: typed, hits }));
+    const timer = setTimeout(() => {
+      searchNotes(
+        typed,
+        found.map((episode) => episode.episodeSlug)
+      )
+        .catch(() => [])
+        .then((hits) => current && setNotes({ query: typed, hits }));
+    }, NOTES_DELAY);
     return () => {
       current = false;
+      clearTimeout(timer);
     };
   }, [open, typed, found, notesReady]);
 

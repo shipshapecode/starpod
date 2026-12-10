@@ -206,6 +206,7 @@ describe('SearchDialog with show notes', () => {
     await waitFor(() => expect(titles()).toContain('Svelte Runes'));
 
     fireEvent.input(input, { target: { value: 'ember oct' } });
+    await waitFor(() => expect(notes.asked).toContain('ember oct'));
     fireEvent.input(input, { target: { value: 'ember octane' } });
     // In flight: the last answer's rows stay put.
     expect(titles()).toEqual(['Ember Octane', 'Svelte Runes']);
@@ -221,6 +222,31 @@ describe('SearchDialog with show notes', () => {
       { slug: 'svelte-runes', excerpt: snippet('', 'Ember') }
     ]);
     expect(titles()).toEqual(['Ember Octane', 'React Compiler']);
+  });
+
+  it('searches the show notes once the query has been still for 150ms', async () => {
+    const input = await openAndType('e');
+    vi.useFakeTimers();
+    try {
+      for (const query of ['em', 'emb', 'ember']) {
+        await act(async () => {
+          vi.advanceTimersByTime(100);
+        });
+        fireEvent.input(input, { target: { value: query } });
+      }
+      // The instant rows answer on the keystroke all the same.
+      expect(titles()).toEqual(['Ember Octane', 'Ember Polaris']);
+      await act(async () => {
+        vi.advanceTimersByTime(149);
+      });
+      expect(notes.asked).toEqual([]);
+      await act(async () => {
+        vi.advanceTimersByTime(1);
+      });
+      expect(notes.asked).toEqual(['ember']);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('reaches the show-notes rows with the arrow keys', async () => {
