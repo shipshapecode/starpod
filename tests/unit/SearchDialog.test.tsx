@@ -83,12 +83,10 @@ describe('SearchDialog', () => {
   it('fetches episodes only once opened, and answers what was typed meanwhile', async () => {
     // A fresh module graph, so no earlier test has loaded the episodes.
     vi.resetModules();
-    const { default: FreshDialog } = await import(
-      'starpod/src/components/SearchDialog'
-    );
-    const { isSearchOpen: freshOpen } = await import(
-      'starpod/src/components/state'
-    );
+    const { default: FreshDialog } =
+      await import('starpod/src/components/SearchDialog');
+    const { isSearchOpen: freshOpen } =
+      await import('starpod/src/components/state');
     let land = (_episodes: typeof mockEpisodes) => {};
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,
@@ -206,6 +204,30 @@ describe('SearchDialog', () => {
         [...title.querySelectorAll('b')].map((b) => b.textContent)
       ).toEqual([' ', 'o']);
     });
+  });
+
+  it('finds and shows typed words only where they start a word', async () => {
+    isSearchOpen.value = true;
+    render(<SearchDialog />);
+    await screen.findByRole('dialog');
+
+    const input = screen.getByPlaceholderText('Search episodes...');
+    // Inside "Different" and "completely", but starting no word.
+    fireEvent.input(input, { target: { value: 'ent' } });
+    expect(await screen.findByText('Nothing found')).toBeInTheDocument();
+
+    // "Title" starts a word; the "t" inside "Different" stays bold.
+    fireEvent.input(input, { target: { value: 'ti' } });
+    await waitFor(() =>
+      expect(
+        screen.getAllByRole('option').map((option) => option.textContent)
+      ).toEqual([expect.stringContaining('Different Title')])
+    );
+    const title = screen.getAllByRole('option')[0]!.querySelector('.sp-title')!;
+    expect([...title.querySelectorAll('b')].map((b) => b.textContent)).toEqual([
+      'Different ',
+      'tle'
+    ]);
   });
 
   it('shows no results message when no matches found', async () => {
