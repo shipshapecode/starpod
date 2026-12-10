@@ -169,9 +169,12 @@ export function matchesWords(text: string, query: string): boolean {
 }
 
 const WHITESPACE = /\s+/u;
+// What a word keeps: letters, digits and, as Pagefind's default
+// include_characters, the connector punctuation `_` and its kin.
 const ALPHANUMERIC = /[\p{Alphabetic}\p{N}]/u;
+const WORD_CHARACTER = /[\p{Alphabetic}\p{N}\p{Pc}]/u;
 const NOT_ALPHANUMERIC = /[^\p{Alphabetic}\p{N}]/u;
-const NOT_ALPHANUMERICS = /[^\p{Alphabetic}\p{N}]/gu;
+const NOT_WORD_CHARACTERS = /[^\p{Alphabetic}\p{N}\p{Pc}]/gu;
 const ASCII_PUNCTUATION = /[!-/:-@[-`{-~]/;
 const ASCII_PUNCTUATIONS = /[!-/:-@[-`{-~]/g;
 const QUERY_PUNCTUATION = /[\p{Pd}\p{Pe}\p{Pf}\p{Pi}\p{Po}\p{Ps}]/gu;
@@ -240,8 +243,8 @@ const wordsCache = new Map<string, string[]>();
 
 /**
  * The words Pagefind 1.6 would index for a text, before stemming: each
- * whitespace-separated word with everything but letters and digits dropped
- * ("Next.js" → "nextjs", "don't" → "dont"), and, for a word with
+ * whitespace-separated word with everything but letters, digits and `_`
+ * dropped ("Next.js" → "nextjs", "don't" → "dont"), and, for a word with
  * punctuation or a capital after its first letter, its parts of two or
  * more characters too ("Next.js" → "next", "js"; "EmberConf" → "ember",
  * "conf"; "vue3" → "vue"). All lowercased, diacritics folded. Remembered
@@ -255,7 +258,7 @@ export function searchWords(text: string): string[] {
   const words = new Set<string>();
   for (const raw of text.split(WHITESPACE)) {
     const whole = foldDiacritics(
-      raw.replace(NOT_ALPHANUMERICS, '').toLowerCase()
+      raw.replace(NOT_WORD_CHARACTERS, '').toLowerCase()
     );
     if (whole) {
       words.add(whole);
@@ -354,7 +357,7 @@ function spell(text: string, start: number, term: string): number {
     if (WHITESPACE.test(c)) {
       return -1;
     }
-    if (!ALPHANUMERIC.test(c)) {
+    if (!WORD_CHARACTER.test(c)) {
       continue;
     }
     spelled += foldDiacritics(c.toLowerCase());

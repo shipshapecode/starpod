@@ -161,6 +161,13 @@ describe('explorer query', () => {
     expect(searchWords('vue3')).toEqual(['vue3']);
     expect(searchWords('Vue3.5')).toEqual(['vue35', 'vue']);
     expect(searchWords('C#')).toEqual(['c']);
+    // Pagefind keeps `_` in a word, and splits at it for the parts.
+    expect(searchWords('is_python_build')).toEqual([
+      'is_python_build',
+      'is',
+      'python',
+      'build'
+    ]);
   });
 
   it('cleans a query the way Pagefind does', () => {
