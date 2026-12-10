@@ -18,7 +18,11 @@ Whatnot podcast).
   `packages/starpod/src/vercel-md-negotiation.mjs`, which injects
   `Accept: text/markdown` content-negotiation routes into the Vercel build
   output. A Starpod site picks its own adapter in `astro.config.mjs`; new
-  projects default to Node.
+  projects default to Node. On every adapter the same hook writes the
+  Pagefind index of episodes' show notes to `<build dir>/pagefind/`, from the
+  build-only `/_starpod/search-records.json` route, which it then deletes.
+  The search palette's "In show notes" results read it
+  (`src/components/notes-search.ts`); `astro dev` has none.
 - **Lint:** `pnpm lint` (ESLint with caching)
 - **Lint fix:** `pnpm lint:fix`
 - **All tests:** `pnpm test` (runs unit + e2e concurrently)
