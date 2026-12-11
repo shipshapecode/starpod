@@ -22,6 +22,7 @@ export interface NotesMatch {
 interface PagefindModule {
   options(options: { excerptLength?: number }): Promise<void>;
   init(): Promise<void>;
+  filters(): Promise<unknown>;
   search(
     query: string,
     options?: { filters?: { slug: { none: Array<string> } } }
@@ -59,6 +60,9 @@ export function loadNotesSearch(): Promise<NotesSearch | null> {
       )) as PagefindModule;
       await pagefind.options({ excerptLength: 14 });
       await pagefind.init();
+      // init() returns before the index loads; filters() waits for it,
+      // and throws if pagefind-entry.json, the meta or the wasm failed.
+      await pagefind.filters();
       return {
         search: (query: string, exclude: Array<string>) =>
           searchWith(pagefind, query, exclude)
