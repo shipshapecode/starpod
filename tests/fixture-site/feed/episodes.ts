@@ -122,6 +122,14 @@ export const sponsor = {
   url: 'https://example.com/acme'
 };
 
+/** A sponsor whose logo is an image URL rather than a file in src/img/sponsors. */
+export const urlLogoSponsor = {
+  id: 'plum-press',
+  name: 'Plum Press',
+  img: art('episode-plum.png'),
+  url: 'https://example.com/plum'
+};
+
 /** The split episode's own link for the sponsor. */
 export const sponsorEpisodeUrl = 'https://example.com/acme?ep=split';
 

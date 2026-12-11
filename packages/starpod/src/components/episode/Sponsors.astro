@@ -1,4 +1,6 @@
 ---
+import SponsorLogo from './SponsorLogo.astro';
+
 export interface Props {
   sponsors: Array<{
     id: string;
@@ -9,10 +11,6 @@ export interface Props {
 }
 
 const { sponsors } = Astro.props;
-const svgs = import.meta.glob('/src/img/sponsors/*.svg', {
-  query: '?raw',
-  import: 'default'
-});
 ---
 
 {
@@ -28,9 +26,7 @@ const svgs = import.meta.glob('/src/img/sponsors/*.svg', {
               rel="noopener"
               target="_blank"
             >
-              <span class="ep-logo">
-                <Fragment set:html={svgs[`/src/img/sponsors/${sponsor.img}`]?.() ?? ''} />
-              </span>
+              <SponsorLogo sponsor={sponsor} />
               <span class="underline decoration-transparent underline-offset-4 transition-[text-decoration-color] duration-300 [a:hover_&]:decoration-current">
                 {sponsor.name}
               </span>

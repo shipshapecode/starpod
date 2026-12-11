@@ -1,0 +1,26 @@
+---
+import { sponsorLogo } from '../../lib/sponsor-logo';
+
+export interface Props {
+  sponsor: { name: string; img: string | null };
+}
+
+const logo = sponsorLogo(Astro.props.sponsor);
+---
+
+<span class="ep-logo">
+  {
+    logo &&
+      ('svg' in logo ? (
+        <Fragment set:html={logo.svg} />
+      ) : (
+        <img
+          alt=""
+          class="size-full object-contain"
+          decoding="async"
+          loading="lazy"
+          src={logo.src}
+        />
+      ))
+  }
+</span>

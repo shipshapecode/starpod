@@ -315,6 +315,13 @@ own data (the scaffolder generates all of this — run
 `npx starpod new --database`). When disabled, episode pages simply render
 without the guests and sponsors sections.
 
+A sponsor's logo, its `img`, sits in a circle, so it must be square: an SVG,
+or a PNG if the sponsor has no SVG. Give a filename inside
+`src/img/sponsors/` or the logo's URL. The build fails on a logo in another
+format, a local file that's missing or not square (an SVG by its `viewBox`),
+or a URL that doesn't end in `.svg` or `.png`. To square a wide SVG without
+redrawing it, widen its `viewBox` evenly on the short side.
+
 A sponsor links to its `url` on every episode it sponsored. To send one
 episode somewhere else, such as a per-episode tracking link, give that
 episode's entry its own `url` in `db/data/sponsors-per-episode.ts`:

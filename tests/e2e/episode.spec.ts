@@ -8,6 +8,7 @@ import {
   show,
   sponsor,
   sponsorEpisodeUrl,
+  urlLogoSponsor,
   type Episode
 } from '../fixture-site/feed/episodes';
 import { expect, test } from './fixture';
@@ -1087,5 +1088,18 @@ test.describe('episode sponsors', () => {
 
     await page.goto(byNumber(split));
     await expect(card).toHaveAttribute('href', sponsorEpisodeUrl);
+  });
+
+  test('a sponsor logo given as a URL shows as an image', async ({ page }) => {
+    await page.goto(byNumber(split));
+    const logo = page
+      .locator('#sponsors')
+      .getByRole('link', { name: new RegExp(urlLogoSponsor.name) })
+      .locator('img');
+    await expect(logo).toHaveAttribute('src', urlLogoSponsor.img);
+    await logo.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => logo.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0);
   });
 });
