@@ -282,6 +282,30 @@ file, Starpod falls back to the transcript referenced by the feed's
 the two most frequent speakers each get their own typeface in the live
 transcript beside the player.
 
+## Search
+
+The search palette (⌘K) answers from two places:
+
+- **Instantly**, as you type: episode titles, numbers, descriptions and
+  people, matched in the browser.
+- **In show notes**: up to five more episodes whose full show notes match,
+  each with the matching snippet, listed below the instant results. These
+  come from a [Pagefind](https://pagefind.app) index that `astro build`
+  writes to `pagefind/` in the build output. It holds each episode's title,
+  people and show notes, and never its transcript.
+
+Both match a word you type where it starts a word: "ember" finds "Ember"
+and "EmberConf", not "remember", and "12" finds episode 12 and 120 to 129.
+Words split the way Pagefind splits them, so "next", "js" and "next.js" all
+find "Next.js". Pagefind also stems words ("episodes" finds "episode"), so
+the show-notes results can find a little more than the instant ones.
+
+`astro dev` builds no index, so there the palette searches titles, numbers,
+descriptions and people only. Run `astro build` and `astro preview` to try
+show-notes search (the Vercel adapter has no preview: serve
+`.vercel/output/static` with any static server instead). The home page's
+episode filter searches instantly only.
+
 ## Database (guests & sponsors)
 
 Optional, via [Turso](https://turso.tech) + Drizzle. Enable with

@@ -51,6 +51,7 @@
     "esbuild": "^0.28.0",
     "hls.js": "1.6.15",
     "html-to-text": "^9.0.5",
+    "pagefind": "^1.6.0",
     "prop-for-that": "^0.7.12",
     "rss-to-json": "^2.1.1",
     "schema-dts": "^1.1.5",

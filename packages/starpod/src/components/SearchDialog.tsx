@@ -11,7 +11,14 @@ import { flipFrom, layoutRect, nudge, reducedMotion } from '../motion/propflip';
 import { isSearchOpen } from './state';
 import { personFact } from '../lib/cast';
 import { loadPaletteEpisodes, type PaletteEpisode } from './palette-episodes';
-import { matchesWords } from './explorer/query';
+import { matchesWords, searchWords, termRanges } from './explorer/query';
+import {
+  loadNotesSearch,
+  mergeNotes,
+  searchNotes,
+  type ExcerptPart,
+  type NotesHit
+} from './notes-search';
 
 /** A host or guest, as the explorer's With filter lists them. */
 export interface PalettePerson {
@@ -26,26 +33,51 @@ export interface PalettePerson {
 
 type Item =
   | { kind: 'person'; key: string; person: PalettePerson }
-  | { kind: 'episode'; key: string; episode: PaletteEpisode };
+  | { kind: 'episode'; key: string; episode: PaletteEpisode }
+  | {
+      kind: 'note';
+      key: string;
+      episode: PaletteEpisode;
+      excerpt: Array<ExcerptPart>;
+    };
+
+const GROUPS = [
+  [
+    'person',
+    'People',
+    'sp-group mx-2 mt-1.5 mb-1 text-xs font-semibold text-muted'
+  ],
+  [
+    'episode',
+    'Episodes',
+    'sp-group mx-2 mt-3 mb-1 text-xs font-semibold text-muted'
+  ],
+  [
+    'note',
+    'In show notes',
+    'sp-group mx-2 mt-3 mb-1 text-xs font-semibold text-muted'
+  ]
+] as const;
+
+/** How long, in ms, the query must be still before the show notes are
+ * searched for it. */
+const NOTES_DELAY = 150;
 
 /** A row's element id, stable across re-filters, for the input's
  * aria-activedescendant. */
 const optionId = (item: Item) => `sp-option-${item.key}`;
 
-/** The text with each word the visitor typed left plain wherever it appears
- * and the rest in bold: the completion carries the weight, as in a search
- * suggestion. */
+/** The text with each word the visitor typed left plain where it starts a
+ * word (where the search found it) and the rest in bold: the completion
+ * carries the weight, as in a search suggestion. */
 function Completion({ text, query }: { text: string; query: string }) {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  if (!words.length) {
+  const ranges = termRanges(text, query);
+  if (!ranges.length) {
     return <>{text}</>;
   }
-  const lower = text.toLowerCase();
   const typed = new Array<boolean>(text.length).fill(false);
-  for (const word of words) {
-    for (let at = lower.indexOf(word); at >= 0; at = lower.indexOf(word, at + 1)) {
-      typed.fill(true, at, at + word.length);
-    }
+  for (const [start, end] of ranges) {
+    typed.fill(true, start, end);
   }
   const runs: Array<{ plain: boolean; text: string }> = [];
   typed.forEach((plain, i) => {
@@ -87,6 +119,11 @@ export default function SearchDialog({
 }) {
   const [query, setQuery] = useState('');
   const [episodes, setEpisodes] = useState<PaletteEpisode[]>();
+  // The show-notes search: undefined while it loads, false if this visit
+  // has none (`astro dev`, or the index failed to load).
+  const [notesReady, setNotesReady] = useState<boolean>();
+  // The latest show-notes answer, and the query it answers.
+  const [notes, setNotes] = useState<{ query: string; hits: NotesHit[] }>();
   const [selectedIndex, setSelectedIndex] = useState(0);
   // Mounted from opening until the panel has flown back into its trigger.
   const [mounted, setMounted] = useState(false);
@@ -103,11 +140,80 @@ export default function SearchDialog({
   useLayoutEffect(() => {
     if (open) {
       loadPaletteEpisodes().then(setEpisodes).catch(console.error);
+      void loadNotesSearch().then((notesSearch) =>
+        setNotesReady(notesSearch !== null)
+      );
     }
   }, [open]);
 
+  // What the instant search reads of each episode: its number, title,
+  // description and people.
+  const haystacks = useMemo(
+    () =>
+      (episodes ?? []).map((episode) =>
+        [
+          episode.episodeNumber,
+          episode.title,
+          episode.description,
+          ...episode.people
+        ].join(' ')
+      ),
+    [episodes]
+  );
+  // Split them into words as soon as they land, not on the first keystroke
+  // (about 15ms for 264 episodes, once).
+  useEffect(() => haystacks.forEach(searchWords), [haystacks]);
+
+  // The episodes the instant search finds: their haystack matches every
+  // word typed.
+  const typed = query.trim();
+  const found = useMemo(
+    () =>
+      typed
+        ? (episodes ?? []).filter((_, i) => matchesWords(haystacks[i]!, typed))
+        : [],
+    [typed, episodes, haystacks]
+  );
+
+  // Ask the show notes about each query, for episodes the instant search
+  // did not find, once the query has been still for NOTES_DELAY: every
+  // search downloads index chunks, so the prefixes typed on the way are
+  // not worth one each. An answer for a query that has since changed is
+  // dropped; until the new one lands the last answer stays, so the bottom
+  // of the list does not flicker on every keystroke.
+  useEffect(() => {
+    if (!typed) {
+      setNotes(undefined);
+    }
+    if (!open || !typed || notesReady === false) {
+      return;
+    }
+    let current = true;
+    const timer = setTimeout(() => {
+      searchNotes(
+        typed,
+        found.map((episode) => episode.episodeSlug)
+      )
+        .catch(() => [])
+        .then((hits) => current && setNotes({ query: typed, hits }));
+    }, NOTES_DELAY);
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
+  }, [open, typed, found, notesReady]);
+
+  const bySlug = useMemo(
+    () =>
+      new Map(
+        (episodes ?? []).map((episode) => [episode.episodeSlug, episode])
+      ),
+    [episodes]
+  );
+
   // Before typing: the people most on the show. Typing: up to three people
-  // whose names match, then up to eight episodes.
+  // whose names match, then up to eight episodes, then up to five more whose
+  // show notes match.
   const items = useMemo((): Array<Item> => {
     const asPerson = (person: PalettePerson): Item => ({
       kind: 'person',
@@ -119,7 +225,6 @@ export default function SearchDialog({
       key: `e:${episode.id}`,
       episode
     });
-    const typed = query.trim();
     if (!typed) {
       return people.length
         ? people.slice(0, 6).map(asPerson)
@@ -130,24 +235,31 @@ export default function SearchDialog({
         .filter((person) => matchesWords(person.label, typed))
         .slice(0, 3)
         .map(asPerson),
-      ...(episodes ?? [])
-        .filter((episode) =>
-          matchesWords(
-            [
-              episode.episodeNumber,
-              episode.title,
-              episode.description,
-              ...episode.people
-            ].join(' '),
-            typed
-          )
-        )
-        .slice(0, 8)
-        .map(asEpisode)
+      ...found.slice(0, 8).map(asEpisode),
+      ...mergeNotes(found, notes?.hits ?? [], bySlug, 5).map(
+        ({ episode, excerpt }): Item => ({
+          kind: 'note',
+          // As an episode row's key: one row per episode, and a row that
+          // moves between the groups keeps its glide.
+          key: `e:${episode.id}`,
+          episode,
+          excerpt
+        })
+      )
     ];
-  }, [query, episodes, people]);
-  const hasPeople = items[0]?.kind === 'person';
-  const firstEpisode = items.findIndex((item) => item.kind === 'episode');
+  }, [typed, episodes, found, people, notes, bySlug]);
+  const shown = new Set(items.map((item) => item.kind));
+  // An empty list says "Nothing found" only once the show notes have
+  // answered this query too, or there are none to ask.
+  const searching =
+    !episodes || (notesReady !== false && notes?.query !== typed);
+
+  // Keep the selection on the list when it shrinks.
+  useLayoutEffect(() => {
+    if (selectedIndex > 0 && selectedIndex >= items.length) {
+      setSelectedIndex(Math.max(items.length - 1, 0));
+    }
+  }, [items, selectedIndex]);
 
   // Opening mounts the panel in the same commit (a layout effect): a passive
   // effect waits for a painted frame, and on an idle page in WebKit that
@@ -313,7 +425,7 @@ export default function SearchDialog({
   return (
     <dialog
       ref={dialogRef}
-      class="sp-pal fixed inset-0 m-0 size-full max-h-none max-w-none border-0 bg-transparent px-4 pt-[max(10vh,env(safe-area-inset-top))] pb-0 text-text open:flex open:flex-col open:items-center"
+      class="sp-pal text-text fixed inset-0 m-0 size-full max-h-none max-w-none border-0 bg-transparent px-4 pt-[max(10vh,env(safe-area-inset-top))] pb-0 open:flex open:flex-col open:items-center"
       data-state="from"
       onClick={handleBackdropClick}
       onCancel={(e) => {
@@ -322,7 +434,10 @@ export default function SearchDialog({
       }}
       aria-label="Search episodes"
     >
-      <div ref={boxRef} class="sp-box PropFLIP fix-kids w-full max-w-xl overflow-clip bg-surface shadow-float outline-1 -outline-offset-1 outline-line [--r:20px]">
+      <div
+        ref={boxRef}
+        class="sp-box PropFLIP fix-kids bg-surface shadow-float outline-line w-full max-w-xl overflow-clip outline-1 -outline-offset-1 [--r:20px]"
+      >
         <div class="sp-in">
           <i
             aria-hidden="true"
@@ -330,7 +445,7 @@ export default function SearchDialog({
             data-props-for="pointer-local"
           />
           {/* Search Input */}
-          <div class="sp-field flex items-center border-b border-line px-3 transition-[border-color] duration-200 ease-out focus-within:border-accent">
+          <div class="sp-field border-line focus-within:border-accent flex items-center border-b px-3 transition-[border-color] duration-200 ease-out">
             <span
               class="search-icon text-muted h-5 w-5 shrink-0"
               aria-hidden="true"
@@ -361,7 +476,7 @@ export default function SearchDialog({
             </kbd>
             {/* On touch, where there is no Escape key to show. */}
             <button
-              class="sp-cancel hidden pointer-coarse:-me-2 pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:flex-none pointer-coarse:cursor-pointer pointer-coarse:items-center pointer-coarse:rounded-thumb pointer-coarse:border-0 pointer-coarse:bg-transparent pointer-coarse:px-2 pointer-coarse:text-base pointer-coarse:font-semibold pointer-coarse:text-accent-ink"
+              class="sp-cancel pointer-coarse:rounded-thumb pointer-coarse:text-accent-ink hidden pointer-coarse:-me-2 pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:flex-none pointer-coarse:cursor-pointer pointer-coarse:items-center pointer-coarse:border-0 pointer-coarse:bg-transparent pointer-coarse:px-2 pointer-coarse:text-base pointer-coarse:font-semibold"
               onClick={() => (isSearchOpen.value = false)}
               type="button"
             >
@@ -379,33 +494,25 @@ export default function SearchDialog({
           >
             {items.length === 0 ? (
               <div class="text-text p-4 text-center">
-                {query
-                  ? episodes
-                    ? 'Nothing found'
-                    : 'Searching...'
+                {typed
+                  ? searching
+                    ? 'Searching...'
+                    : 'Nothing found'
                   : 'Start typing to search episodes...'}
               </div>
             ) : (
               <>
                 <i class="sp-hl" aria-hidden="true" />
-                {(
-                  [
-                    [
-                      'person',
-                      'People',
-                      'sp-group mx-2 mt-1.5 mb-1 text-xs font-semibold text-muted'
-                    ],
-                    [
-                      'episode',
-                      'Episodes',
-                      'sp-group mx-2 mt-3 mb-1 text-xs font-semibold text-muted'
-                    ]
-                  ] as const
-                ).map(([kind, caption, captionClass]) => {
-                  // Both wrappers always render, so a row keeps its element
+                {GROUPS.map(([kind, caption, captionClass]) => {
+                  // Every wrapper always renders, so a row keeps its element
                   // (and its glide) when people join or leave the results.
+                  // Episodes are named when another group sits beside them;
+                  // show-notes rows always say why they are there.
                   const named =
-                    hasPeople && (kind === 'person' || firstEpisode !== -1);
+                    shown.has(kind) &&
+                    (kind !== 'episode' ||
+                      shown.has('person') ||
+                      shown.has('note'));
                   return (
                     <div
                       key={kind}
@@ -467,13 +574,13 @@ export default function SearchDialog({
                                   />
                                 </span>
                                 <span class="grid min-w-0 flex-1 gap-0.5">
-                                  <span class="sp-name min-w-0 truncate text-md leading-4.5 font-medium text-ink">
+                                  <span class="sp-name text-md text-ink min-w-0 truncate leading-4.5 font-medium">
                                     <Completion
                                       query={query}
                                       text={item.person.label}
                                     />
                                   </span>
-                                  <span class="person-fact text-sm leading-4.5 font-medium text-muted tabular-nums">
+                                  <span class="person-fact text-muted text-sm leading-4.5 font-medium tabular-nums">
                                     {personFact({
                                       host: Boolean(item.person.host),
                                       count: item.person.count
@@ -485,7 +592,7 @@ export default function SearchDialog({
                               <>
                                 <img
                                   alt=""
-                                  class="sp-thumb size-10 flex-none rounded-thumb object-cover outline-1 -outline-offset-1 outline-hairline"
+                                  class="sp-thumb rounded-thumb outline-hairline size-10 flex-none object-cover outline-1 -outline-offset-1"
                                   height="40"
                                   loading="lazy"
                                   src={item.episode.episodeThumbnail}
@@ -493,19 +600,33 @@ export default function SearchDialog({
                                 />
                                 <span class="grid min-w-0 flex-1 gap-0.5">
                                   <span class="flex min-w-0 items-baseline gap-2">
-                                    <span class="text-xs font-medium text-muted">
+                                    <span class="text-muted text-xs font-medium">
                                       #{item.episode.episodeNumber}
                                     </span>
-                                    <span class="sp-title truncate text-md font-medium text-ink max-sm:line-clamp-2 max-sm:whitespace-normal">
+                                    <span class="sp-title text-md text-ink truncate font-medium max-sm:line-clamp-2 max-sm:whitespace-normal">
                                       <Completion
                                         query={query}
                                         text={item.episode.title}
                                       />
                                     </span>
                                   </span>
-                                  <span class="truncate text-xs text-text">
-                                    {item.episode.description}
-                                  </span>
+                                  {item.kind === 'note' ? (
+                                    <span class="sp-snippet text-text line-clamp-2 text-xs">
+                                      {item.excerpt.map((part) =>
+                                        part.mark ? (
+                                          <mark class="text-ink bg-transparent font-semibold">
+                                            {part.text}
+                                          </mark>
+                                        ) : (
+                                          part.text
+                                        )
+                                      )}
+                                    </span>
+                                  ) : (
+                                    <span class="text-text truncate text-xs">
+                                      {item.episode.description}
+                                    </span>
+                                  )}
                                 </span>
                               </>
                             )}
@@ -545,7 +666,7 @@ export default function SearchDialog({
             </div>
             {/* A count only once there is something asked. */}
             <span aria-live="polite">
-              {query.trim() &&
+              {typed &&
                 `${items.length} ${items.length === 1 ? 'result' : 'results'}`}
             </span>
           </div>
