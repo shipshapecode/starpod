@@ -1,5 +1,26 @@
 # Changelog
 
+## Release (2026-12-11)
+
+* starpod 2.1.0 (minor)
+
+#### :rocket: Enhancement
+* `starpod`
+  * [#138](https://github.com/Skill-Issue-Studios-LLC/starpod/pull/138) feat(search): show-notes search with Pagefind, word-start matching ([@RobbieTheWagner](https://github.com/RobbieTheWagner))
+  * [#137](https://github.com/Skill-Issue-Studios-LLC/starpod/pull/137) Let an episode link a sponsor through its own URL ([@RobbieTheWagner](https://github.com/RobbieTheWagner))
+
+#### :bug: Bug Fix
+* `starpod`
+  * [#135](https://github.com/Skill-Issue-Studios-LLC/starpod/pull/135) Fix /sitemap-index.xml 404 on Vercel ([@argyleink](https://github.com/argyleink))
+
+#### :house: Internal
+* `starpod`
+  * [#139](https://github.com/Skill-Issue-Studios-LLC/starpod/pull/139) Point links at the repo's new home ([@RobbieTheWagner](https://github.com/RobbieTheWagner))
+
+#### Committers: 2
+- Adam Argyle ([@argyleink](https://github.com/argyleink))
+- Robbie Wagner ([@RobbieTheWagner](https://github.com/RobbieTheWagner))
+
 ## Release (2026-12-07)
 
 * starpod 2.0.1 (patch)
