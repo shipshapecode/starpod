@@ -1,6 +1,6 @@
 # Your Starpod site
 
-A podcast website powered by [Starpod](https://github.com/shipshapecode/starpod),
+A podcast website powered by [Starpod](https://github.com/Skill-Issue-Studios-LLC/starpod),
 an Astro integration that turns an RSS feed into a full site: episode pages,
 transcripts with clickable timestamps, search, an audio player, LLM-friendly
 markdown twins of every page, and an OpenAPI-documented JSON API.
@@ -24,7 +24,7 @@ On Vercel, swap in `@astrojs/vercel` (or scaffold with `--adapter vercel`).
 That adds Vercel's image CDN, Web Analytics and Speed Insights, and
 `Accept: text/markdown` negotiation for prerendered pages. Elsewhere, agents
 get the markdown from each page's `.html.md` URL. See Deploying in the
-[Starpod README](https://github.com/shipshapecode/starpod/tree/main/packages/starpod#deploying).
+[Starpod README](https://github.com/Skill-Issue-Studios-LLC/starpod/tree/main/packages/starpod#deploying).
 
 ## Configure your show
 
@@ -75,7 +75,7 @@ import Layout from 'starpod/layout';
 ```
 
 Link it from the site navigation via `links` in `starpod.config.ts`. See
-[whiskey.fm's sponsor page](https://github.com/shipshapecode/starpod/blob/main/src/pages/sponsor.astro)
+[whiskey.fm's sponsor page](https://github.com/Skill-Issue-Studios-LLC/starpod/blob/main/src/pages/sponsor.astro)
 for a full reference implementation.
 
 ## Writing your own tests

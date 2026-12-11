@@ -259,7 +259,7 @@ Supported imports for custom pages: `starpod/layout`,
 standalone page's display heading, with an optional lede in its slot), and
 `starpod/rss` (feed data). Link custom pages from the nav via `links` in your
 config. See
-[whiskey.fm's sponsor page](https://github.com/shipshapecode/starpod/blob/main/src/pages/sponsor.astro)
+[whiskey.fm's sponsor page](https://github.com/Skill-Issue-Studios-LLC/starpod/blob/main/src/pages/sponsor.astro)
 for a full reference.
 
 ## Transcripts

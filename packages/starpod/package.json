@@ -5,7 +5,7 @@
   "description": "Turn an RSS feed into a full podcast website. An Astro integration.",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/shipshapecode/starpod.git",
+    "url": "git+https://github.com/Skill-Issue-Studios-LLC/starpod.git",
     "directory": "packages/starpod"
   },
   "license": "MIT",
