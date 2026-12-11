@@ -164,7 +164,7 @@ export function validateStarpodConfig(config: StarpodConfig): StarpodConfig {
       })
       .join('\n');
     throw new Error(
-      `[starpod] Invalid Starpod config:\n${problems}\n\nSee https://github.com/shipshapecode/starpod#configuration for the full reference.`
+      `[starpod] Invalid Starpod config:\n${problems}\n\nSee https://github.com/Skill-Issue-Studios-LLC/starpod#configuration for the full reference.`
     );
   }
   return result.output;
