@@ -29,7 +29,11 @@ const svgs = import.meta.glob('/src/img/sponsors/*.svg', {
               target="_blank"
             >
               <span class="ep-logo">
-                <Fragment set:html={svgs[`/src/img/sponsors/${sponsor.img}`]?.() ?? ''} />
+                {/^https?:\/\//.test(sponsor.img ?? '') ? (
+                  <img alt="" class="size-full object-contain" decoding="async" loading="lazy" src={sponsor.img} />
+                ) : (
+                  <Fragment set:html={svgs[`/src/img/sponsors/${sponsor.img}`]?.() ?? ''} />
+                )}
               </span>
               <span class="underline decoration-transparent underline-offset-4 transition-[text-decoration-color] duration-300 [a:hover_&]:decoration-current">
                 {sponsor.name}

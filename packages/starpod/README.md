@@ -315,6 +315,9 @@ own data (the scaffolder generates all of this — run
 `npx starpod new --database`). When disabled, episode pages simply render
 without the guests and sponsors sections.
 
+A sponsor's logo, its `img`, is an SVG filename inside `src/img/sponsors/`
+or the URL of an image.
+
 A sponsor links to its `url` on every episode it sponsored. To send one
 episode somewhere else, such as a per-episode tracking link, give that
 episode's entry its own `url` in `db/data/sponsors-per-episode.ts`:

@@ -30,9 +30,11 @@ const svgs = import.meta.glob('/src/img/sponsors/*.svg', {
           target="_blank"
         >
           <span class="ep-logo">
-            <Fragment
-              set:html={svgs[`/src/img/sponsors/${sponsor.img}`]?.() ?? ''}
-            />
+            {/^https?:\/\//.test(sponsor.img ?? '') ? (
+              <img alt="" class="size-full object-contain" decoding="async" loading="lazy" src={sponsor.img} />
+            ) : (
+              <Fragment set:html={svgs[`/src/img/sponsors/${sponsor.img}`]?.() ?? ''} />
+            )}
           </span>
           <span class="flex min-w-0 flex-1 flex-col gap-0.5">
             <span class="text-base leading-5 font-demibold text-ink">{sponsor.name}</span>
