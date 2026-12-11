@@ -299,9 +299,45 @@ episode's entry its own `url` in `db/data/sponsors-per-episode.ts`:
 'my-episode-slug': [{ id: 'acme', url: 'https://acme.com/?ep=42' }]
 ```
 
-Upgrading from a version before per-episode sponsor links: run
-`pnpm db:push` to add the `url` column to `SponsorForEpisode`, then
-`pnpm db:seed`.
+### Upgrading to per-episode sponsor links
+
+The scaffolder copied `db/seed.ts` and `db/data/` into your site, so
+upgrading `starpod` doesn't change them. Make these changes yourself:
+
+1. In `db/data/sponsors-per-episode.ts`, let an entry carry a `url`:
+
+   ```ts
+   } as Record<string, Array<{ id: string; url?: string }>>;
+   ```
+
+2. In `db/seed.ts`, store each entry's `url`, and update rows that already
+   exist instead of skipping them, so re-seeding fills in their URLs:
+
+   ```ts
+   sponsorsForEpisodesToInsert.push({
+     episodeSlug: episode.episodeSlug,
+     sponsorId: sponsor.id,
+     url: sponsor.url ?? null
+   });
+   ```
+
+   ```ts
+   await db
+     .insert(SponsorForEpisode)
+     .values(sponsorsForEpisodesToInsert)
+     .onConflictDoUpdate({
+       target: [SponsorForEpisode.episodeSlug, SponsorForEpisode.sponsorId],
+       set: { url: sql`excluded.url` }
+     });
+   ```
+
+   `sql` comes from `drizzle-orm`, which the seed already imports.
+
+3. Run `pnpm db:push` to add the `url` column to `SponsorForEpisode`. Do this
+   before you deploy the upgrade, or the build fails with
+   `no such column: SponsorForEpisode.url`.
+
+4. Run `pnpm db:seed`.
 
 ## Environment variables
 
