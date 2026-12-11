@@ -113,7 +113,7 @@ describe('searchWith', () => {
     return {
       data,
       search,
-      pagefind: { options: vi.fn(), init: vi.fn(), filters: vi.fn(), search }
+      pagefind: { options: vi.fn(), init: vi.fn(), search }
     };
   };
 
