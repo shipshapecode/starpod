@@ -3,6 +3,8 @@ declare module 'virtual:starpod/config' {
   export default config;
   /** Whether the guests/sponsors database was enabled via integration options. */
   export const database: boolean;
+  /** The cast file named by the `cast` option, parsed; null without one. */
+  export const castFile: import('./cast-file').CastFile | null;
   /** Whether the site builds with the Vercel adapter. */
   export const vercel: boolean;
 }

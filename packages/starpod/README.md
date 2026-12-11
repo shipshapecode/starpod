@@ -113,6 +113,8 @@ mini player when its stage scrolls away or the visitor navigates.
 starpod(starpodConfig, {
   // Per-episode guests and sponsors stored in Turso (see Database below).
   database: true,
+  // Or the same guests and sponsors from a JSON file (see Cast file below).
+  // cast: './cast.json',
   // Replace built-in components with your own.
   components: { Hosts: './src/components/MyHosts.astro' },
   // Stylesheets loaded after the built-in ones — set the theme's CSS
@@ -312,8 +314,11 @@ Optional, via [Turso](https://turso.tech) + Drizzle. Enable with
 `database: true`, set `ASTRO_DB_REMOTE_URL` and `ASTRO_DB_APP_TOKEN`, point
 drizzle-kit at `./node_modules/starpod/src/db/schema.ts`, and seed with your
 own data (the scaffolder generates all of this — run
-`npx starpod new --database`). When disabled, episode pages simply render
-without the guests and sponsors sections.
+`npx starpod new --database`). When disabled, episode pages show the people
+the feed's `<podcast:person>` tags name, and no sponsors.
+
+An episode that neither the database nor the feed names anyone on shows the
+show's `hosts` from `starpod.config.ts`.
 
 A sponsor's logo, its `img`, sits in a circle, so it must be square: an SVG,
 or a PNG if the sponsor has no SVG. Give a filename inside
@@ -329,6 +334,27 @@ episode's entry its own `url` in `db/data/sponsors-per-episode.ts`:
 ```ts
 'my-episode-slug': [{ id: 'acme', url: 'https://acme.com/?ep=42' }]
 ```
+
+### Cast file
+
+To keep guests and sponsors without a database, for example when another
+tool generates them, pass `cast: './cast.json'` (resolved from the project
+root). The file holds the same rows as the database's tables, with each
+episode keyed by its feed id, the `<guid>` or else the audio URL, so a
+retitled episode keeps its people:
+
+```json
+{
+  "people": [{ "id": "ada", "name": "Ada Host", "img": "https://example.com/ada.jpg" }],
+  "appearances": [{ "episode": "episode-guid-42", "personId": "ada", "isHost": true }],
+  "sponsors": [{ "id": "acme", "name": "Acme", "url": "https://acme.com", "img": null }],
+  "sponsorships": [{ "episode": "episode-guid-42", "sponsorId": "acme" }]
+}
+```
+
+The schema is `CastFileSchema` in `src/cast-file.ts`. A file that doesn't
+match it fails the build. With `cast` set, Starpod reads the file instead of
+the database. Feed tags still name people on episodes the file leaves out.
 
 ### Upgrading to per-episode sponsor links
 

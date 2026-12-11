@@ -1,15 +1,15 @@
 /**
  * Who is on each episode, for every page that shows people. Like
- * transcripts (a markdown file, else the feed's), people come from two
- * optional sources: the guests database where it lists the episode, else the
- * feed's `<podcast:person>` tags (src/lib/feed-media.ts). With neither,
- * nobody is named, and the pieces that show people leave themselves out.
+ * transcripts (a markdown file, else the feed's), people come from the first
+ * source that names the episode: the guests database, or the cast file in its
+ * place (src/cast-file.ts); else the feed's `<podcast:person>` tags
+ * (src/lib/feed-media.ts); else the show's hosts from the config.
  *
  * Server-only.
  */
 import type { ImageMetadata } from 'astro';
 import { eq } from 'drizzle-orm';
-import { database } from 'virtual:starpod/config';
+import config, { castFile, database } from 'virtual:starpod/config';
 
 // The face for someone without a photo, light or dark with the page.
 import avatar from '../assets/avatar.svg?url';
@@ -18,7 +18,8 @@ import { HostOrGuest, Person } from '../db/schema';
 import { dasherize } from '../utils/dasherize';
 import { matchEach, type CastPerson } from './cast';
 import { getLoadableImage } from './remote-image';
-import { getAllEpisodes } from './rss';
+import type { CastFile } from '../cast-file';
+import { getAllEpisodes, type Episode } from './rss';
 
 interface Records {
   bySlug: Map<string, Array<CastPerson>>;
@@ -65,6 +66,21 @@ async function fromDatabase(): Promise<Records> {
   }
 }
 
+/** The cast file's appearances on the episodes the feed has, keyed by slug. */
+function fromCastFile(file: CastFile, episodes: Array<Episode>): Records {
+  const slugOf = new Map(episodes.map((episode) => [episode.id, episode.episodeSlug]));
+  const personOf = new Map(file.people.map((person) => [person.id, person]));
+  const bySlug = new Map<string, Array<CastPerson>>();
+  for (const { episode, personId, isHost } of file.appearances) {
+    const slug = slugOf.get(episode);
+    const person = personOf.get(personId);
+    if (slug && person) {
+      bySlug.set(slug, [...(bySlug.get(slug) ?? []), { ...person, isHost }]);
+    }
+  }
+  return { bySlug, everyone: file.people };
+}
+
 let cast: Promise<Map<string, Array<CastPerson>>> | undefined;
 
 /**
@@ -75,14 +91,18 @@ let cast: Promise<Map<string, Array<CastPerson>>> | undefined;
  */
 export function peopleBySlug(): Promise<Map<string, Array<CastPerson>>> {
   cast ??= (async () => {
-    const [{ bySlug, everyone }, episodes] = await Promise.all([
-      fromDatabase(),
+    const [records, episodes] = await Promise.all([
+      castFile ? undefined : fromDatabase(),
       getAllEpisodes()
     ]);
+    const { bySlug, everyone } = records ?? fromCastFile(castFile!, episodes);
     const recordOf = matchEach(
-      episodes.flatMap(
-        (episode) => episode.people?.map((person) => person.name) ?? []
-      ),
+      [
+        ...episodes.flatMap(
+          (episode) => episode.people?.map((person) => person.name) ?? []
+        ),
+        ...config.hosts.map((host) => host.name)
+      ],
       everyone.map((person) => person.name)
     );
     const byName = new Map(everyone.map((person) => [person.name, person]));
@@ -102,6 +122,21 @@ export function peopleBySlug(): Promise<Map<string, Array<CastPerson>>> {
           };
         })
       );
+    }
+    // An episode with no people anywhere has the show's hosts.
+    const hosts = config.hosts.map((host) => {
+      const record = byName.get(recordOf.get(host.name) ?? '');
+      return {
+        id: record?.id ?? dasherize(host.name),
+        img: record?.img ?? host.img ?? null,
+        isHost: true,
+        name: record?.name ?? host.name
+      };
+    });
+    for (const episode of episodes) {
+      if (!bySlug.has(episode.episodeSlug) && hosts.length > 0) {
+        bySlug.set(episode.episodeSlug, hosts);
+      }
     }
     return bySlug;
   })();
