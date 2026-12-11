@@ -285,15 +285,17 @@ export function searchWords(text: string): string[] {
 /**
  * A query's terms, cleaned as Pagefind cleans a search: punctuation is
  * dropped rather than turned into a space ("next.js" → "nextjs", "c#" →
- * "c", "full-stack" → "fullstack"), symbols such as "+" are kept, and each
- * term is lowercased with its diacritics folded.
+ * "c", "full-stack" → "fullstack"), and each term is lowercased with its
+ * diacritics folded. Pagefind keeps symbols such as "+" and, finding no
+ * indexed word that starts "c++", falls back to "c"; no indexed word holds
+ * a symbol, so the symbols are dropped here too ("c++" → "c").
  */
 export function queryTerms(query: string): string[] {
   return query
     .replace(QUERY_PUNCTUATION, '')
     .toLowerCase()
     .split(WHITESPACE)
-    .map(foldDiacritics)
+    .map((term) => foldDiacritics(term).replace(NOT_WORD_CHARACTERS, ''))
     .filter(Boolean);
 }
 

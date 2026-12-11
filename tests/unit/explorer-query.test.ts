@@ -175,10 +175,11 @@ describe('explorer query', () => {
       'nextjs',
       'c',
       'fullstack',
-      'c++',
+      'c',
       'cafe'
     ]);
-    expect(queryTerms(' ... ')).toEqual([]);
+    expect(queryTerms(' ... ++ ')).toEqual([]);
+    expect(matchesWords('C++ memory management', 'C++')).toBe(true);
   });
 
   it('finds where each typed term starts a word', () => {
