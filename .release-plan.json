@@ -1,18 +1,26 @@
 {
   "solution": {
     "starpod": {
-      "impact": "patch",
-      "oldVersion": "2.0.0",
-      "newVersion": "2.0.1",
+      "impact": "minor",
+      "oldVersion": "2.0.1",
+      "newVersion": "2.1.0",
       "tagName": "latest",
       "constraints": [
         {
+          "impact": "minor",
+          "reason": "Appears in changelog section :rocket: Enhancement"
+        },
+        {
           "impact": "patch",
           "reason": "Appears in changelog section :bug: Bug Fix"
+        },
+        {
+          "impact": "patch",
+          "reason": "Appears in changelog section :house: Internal"
         }
       ],
       "pkgJSONPath": "./packages/starpod/package.json"
     }
   },
-  "description": "## Release (2026-12-07)\n\n* starpod 2.0.1 (patch)\n\n#### :bug: Bug Fix\n* `starpod`\n  * [#133](https://github.com/shipshapecode/starpod/pull/133) Let Vercel serve the widths Starpod's images ask for ([@RobbieTheWagner](https://github.com/RobbieTheWagner))\n\n#### Committers: 1\n- Robbie Wagner ([@RobbieTheWagner](https://github.com/RobbieTheWagner))\n"
+  "description": "## Release (2026-12-11)\n\n* starpod 2.1.0 (minor)\n\n#### :rocket: Enhancement\n* `starpod`\n  * [#138](https://github.com/Skill-Issue-Studios-LLC/starpod/pull/138) feat(search): show-notes search with Pagefind, word-start matching ([@RobbieTheWagner](https://github.com/RobbieTheWagner))\n  * [#137](https://github.com/Skill-Issue-Studios-LLC/starpod/pull/137) Let an episode link a sponsor through its own URL ([@RobbieTheWagner](https://github.com/RobbieTheWagner))\n\n#### :bug: Bug Fix\n* `starpod`\n  * [#135](https://github.com/Skill-Issue-Studios-LLC/starpod/pull/135) Fix /sitemap-index.xml 404 on Vercel ([@argyleink](https://github.com/argyleink))\n\n#### :house: Internal\n* `starpod`\n  * [#139](https://github.com/Skill-Issue-Studios-LLC/starpod/pull/139) Point links at the repo's new home ([@RobbieTheWagner](https://github.com/RobbieTheWagner))\n\n#### Committers: 2\n- Adam Argyle ([@argyleink](https://github.com/argyleink))\n- Robbie Wagner ([@RobbieTheWagner](https://github.com/RobbieTheWagner))\n"
 }
