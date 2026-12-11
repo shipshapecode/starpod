@@ -51,7 +51,9 @@ export const SponsorForEpisode = sqliteTable(
       .references(() => Episode.episodeSlug),
     sponsorId: text()
       .notNull()
-      .references(() => Sponsor.id)
+      .references(() => Sponsor.id),
+    /** This episode's link for the sponsor, in place of `Sponsor.url`. */
+    url: text()
   },
   (table) => [
     uniqueIndex('SponsorForEpisode_episodeSlug_sponsorId_idx').on(

@@ -66,7 +66,8 @@ async function seed() {
     for (const sponsor of sponsorsPerEpisode[episode.episodeSlug] ?? []) {
       sponsorsForEpisodesToInsert.push({
         episodeSlug: episode.episodeSlug,
-        sponsorId: sponsor.id
+        sponsorId: sponsor.id,
+        url: sponsor.url ?? null
       });
     }
   }
@@ -82,7 +83,10 @@ async function seed() {
     await db
       .insert(SponsorForEpisode)
       .values(sponsorsForEpisodesToInsert)
-      .onConflictDoNothing();
+      .onConflictDoUpdate({
+        target: [SponsorForEpisode.episodeSlug, SponsorForEpisode.sponsorId],
+        set: { url: sql`excluded.url` }
+      });
   }
 
   console.log('Seed complete!');

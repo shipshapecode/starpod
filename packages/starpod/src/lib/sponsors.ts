@@ -11,6 +11,7 @@ export interface EpisodeSponsor {
   id: string;
   img: string | null;
   name: string;
+  /** The episode's own link for the sponsor if it has one, else theirs. */
   url: string;
 }
 
@@ -42,7 +43,8 @@ export function episodeSponsors(): Promise<Sponsors> {
           id: Sponsor.id,
           img: Sponsor.img,
           name: Sponsor.name,
-          url: Sponsor.url
+          url: Sponsor.url,
+          episodeUrl: SponsorForEpisode.url
         })
         .from(SponsorForEpisode)
         .innerJoin(
@@ -57,8 +59,11 @@ export function episodeSponsors(): Promise<Sponsors> {
         .groupBy(SponsorForEpisode.sponsorId)
     ]);
     const bySlug = new Map<string, Array<EpisodeSponsor>>();
-    for (const { slug, ...sponsor } of rows) {
-      bySlug.set(slug, [...(bySlug.get(slug) ?? []), sponsor]);
+    for (const { slug, episodeUrl, ...sponsor } of rows) {
+      bySlug.set(slug, [
+        ...(bySlug.get(slug) ?? []),
+        { ...sponsor, url: episodeUrl ?? sponsor.url }
+      ]);
     }
     return {
       bySlug,

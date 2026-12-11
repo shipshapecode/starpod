@@ -122,6 +122,9 @@ export const sponsor = {
   url: 'https://example.com/acme'
 };
 
+/** The split episode's own link for the sponsor. */
+export const sponsorEpisodeUrl = 'https://example.com/acme?ep=split';
+
 const day = (date: string) => `${date}T12:00:00Z`;
 
 const MADE_UP =
