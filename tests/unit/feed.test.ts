@@ -49,4 +49,38 @@ describe('parseFeed', () => {
 
     expect(title.length).toBeLessThan(20_000);
   });
+
+  it('refuses a page that is not a feed', () => {
+    expect(() => parseFeed('<html><body>Bad gateway</body></html>')).toThrow(/no RSS/);
+  });
+
+  it('takes a feed with no episodes', () => {
+    expect(parseFeed(feed('')).items).toEqual([]);
+  });
+
+  it("prefers a Media RSS group's title and description", () => {
+    const [item] = parseFeed(
+      feed(
+        '<item><title>Plain</title><description>Plain notes</description><media:group><media:title>Group</media:title><media:description>Group notes</media:description></media:group></item>'
+      )
+    ).items;
+
+    expect([item.title, item.description]).toEqual(['Group', 'Group notes']);
+  });
+
+  it('falls back to the description when the summary is empty', () => {
+    const [item] = parseFeed(
+      feed('<item><summary type="text"></summary><description>Full notes</description></item>')
+    ).items;
+
+    expect(item.description).toBe('Full notes');
+  });
+
+  it('keeps show notes as text when they read as a number', () => {
+    const [item] = parseFeed(
+      feed('<item><content:encoded>&#49;</content:encoded><itunes:episode>7</itunes:episode></item>')
+    ).items;
+
+    expect([item.content_encoded, item.itunes_episode]).toEqual(['1', 7]);
+  });
 });

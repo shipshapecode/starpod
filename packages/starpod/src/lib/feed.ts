@@ -43,7 +43,12 @@ const ITEM_FIELDS = [
 
 export function parseFeed(xml: string) {
   const parsed = parser.parse(xml);
-  const channel = list(parsed.rss?.channel ?? parsed.feed)[0] ?? {};
+  const root = parsed.rss?.channel ?? parsed.feed;
+  // An error page served with a 200 is not a feed with no episodes.
+  if (root === undefined) {
+    throw new Error('[starpod] The feed has no RSS <channel> or Atom <feed>.');
+  }
+  const channel = list(root)[0] ?? {};
 
   return {
     title: channel.title ?? '',
@@ -52,9 +57,13 @@ export function parseFeed(xml: string) {
     image: channel.image?.url ?? channel['itunes:image']?.href ?? '',
     items: list(channel.item ?? channel.entry).map((item: Node) => {
       const date = item.pubDate ?? item.created;
+      const group = item['media:group'];
       return {
-        title: text(item.title),
-        description: text(item.summary) ?? item.description,
+        // A Media RSS group's title and description come first, as they
+        // did in rss-to-json.
+        title: text(group?.['media:title']) ?? text(item.title),
+        description:
+          text(group?.['media:description']) || item.summary?.$text || item.description,
         published: date ? Date.parse(date) : Date.now(),
         enclosures: [
           ...list(item.enclosure),
@@ -64,7 +73,8 @@ export function parseFeed(xml: string) {
         ...Object.fromEntries(
           ITEM_FIELDS.filter((field) => item[field]).map((field) => [
             field.replace(':', '_'),
-            item[field]
+            // Show notes are text even when they read as a number.
+            field === 'content:encoded' ? `${text(item[field])}` : item[field]
           ])
         )
       };

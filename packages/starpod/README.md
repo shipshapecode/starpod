@@ -71,15 +71,6 @@ export default defineConfig({
 });
 ```
 
-Finally, pin `fast-xml-parser` to the version the feed parser was built
-against (real-world feeds exceed newer versions' entity-expansion limit) —
-in `package.json`:
-
-```json
-"pnpm": { "overrides": { "fast-xml-parser": "4.5.4" } },
-"overrides": { "fast-xml-parser": "4.5.4" }
-```
-
 ## Configuration
 
 Every config field is documented in the
