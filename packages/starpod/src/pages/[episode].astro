@@ -110,7 +110,7 @@ const playerEpisode = toPlayable(episode, show);
 
 const canonicalURL = new URL(`/${episode.episodeSlug}`, Astro.url);
 
-// Its hosts and guests: the database's, else the feed's (src/lib/people.ts).
+// Its hosts and guests: the cast's, else the feed's (src/lib/people.ts).
 const castBySlug = await peopleBySlug();
 const hostsAndGuests = castBySlug.get(episode.episodeSlug) ?? [];
 

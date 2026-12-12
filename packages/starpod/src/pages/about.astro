@@ -38,7 +38,7 @@ const linksFor = (host: (typeof hosts)[number]) =>
   }>;
 
 // What each host has done on the show, wherever episodes name them (the
-// guests database or the feed: src/lib/people.ts): how many episodes, since
+// cast source or the feed: src/lib/people.ts): how many episodes, since
 // when, how many hours, and the two latest.
 const castBySlug = await peopleBySlug();
 const everyone = [

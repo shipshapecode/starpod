@@ -23,6 +23,10 @@ export default defineConfig({
       'virtual:starpod/config': fileURLToPath(
         new URL('./starpod.config.ts', import.meta.url)
       ),
+      // The cast source's loader, likewise: none, unless a test mocks it.
+      'virtual:starpod/cast': fileURLToPath(
+        new URL('./tests/unit/stubs/starpod-cast.ts', import.meta.url)
+      ),
       // Content collections exist only inside an Astro build; tests mock them.
       'astro:content': fileURLToPath(
         new URL('./tests/unit/stubs/astro-content.ts', import.meta.url)

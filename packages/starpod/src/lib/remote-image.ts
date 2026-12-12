@@ -1,5 +1,5 @@
 /**
- * Astro's getImage for artwork from the feed or the guests database. In a
+ * Astro's getImage for artwork from the feed or the cast source. In a
  * build, getImage only plans a remote image's transform: Astro fetches the
  * image later, and one it cannot load (a dead link, a page that isn't an
  * image) fails the whole build. So a remote image is read here first, once

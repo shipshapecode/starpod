@@ -1,6 +1,6 @@
 import type { TranscriptCue } from './cues';
 
-/** A person on an episode, as recorded in the guests/sponsors database. */
+/** A person on an episode, as the cast or the feed records them. */
 export interface CastPerson {
   id: string;
   img: string | null;

@@ -1,7 +1,7 @@
 /**
  * Everything the home page's explorer renders, gathered once at build time:
- * each episode's artwork at card sizes, its hosts and guests (the guests
- * database's or the feed's: src/lib/people.ts), and the menus' choices
+ * each episode's artwork at card sizes, its hosts and guests (the cast
+ * source's or the feed's: src/lib/people.ts), and the menus' choices
  * (years, people).
  *
  * Server-only.

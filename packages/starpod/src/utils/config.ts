@@ -1,6 +1,7 @@
 import {
   array,
-  boolean,
+  custom,
+  instance,
   minLength,
   nonEmpty,
   object,
@@ -10,10 +11,12 @@ import {
   record,
   safeParse,
   string,
+  union,
   url,
   type GenericSchema
 } from 'valibot';
 
+import type { CastSource, JsonValue } from '../cast';
 import { HeadSchema, type HeadEntry } from '../head';
 
 export type Host = {
@@ -79,8 +82,8 @@ export type OverridableComponent = (typeof OVERRIDABLE_COMPONENTS)[number];
 
 /**
  * Everything the `starpod()` integration takes, in one object: the show
- * (blurb through links), where its guests and sponsors come from (database,
- * cast), and the site (components, customCss, head).
+ * (blurb through links), where its guests and sponsors come from (cast),
+ * and the site (components, customCss, head).
  */
 export type StarpodConfig = {
   /**
@@ -116,18 +119,13 @@ export type StarpodConfig = {
    */
   links?: Array<NavLink>;
   /**
-   * Enable the Turso/Drizzle database for per-episode guests and sponsors.
-   * Requires `ASTRO_DB_REMOTE_URL` and `ASTRO_DB_APP_TOKEN`. When disabled
-   * (the default), episode pages simply render without the guests and
-   * sponsors sections.
+   * Where each episode's guests and sponsors come from: a cast source, e.g.
+   * `castFile('./cast.json')` from `starpod/cast`, or `tursoCast()` from
+   * `@starpod/turso`. Without one, episodes take their people from the
+   * feed's `<podcast:person>` tags, else the hosts above, and have no
+   * sponsors.
    */
-  database?: boolean;
-  /**
-   * A file of every episode's guests and sponsors (see `src/cast-file.ts`),
-   * for a site without the database, e.g. `'./cast.json'`. Read when the
-   * site builds; resolved from the project root.
-   */
-  cast?: string;
+  cast?: CastSource;
   /**
    * Replace built-in components with your own, e.g.
    * `{ Hosts: './src/components/MyHosts.astro' }`. Paths are resolved from
@@ -156,6 +154,15 @@ export type StarpodShow = Omit<
   StarpodConfig,
   'database' | 'cast' | 'components' | 'customCss' | 'head'
 >;
+
+const CAST_MESSAGE =
+  "cast must be a cast source: castFile('./cast.json') from 'starpod/cast', or tursoCast() from '@starpod/turso'";
+
+/** Options Starpod 3.0 removed, and what replaced them. */
+const REMOVED: Record<string, string> = {
+  database:
+    "database was removed in Starpod 3.0; for the Turso database, set cast: tursoCast() from '@starpod/turso'"
+};
 
 const urlField = (name: string) =>
   pipe(string(`${name} must be a string`), url(`${name} must be a valid URL`));
@@ -208,8 +215,21 @@ const StarpodConfigSchema: GenericSchema<StarpodConfig> = object({
   ),
   rssFeed: urlField('rssFeed'),
   links: optional(array(NavLinkSchema, 'links must be an array')),
-  database: optional(boolean('database must be true or false')),
-  cast: optional(string('cast must be the path to a cast file')),
+  cast: optional(
+    object(
+      {
+        name: string('cast.name must be a string'),
+        entrypoint: union(
+          [string(), instance(URL)],
+          'cast.entrypoint must be a module specifier or a URL'
+        ),
+        options: optional(
+          custom<JsonValue>(isJson, 'cast.options must be JSON (it is written into the build)')
+        )
+      },
+      CAST_MESSAGE
+    )
+  ),
   components: optional(
     record(
       picklist(
@@ -227,6 +247,24 @@ const StarpodConfigSchema: GenericSchema<StarpodConfig> = object({
   head: HeadSchema
 });
 
+/** Whether a value survives JSON.stringify unchanged. */
+function isJson(value: unknown): boolean {
+  if (value === null || ['string', 'boolean'].includes(typeof value)) {
+    return true;
+  }
+  if (typeof value === 'number') {
+    return Number.isFinite(value);
+  }
+  if (Array.isArray(value)) {
+    return value.every(isJson);
+  }
+  return (
+    typeof value === 'object' &&
+    Object.getPrototypeOf(value) === Object.prototype &&
+    Object.values(value as object).every(isJson)
+  );
+}
+
 /**
  * Validates a Starpod config, throwing a readable error listing every
  * problem. Runs both from `defineStarpodConfig` (so mistakes surface the
@@ -235,13 +273,17 @@ const StarpodConfigSchema: GenericSchema<StarpodConfig> = object({
  */
 export function validateStarpodConfig(config: StarpodConfig): StarpodConfig {
   const result = safeParse(StarpodConfigSchema, config);
-  if (!result.success) {
-    const problems = result.issues
-      .map((issue) => {
+  const removed = Object.keys(REMOVED).filter(
+    (key) => config && typeof config === 'object' && key in config
+  );
+  if (!result.success || removed.length) {
+    const problems = [
+      ...removed.map((key) => `  - ${key}: ${REMOVED[key]}`),
+      ...(result.issues ?? []).map((issue) => {
         const path = issue.path?.map((segment) => segment.key).join('.');
         return `  - ${path ? `${path}: ` : ''}${issue.message}`;
       })
-      .join('\n');
+    ].join('\n');
     throw new Error(
       `[starpod] Invalid Starpod config:\n${problems}\n\nSee https://github.com/Skill-Issue-Studios-LLC/starpod#configuration for the full reference.`
     );

@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { readdir, readFile, rm } from 'node:fs/promises';
 import { resolve as resolvePath } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,9 +14,7 @@ import { fontProviders } from 'astro/config';
 import * as pagefind from 'pagefind';
 import type { Plugin as VitePlugin } from 'vite';
 
-import { parse } from 'valibot';
-
-import { CastFileSchema, type CastFile } from './cast-file';
+import type { CastSource } from './cast';
 import { withTranscriptTimestamps } from './markdown-processor';
 import type { SearchRecord } from './pages/_starpod/search-records.json';
 import {
@@ -48,21 +45,33 @@ const COMPONENT_PATHS: Record<OverridableComponent, string> = {
   ShowArtwork: './components/ShowArtwork.astro'
 };
 
-/** The cast file, parsed; a malformed one fails the build rather than dropping people. */
-function readCastFile(rootDir: string, path: string | undefined): CastFile | null {
-  if (!path) {
-    return null;
+/**
+ * `virtual:starpod/cast`: the cast source's loader, run with its options, and
+ * its name for messages. Without a source the loader gives null, and people
+ * come from the feed and the configured hosts.
+ */
+function castModule(source: CastSource | undefined, root: URL): string {
+  if (!source) {
+    return ['export const name = null;', 'export default async () => null;'].join('\n');
   }
-  const file = resolvePath(rootDir, path);
-  try {
-    return parse(CastFileSchema, JSON.parse(readFileSync(file, 'utf8')));
-  } catch (error) {
-    throw new Error(`[starpod] The cast file ${file} could not be read.`, { cause: error });
-  }
+  const { entrypoint } = source;
+  const specifier =
+    entrypoint instanceof URL
+      ? fileURLToPath(entrypoint)
+      : entrypoint.startsWith('.')
+        ? fileURLToPath(new URL(entrypoint, root))
+        : entrypoint;
+  return [
+    `import load from ${JSON.stringify(specifier)};`,
+    `export const name = ${JSON.stringify(source.name)};`,
+    `export default () => load(${JSON.stringify(source.options ?? null)}, { root: new URL(${JSON.stringify(root.href)}) });`
+  ].join('\n');
 }
 
 const VIRTUAL_CONFIG_ID = 'virtual:starpod/config';
 const RESOLVED_VIRTUAL_CONFIG_ID = '\0' + VIRTUAL_CONFIG_ID;
+const VIRTUAL_CAST_ID = 'virtual:starpod/cast';
+const RESOLVED_VIRTUAL_CAST_ID = '\0' + VIRTUAL_CAST_ID;
 const VIRTUAL_USER_CSS_ID = 'virtual:starpod/user-css';
 const RESOLVED_VIRTUAL_USER_CSS_ID = '\0' + VIRTUAL_USER_CSS_ID;
 const VIRTUAL_COMPONENT_PREFIX = 'virtual:starpod/components/';
@@ -84,6 +93,9 @@ function starpodVitePlugin(
     resolveId(id) {
       if (id === VIRTUAL_CONFIG_ID) {
         return RESOLVED_VIRTUAL_CONFIG_ID;
+      }
+      if (id === VIRTUAL_CAST_ID) {
+        return RESOLVED_VIRTUAL_CAST_ID;
       }
       if (id === VIRTUAL_USER_CSS_ID) {
         return RESOLVED_VIRTUAL_USER_CSS_ID;
@@ -108,8 +120,7 @@ function starpodVitePlugin(
       if (id === RESOLVED_VIRTUAL_CONFIG_ID) {
         // The show's details; the options below are served on their own.
         const {
-          database,
-          cast,
+          cast: _cast,
           components: _components,
           customCss: _customCss,
           head,
@@ -117,11 +128,12 @@ function starpodVitePlugin(
         } = config;
         return [
           `export default ${JSON.stringify(show)};`,
-          `export const database = ${database === true};`,
-          `export const castFile = ${JSON.stringify(readCastFile(rootDir, cast))};`,
           `export const vercel = ${onVercel()};`,
           `export const head = ${JSON.stringify(head ?? [])};`
         ].join('\n');
+      }
+      if (id === RESOLVED_VIRTUAL_CAST_ID) {
+        return castModule(config.cast, root);
       }
       if (id === RESOLVED_VIRTUAL_USER_CSS_ID) {
         const imports = (config.customCss ?? []).map(
@@ -299,7 +311,7 @@ function secondArgumentMessage(options: unknown): string {
     options && typeof options === 'object' ? Object.keys(options) : [];
   const moved = names.length
     ? names.map((name) => `    ${name}: …,`).join('\n')
-    : '    database: true,\n    head: […],';
+    : '    cast: …,\n    head: […],';
   return `[starpod] starpod() takes one config object since Starpod 3.0; the second argument is gone.
 
 Move its options into the config, in starpod.config.ts or in the call:
