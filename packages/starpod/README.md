@@ -455,6 +455,11 @@ when it starts with `.`. Starpod checks the loader's result against
 unreachable store fails the build or gives an empty cast is up to the
 source.
 
+Each `episode` in the cast is tried as a feed id (the item's `<guid>`, else
+its audio URL), then as a slug. A source whose keys are always slugs, like
+`tursoCast()`, sets `keys: 'slug'`, so a feed id that happens to equal
+another episode's slug can't claim that episode's guests and sponsors.
+
 ## Environment variables
 
 | Variable | Used for |

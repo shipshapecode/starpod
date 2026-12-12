@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Cast } from 'starpod/cast';
+import type { Episode } from 'starpod/src/lib/rss';
 
 // Whatever the source, every page reads people and sponsors through
 // people.ts and sponsors.ts. A cast names an episode by its feed id (as a
@@ -42,6 +43,7 @@ vi.mock('virtual:starpod/config', () => ({
 
 vi.mock('virtual:starpod/cast', () => ({
   name: 'test',
+  keys: undefined,
   default: async () => cast
 }));
 
@@ -73,6 +75,7 @@ vi.mock('starpod/src/lib/rss', () => ({
 
 const { peopleBySlug } = await import('starpod/src/lib/people');
 const { episodeSponsors } = await import('starpod/src/lib/sponsors');
+const { slugFinder } = await import('starpod/src/lib/cast-source');
 
 describe('a cast source', () => {
   it('names an episode it lists, and the feed’s tags give way to it', async () => {
@@ -148,6 +151,7 @@ describe('a cast source that returns something else', () => {
     vi.resetModules();
     vi.doMock('virtual:starpod/cast', () => ({
       name: 'broken',
+      keys: undefined,
       default: async () => ({ ...cast, people: [{ id: 'x', name: 'X' }] })
     }));
     const { getCast } = await import('starpod/src/lib/cast-source');
@@ -163,6 +167,7 @@ describe('a cast naming one episode by feed id and by slug', () => {
     vi.resetModules();
     vi.doMock('virtual:starpod/cast', () => ({
       name: 'twice',
+      keys: undefined,
       default: async (): Promise<Cast> => ({
         ...cast,
         appearances: [
@@ -207,6 +212,7 @@ describe('a cast source that returns null', () => {
     vi.resetModules();
     vi.doMock('virtual:starpod/cast', () => ({
       name: 'empty-handed',
+      keys: undefined,
       default: async () => null
     }));
     const { getCast } = await import('starpod/src/lib/cast-source');
@@ -232,5 +238,20 @@ describe('no cast source', () => {
       'adam-argyle'
     ]);
     expect((await episodeSponsors()).bySlug.size).toBe(0);
+  });
+});
+
+describe('slugFinder', () => {
+  const episodes = [
+    { id: 'two', episodeSlug: 'one' },
+    { id: 'guid-2', episodeSlug: 'two' }
+  ] as Array<Episode>;
+
+  it('tries a key as a feed id first', () => {
+    expect(slugFinder(episodes, false)('two')).toBe('one');
+  });
+
+  it("reads every key as a slug for a source that says so, so a feed id can't claim another episode's rows", () => {
+    expect(slugFinder(episodes, true)('two')).toBe('two');
   });
 });

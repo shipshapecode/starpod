@@ -13,6 +13,7 @@ export function castModule(source: CastSource | undefined, root: URL): string {
   if (!source) {
     return [
       'export const name = null;',
+      'export const keys = undefined;',
       'export default async () => null;'
     ].join('\n');
   }
@@ -29,6 +30,7 @@ export function castModule(source: CastSource | undefined, root: URL): string {
   return [
     `import load from ${JSON.stringify(specifier)};`,
     `export const name = ${JSON.stringify(source.name)};`,
+    `export const keys = ${source.keys === undefined ? 'undefined' : JSON.stringify(source.keys)};`,
     `export default () => load(${options}, { root: new URL(${JSON.stringify(root.href)}) });`
   ].join('\n');
 }

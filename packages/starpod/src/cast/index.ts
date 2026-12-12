@@ -38,6 +38,12 @@ export interface CastSource {
   entrypoint: string | URL;
   /** Passed to the loader; JSON, since it is written into the build. */
   options?: JsonValue;
+  /**
+   * What the cast's `episode` values are. By default each is tried as a
+   * feed id, then as a slug; `'slug'` says they are always slugs, so a feed
+   * id that happens to equal another episode's slug can't claim its rows.
+   */
+  keys?: 'slug';
 }
 
 /**

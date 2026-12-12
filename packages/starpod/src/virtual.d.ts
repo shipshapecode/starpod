@@ -11,6 +11,8 @@ declare module 'virtual:starpod/config' {
 declare module 'virtual:starpod/cast' {
   /** The cast source's name, for messages; null without one. */
   export const name: string | null;
+  /** 'slug' when the source's episode keys are always slugs. */
+  export const keys: 'slug' | undefined;
   /** Runs the cast source's loader; null without a source. Unchecked. */
   const loadCast: () => Promise<unknown>;
   export default loadCast;

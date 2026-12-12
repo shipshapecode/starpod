@@ -10,6 +10,8 @@ import type { CastSource } from 'starpod/cast';
 export function tursoCast(): CastSource {
   return {
     name: 'turso',
-    entrypoint: new URL('./cast.ts', import.meta.url)
+    entrypoint: new URL('./cast.ts', import.meta.url),
+    // The tables key episodes by slug.
+    keys: 'slug'
   };
 }

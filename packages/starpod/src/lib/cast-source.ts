@@ -3,7 +3,7 @@
  * people.ts and sponsors.ts. Server-only.
  */
 import { safeParse } from 'valibot';
-import loadCast, { name } from 'virtual:starpod/cast';
+import loadCast, { keys, name } from 'virtual:starpod/cast';
 
 import { CastSchema, type Cast } from '../cast';
 import type { Episode } from './rss';
@@ -46,11 +46,12 @@ export function getCast(): Promise<Cast> {
 
 /**
  * The slug of the episode a cast's `episode` names: by feed id first, then
- * by slug; undefined for an episode the feed doesn't have.
+ * by slug, or by slug alone for a source whose keys are slugs; undefined
+ * for an episode the feed doesn't have.
  */
-export function slugFinder(episodes: Array<Episode>) {
+export function slugFinder(episodes: Array<Episode>, onlySlugs = keys === 'slug') {
   const byId = new Map(
-    episodes.map((episode) => [episode.id, episode.episodeSlug])
+    onlySlugs ? [] : episodes.map((episode) => [episode.id, episode.episodeSlug])
   );
   const slugs = new Set(episodes.map((episode) => episode.episodeSlug));
   return (episode: string) =>
