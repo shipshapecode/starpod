@@ -1,0 +1,73 @@
+/**
+ * A podcast feed's XML as plain objects: the show, and each item with the
+ * fields Starpod reads, named as `rss-to-json` named them (`itunes:episode`
+ * is `itunes_episode`). Nothing is validated here; src/lib/rss.ts does that.
+ */
+import { XMLParser, type ProcessEntitiesOptions } from 'fast-xml-parser';
+
+// Expansion limits count only the entities a feed declares in its own
+// DOCTYPE, which is where an entity bomb comes from. fast-xml-parser counts
+// every reference by default, and real feeds exceed that: their show notes
+// are HTML written as thousands of `&lt;` and `&amp;`.
+const processEntities: ProcessEntitiesOptions & { appliesTo: 'external' } = {
+  appliesTo: 'external'
+};
+
+const parser = new XMLParser({
+  attributeNamePrefix: '',
+  // Numeric references (`&#8217;`) as well as named ones, each once.
+  htmlEntities: true,
+  ignoreAttributes: false,
+  processEntities,
+  textNodeName: '$text'
+});
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- parsed XML has any shape
+type Node = any;
+
+const list = (value: Node): Array<Node> =>
+  value === undefined ? [] : Array.isArray(value) ? value : [value];
+
+/** An element's text, whether or not it has attributes. */
+const text = (value: Node) => value?.$text ?? value;
+
+const ITEM_FIELDS = [
+  'content:encoded',
+  'podcast:transcript',
+  'itunes:summary',
+  'itunes:duration',
+  'itunes:episode',
+  'itunes:episodeType',
+  'itunes:image'
+];
+
+export function parseFeed(xml: string) {
+  const parsed = parser.parse(xml);
+  const channel = list(parsed.rss?.channel ?? parsed.feed)[0] ?? {};
+
+  return {
+    title: channel.title ?? '',
+    description: channel.description ?? '',
+    link: channel.link?.href ?? channel.link,
+    image: channel.image?.url ?? channel['itunes:image']?.href ?? '',
+    items: list(channel.item ?? channel.entry).map((item: Node) => {
+      const date = item.pubDate ?? item.created;
+      return {
+        title: text(item.title),
+        description: text(item.summary) ?? item.description,
+        published: date ? Date.parse(date) : Date.now(),
+        enclosures: [
+          ...list(item.enclosure),
+          ...list(item['media:thumbnail']),
+          ...list(item['media:content'])
+        ],
+        ...Object.fromEntries(
+          ITEM_FIELDS.filter((field) => item[field]).map((field) => [
+            field.replace(':', '_'),
+            item[field]
+          ])
+        )
+      };
+    })
+  };
+}

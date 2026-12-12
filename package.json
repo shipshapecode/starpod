@@ -32,7 +32,6 @@
     "astro": "7.4.14",
     "drizzle-orm": "^0.45.2",
     "html-to-text": "^9.0.5",
-    "rss-to-json": "^2.1.1",
     "starpod": "workspace:*",
     "valibot": "^1.4.1"
   },
@@ -75,9 +74,6 @@
       "@vercel/speed-insights",
       "esbuild",
       "sharp"
-    ],
-    "overrides": {
-      "fast-xml-parser": "4.5.4"
-    }
+    ]
   }
 }

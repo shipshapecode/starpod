@@ -17,7 +17,6 @@
  */
 
 import { htmlToText } from 'html-to-text';
-import parseFeed from 'rss-to-json';
 import { array, number, object, optional, parse, string } from 'valibot';
 
 import {
@@ -26,6 +25,7 @@ import {
 } from '@bryanguffey/astro-standard-site';
 
 import starpodConfig from '../starpod.config';
+import { parseFeed } from 'starpod/src/lib/feed';
 import { dasherize } from 'starpod/src/utils/dasherize';
 
 const BACKFILL = process.argv.includes('--backfill');
@@ -96,8 +96,11 @@ async function main() {
   );
 
   // Fetch episodes from RSS
-  // @ts-expect-error rss-to-json types don't match runtime API
-  const feed = await parseFeed.parse(starpodConfig.rssFeed);
+  const response = await fetch(starpodConfig.rssFeed);
+  if (!response.ok) {
+    throw new Error(`Fetching ${starpodConfig.rssFeed} failed: ${response.status}`);
+  }
+  const feed = parseFeed(await response.text());
   const { items } = parse(FeedSchema, feed);
 
   const episodes = items.filter(

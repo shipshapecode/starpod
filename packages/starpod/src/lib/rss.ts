@@ -1,5 +1,4 @@
 import { htmlToText } from 'html-to-text';
-import parseFeed from 'rss-to-json';
 import {
   array,
   fallback,
@@ -14,6 +13,7 @@ import {
 } from 'valibot';
 
 import { decodeEntities } from './entities';
+import { parseFeed } from './feed';
 import {
   extractGuids,
   extractPeopleByGuid,
@@ -25,20 +25,6 @@ import { optimizeImage } from './optimize-episode-image';
 import type { StarpodConfig } from '../utils/config';
 import { dasherize } from '../utils/dasherize';
 import { truncate } from '../utils/truncate';
-
-// rss-to-json is CJS with `__esModule: true` and both `exports.parse` and
-// `exports.default` pointing at the same function, so what the default import
-// yields depends on whether the bundler externalized it. Normalize both
-// shapes to the parse function.
-type ParseFeedFn = (
-  url: string,
-  config: { adapter: (config: unknown) => Promise<unknown> }
-) => Promise<unknown>;
-const parseFeedModule: unknown = parseFeed;
-const parseRssFeed: ParseFeedFn =
-  typeof parseFeedModule === 'function'
-    ? (parseFeedModule as ParseFeedFn)
-    : (parseFeedModule as { parse: ParseFeedFn }).parse;
 
 // Shares one load among every caller in the process, concurrent ones
 // included. A failed load is forgotten so the next call tries again.
@@ -83,20 +69,8 @@ const fetchFeedXml = once(async (url: string) => {
   }
 });
 
-// rss-to-json only takes a URL and fetches it with axios; an axios adapter
-// hands it the shared feed text instead.
-function parseFeedXml(url: string) {
-  return parseRssFeed(url, {
-    adapter: async (config) => ({
-      data: await fetchFeedXml(url),
-      status: 200,
-      statusText: 'OK',
-      headers: {},
-      config,
-      request: {}
-    })
-  });
-}
+// The feed parsed once, from the shared feed text.
+const readFeed = once(async (url: string) => parseFeed(await fetchFeedXml(url)));
 
 // Inside Astro (dev, build, vitest) the config comes from the integration's
 // virtual module. Standalone scripts (e.g. `db/seed.ts` under tsx) have no
@@ -186,14 +160,14 @@ function toSeconds(duration: number | string): number {
   return Number.isFinite(seconds) ? seconds : 0;
 }
 
-// fast-xml-parser, under rss-to-json, turns all-digit text into a number.
+// fast-xml-parser turns all-digit text into a number.
 const Text = pipe(
   union([string(), number()]),
   transform((text) => `${text}`)
 );
 
 export const getShowInfo = once(async (config?: StarpodConfig) => {
-  const showInfo = (await parseFeedXml(await resolveRssFeed(config))) as Show;
+  const showInfo = (await readFeed(await resolveRssFeed(config))) as Show;
   showInfo.image = (await optimizeImage(showInfo.image, {
     height: 640,
     width: 640
@@ -234,10 +208,7 @@ export const getAllEpisodes = once(async (config?: StarpodConfig) => {
   });
 
   const feedUrl = await resolveRssFeed(config);
-  const [feed, xml] = await Promise.all([
-    parseFeedXml(feedUrl),
-    fetchFeedXml(feedUrl)
-  ]);
+  const [feed, xml] = await Promise.all([readFeed(feedUrl), fetchFeedXml(feedUrl)]);
   const videos = extractVideosByGuid(xml);
   const people = extractPeopleByGuid(xml);
   const guids = extractGuids(xml);

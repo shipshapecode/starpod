@@ -1,8 +1,9 @@
 /**
  * Video and people discovery for feed items.
  *
- * `rss-to-json` drops nested Podcasting 2.0 elements such as
- * `<podcast:alternateEnclosure>`, so the raw feed XML is scanned here instead.
+ * The parsed feed (src/lib/feed.ts) keeps only the fields src/lib/rss.ts
+ * reads, so nested Podcasting 2.0 elements such as
+ * `<podcast:alternateEnclosure>` are scanned from the raw feed XML here.
  * An item's video is its first alternate enclosure whose type is video or an
  * HLS playlist; the `<podcast:source uri>` inside it is the stream URL. Its
  * people are its `<podcast:person>` tags: a name, and a role, photo and link
@@ -71,8 +72,8 @@ function* itemsOf(
 }
 
 /**
- * Each item's guid, in feed order. `rss-to-json` keeps a guid only when its
- * tag has attributes, and makes a numeric one a number.
+ * Each item's guid, in feed order, as the text it is in the feed (the parser
+ * would make a numeric one a number).
  */
 export function extractGuids(xml: string): Array<string | undefined> {
   return Array.from(itemsOf(xml), ([guid]) => guid);
