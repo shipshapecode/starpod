@@ -657,9 +657,12 @@ In `drizzle.config.ts`, point `schema` at it:
 +  schema: './node_modules/@starpod/turso/src/schema.ts',
 ```
 
-The tables and the environment variables (`ASTRO_DB_REMOTE_URL`,
-`ASTRO_DB_APP_TOKEN`) are unchanged, so there is nothing to push or
-re-seed. If your seed doesn't write `SponsorForEpisode.url`, see
+The environment variables (`ASTRO_DB_REMOTE_URL`, `ASTRO_DB_APP_TOKEN`)
+are unchanged. Run `pnpm db:push` once: a database created before
+`SponsorForEpisode.url` existed gets the column, and any other database is
+left as it is. Without the column, `tursoCast()` can't read the database,
+so it logs a warning and the site builds without its guests and sponsors.
+If your seed doesn't write `SponsorForEpisode.url` either, see
 [Per-episode sponsor links](../turso/README.md#per-episode-sponsor-links).
 
 ### 4. Cast-file sites: use `castFile()`
