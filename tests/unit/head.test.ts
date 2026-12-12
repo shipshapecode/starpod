@@ -58,4 +58,35 @@ describe('the head option', () => {
 
     expect(validateHead(head)).toEqual(head);
   });
+
+  it('matches attribute names and values whatever their case, and each rel', () => {
+    expect(() =>
+      validateHead([
+        { tag: 'meta', attrs: { NAME: 'description', content: 'Mine' } },
+        { tag: 'link', attrs: { rel: ' canonical ', href: 'https://x.test' } },
+        { tag: 'link', attrs: { REL: 'alternate Canonical', href: 'https://x.test' } }
+      ])
+    ).toThrow(
+      [
+        'head.0: Starpod writes <meta name="description">',
+        'head.1: Starpod writes <link rel="canonical">',
+        'head.2: Starpod writes <link rel="canonical">'
+      ]
+        .map((line) => `  - ${line} itself, from your show's details`)
+        .join('\n')
+    );
+  });
+
+  it('reports a malformed entry and a repeated tag together', () => {
+    expect(() =>
+      validateHead([
+        { tag: 'title' },
+        { tag: 'meta', attrs: { name: 'description', content: 'Mine' } }
+      ])
+    ).toThrow(/head\.0\.tag: a head tag is one of[^\n]*\n  - head\.1: Starpod writes <meta name="description">/);
+  });
+
+  it('says so when head is not a list', () => {
+    expect(() => validateHead({ tag: 'meta' })).toThrow(/head: must be an array of tags/);
+  });
 });
