@@ -27,7 +27,10 @@ const loadTursoCast: CastLoader = async () => {
   }
   try {
     const db = createDb(url, authToken);
-    const [people, appearances, sponsors, sponsorships] = await Promise.all([
+    // One batch is one transaction, so every table is read from the same
+    // snapshot: a build overlapping a seed never sees an appearance or a
+    // sponsorship without its person or sponsor.
+    const [people, appearances, sponsors, sponsorships] = await db.batch([
       db
         .select({ id: Person.id, name: Person.name, img: Person.img })
         .from(Person),

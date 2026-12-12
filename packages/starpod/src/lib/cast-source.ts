@@ -19,15 +19,15 @@ let cast: Promise<Cast> | undefined;
 
 /**
  * The cast source's cast, checked; empty without a source. Loaded once. A
- * source that returns something other than a cast fails the build.
+ * source that returns something other than a cast, null included, fails the
+ * build.
  */
 export function getCast(): Promise<Cast> {
   cast ??= (async () => {
-    const loaded = await loadCast();
-    if (loaded === null) {
+    if (name === null) {
       return EMPTY;
     }
-    const result = safeParse(CastSchema, loaded);
+    const result = safeParse(CastSchema, await loadCast());
     if (!result.success) {
       const problems = result.issues
         .map((issue) => {

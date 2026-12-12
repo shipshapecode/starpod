@@ -14,7 +14,7 @@ import { fontProviders } from 'astro/config';
 import * as pagefind from 'pagefind';
 import type { Plugin as VitePlugin } from 'vite';
 
-import type { CastSource } from './cast';
+import { castModule } from './cast/module';
 import { withTranscriptTimestamps } from './markdown-processor';
 import type { SearchRecord } from './pages/_starpod/search-records.json';
 import {
@@ -44,29 +44,6 @@ const COMPONENT_PATHS: Record<OverridableComponent, string> = {
   Platforms: './components/Platforms.astro',
   ShowArtwork: './components/ShowArtwork.astro'
 };
-
-/**
- * `virtual:starpod/cast`: the cast source's loader, run with its options, and
- * its name for messages. Without a source the loader gives null, and people
- * come from the feed and the configured hosts.
- */
-function castModule(source: CastSource | undefined, root: URL): string {
-  if (!source) {
-    return ['export const name = null;', 'export default async () => null;'].join('\n');
-  }
-  const { entrypoint } = source;
-  const specifier =
-    entrypoint instanceof URL
-      ? fileURLToPath(entrypoint)
-      : entrypoint.startsWith('.')
-        ? fileURLToPath(new URL(entrypoint, root))
-        : entrypoint;
-  return [
-    `import load from ${JSON.stringify(specifier)};`,
-    `export const name = ${JSON.stringify(source.name)};`,
-    `export default () => load(${JSON.stringify(source.options ?? null)}, { root: new URL(${JSON.stringify(root.href)}) });`
-  ].join('\n');
-}
 
 const VIRTUAL_CONFIG_ID = 'virtual:starpod/config';
 const RESOLVED_VIRTUAL_CONFIG_ID = '\0' + VIRTUAL_CONFIG_ID;

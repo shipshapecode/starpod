@@ -45,6 +45,13 @@ describe('castFile()', () => {
     expect(await loadCastFile({ path: './cast.json' }, { root })).toEqual(cast);
   });
 
+  it('reads a path as a file path, keeping `#` and `?` in the name', async () => {
+    const root = project({ 'cast #1?.json': JSON.stringify(cast) });
+    expect(await loadCastFile({ path: './cast #1?.json' }, { root })).toEqual(
+      cast
+    );
+  });
+
   it('fails the build on a malformed file, naming it', async () => {
     const root = project({
       'cast.json': JSON.stringify({ ...cast, sponsors: [{ id: 'acme' }] })

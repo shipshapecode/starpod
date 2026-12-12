@@ -3,6 +3,7 @@
  * malformed file fails the build rather than dropping everyone's people.
  */
 import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { parse } from 'valibot';
@@ -13,7 +14,8 @@ const loadCastFile: CastLoader<{ path: string }> = async (
   { path },
   { root }
 ) => {
-  const file = fileURLToPath(new URL(path, root));
+  // A file path, not a URL: `#` and `?` are part of the name.
+  const file = resolve(fileURLToPath(root), path);
   try {
     return parse(CastSchema, JSON.parse(await readFile(file, 'utf8')));
   } catch (error) {

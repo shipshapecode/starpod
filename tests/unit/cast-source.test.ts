@@ -158,6 +158,65 @@ describe('a cast source that returns something else', () => {
   });
 });
 
+describe('a cast naming one episode by feed id and by slug', () => {
+  it('lists each person and sponsor on it once, with the first own link in cast order', async () => {
+    vi.resetModules();
+    vi.doMock('virtual:starpod/cast', () => ({
+      name: 'twice',
+      default: async (): Promise<Cast> => ({
+        ...cast,
+        appearances: [
+          { episode: 'guid-1', personId: 'jane', isHost: false },
+          { episode: 'one', personId: 'jane', isHost: true },
+          { episode: 'one', personId: 'robbie', isHost: true }
+        ],
+        sponsorships: [
+          { episode: 'guid-1', sponsorId: 'acme' },
+          { episode: 'one', sponsorId: 'acme', url: 'https://acme.test/?ep=1' },
+          { episode: 'guid-1', sponsorId: 'acme', url: 'https://acme.test/x' },
+          { episode: 'two', sponsorId: 'bolt', url: 'https://bolt.test/?ep=2' },
+          { episode: 'guid-2', sponsorId: 'bolt', url: 'https://bolt.test/x' }
+        ]
+      })
+    }));
+    const { peopleBySlug } = await import('starpod/src/lib/people');
+    const { episodeSponsors } = await import('starpod/src/lib/sponsors');
+    expect((await peopleBySlug()).get('one')).toEqual([
+      { id: 'jane', name: 'Jane Guest', img: null, isHost: false },
+      { id: 'robbie', name: 'Robbie Wagner', img: 'robbie.jpg', isHost: true }
+    ]);
+    const { bySlug, presented } = await episodeSponsors();
+    expect(bySlug.get('one')).toEqual([
+      { id: 'acme', name: 'Acme', url: 'https://acme.test/?ep=1', img: null }
+    ]);
+    expect(bySlug.get('two')?.map(({ url }) => url)).toEqual([
+      'https://bolt.test/?ep=2'
+    ]);
+    expect(presented).toEqual(
+      new Map([
+        ['acme', 1],
+        ['bolt', 1]
+      ])
+    );
+    vi.doUnmock('virtual:starpod/cast');
+  });
+});
+
+describe('a cast source that returns null', () => {
+  it('fails the build rather than building without a cast', async () => {
+    vi.resetModules();
+    vi.doMock('virtual:starpod/cast', () => ({
+      name: 'empty-handed',
+      default: async () => null
+    }));
+    const { getCast } = await import('starpod/src/lib/cast-source');
+    await expect(getCast()).rejects.toThrow(
+      /The empty-handed cast source returned a malformed cast/
+    );
+    vi.doUnmock('virtual:starpod/cast');
+  });
+});
+
 describe('no cast source', () => {
   it('leaves people to the feed and the hosts, and gives no sponsors', async () => {
     vi.resetModules();

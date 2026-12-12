@@ -33,10 +33,15 @@ export function peopleBySlug(): Promise<Map<string, Array<CastPerson>>> {
     const slugOf = slugFinder(episodes);
     const personOf = new Map(everyone.map((person) => [person.id, person]));
     const bySlug = new Map<string, Array<CastPerson>>();
+    // One episode may be named by its feed id and its slug both; a person
+    // appears on it once, as the first appearance in the cast has them.
+    const seen = new Set<string>();
     for (const { episode, personId, isHost } of cast.appearances) {
       const slug = slugOf(episode);
       const person = personOf.get(personId);
-      if (slug && person) {
+      const key = `${slug}\0${personId}`;
+      if (slug && person && !seen.has(key)) {
+        seen.add(key);
         bySlug.set(slug, [...(bySlug.get(slug) ?? []), { ...person, isHost }]);
       }
     }
