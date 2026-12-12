@@ -103,4 +103,10 @@ describe('the head option', () => {
 
     expect(validateHead(head)).toEqual(head);
   });
+
+  it('counts a false attribute, which Astro writes as "false"', () => {
+    expect(() =>
+      validateHead([{ tag: 'meta', attrs: { name: 'robots', content: 'noindex', charset: false } }])
+    ).toThrow('  - head.0: Starpod writes <meta charset> itself');
+  });
 });

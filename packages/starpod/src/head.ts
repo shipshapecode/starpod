@@ -46,11 +46,10 @@ const OWN_LINK_RELS = new Set(['apple-touch-icon', 'canonical', 'icon', 'manifes
  * writes itself.
  */
 function conflict({ tag, attrs = {} }: HeadEntry): string | undefined {
-  // Only the attributes that reach the page: Astro leaves out undefined and
-  // false ones.
-  const written = Object.entries(attrs).filter(
-    ([, value]) => value !== undefined && value !== false
-  );
+  // Only the attributes that reach the page. Astro always leaves out an
+  // undefined one; `false` it leaves out only on boolean attributes such as
+  // `defer`, and writes as "false" on others, so those count.
+  const written = Object.entries(attrs).filter(([, value]) => value !== undefined);
   const names = written.map(([name]) => name.toLowerCase());
   const twice = names.find((name, index) => names.indexOf(name) !== index);
   if (twice) {

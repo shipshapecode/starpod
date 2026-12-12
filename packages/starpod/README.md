@@ -144,7 +144,8 @@ social cards itself, so `head` can't add a second one: `title` and `base`
 aren't accepted, and neither is a `meta` for the description, viewport,
 charset, theme colour, `og:*` or `twitter:*`, or a `link` with `rel` of
 `canonical`, `icon`, `apple-touch-icon`, `manifest` or `sitemap`. Each is
-refused with the entry it came from. A script in `head` runs on the first page someone loads, not on
+refused with the entry it came from. Anything else in `head` is written as
+given, so keep each tag's attributes to one spelling. A script in `head` runs on the first page someone loads, not on
 each page they move to: to run on every page, listen for Astro's
 `astro:page-load` event.
 
