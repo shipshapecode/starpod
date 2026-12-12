@@ -556,6 +556,33 @@ test.describe('desktop rail', () => {
     ).toBe(true);
   });
 
+  // The fixture's config gives Ada a WebP in src/img/people and Grace a
+  // URL on the art host: each shows their own photo, not the avatar.
+  test("shows each host's photo, from a file or a URL", async ({ page }) => {
+    const photos = (images: ReturnType<Page['locator']>) =>
+      images.evaluateAll((imgs) =>
+        (imgs as Array<HTMLImageElement>).map((img) => ({
+          src: img.currentSrc,
+          loaded: img.complete && img.naturalWidth > 0
+        }))
+      );
+    const expected = [
+      { src: expect.stringMatching(/ada-host/), loaded: true },
+      { src: expect.stringMatching(/grace-host/), loaded: true }
+    ];
+
+    await page.goto('/');
+    const rail = page.locator('.rail-hosts .rail-host img');
+    await expect(rail).toHaveCount(2);
+    await expect.poll(() => photos(rail)).toEqual(expected);
+
+    await page.goto('/about');
+    const posters = page.locator('.ab-host-photo img');
+    await expect(posters).toHaveCount(2);
+    await posters.last().scrollIntoViewIfNeeded();
+    await expect.poll(() => photos(posters)).toEqual(expected);
+  });
+
   test('keeps its groups whole whatever the components render', async ({
     page
   }) => {

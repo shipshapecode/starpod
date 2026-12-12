@@ -79,12 +79,44 @@ describe('defineStarpodConfig', () => {
     expect(message).toMatch(/at least one host/);
   });
 
-  it('rejects hosts missing an img with a helpful message', () => {
-    expect(() =>
-      validateStarpodConfig({
-        ...validConfig,
-        hosts: [{ name: 'X', bio: '', img: '' }]
-      })
-    ).toThrow(/src\/img\/people/);
+  describe('a host img', () => {
+    const withImg = (img?: string) => ({
+      ...validConfig,
+      hosts: [{ name: 'X', bio: '', ...(img === undefined ? {} : { img }) }]
+    });
+
+    it('is optional: the default avatar covers a missing photo', () => {
+      expect(() => validateStarpodConfig(withImg())).not.toThrow();
+    });
+
+    it.each([
+      'x.jpg',
+      'x.jpeg',
+      'x.png',
+      'x.webp',
+      'robbie.the.wagner.jpg',
+      'https://example.public.blob.vercel-storage.com/hosts/x.png',
+      'http://example.com/photo?id=7'
+    ])('accepts %s', (img) => {
+      expect(() => validateStarpodConfig(withImg(img))).not.toThrow();
+    });
+
+    it.each([
+      ['an empty string', ''],
+      ['a path with folders', 'people/x.jpg'],
+      ['a relative path', './x.jpg'],
+      ['a site path', '/src/img/people/x.jpg'],
+      ['a Windows path', 'people\\x.jpg'],
+      ['an unsupported extension', 'x.gif'],
+      ['an uppercase extension the folder glob would miss', 'x.JPG'],
+      ['no extension', 'x'],
+      ['a hidden file', '.jpg'],
+      ['another scheme', 'ftp://example.com/x.jpg'],
+      ['a broken URL', 'https://']
+    ])('rejects %s with a helpful message', (_, img) => {
+      expect(() => validateStarpodConfig(withImg(img))).toThrow(
+        /hosts\.0\.img: host img must be an http\(s\) URL or the filename of a \.jpeg, \.jpg, \.png or \.webp file in your site's src\/img\/people\//
+      );
+    });
   });
 });

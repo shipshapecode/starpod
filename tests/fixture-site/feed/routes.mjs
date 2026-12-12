@@ -32,6 +32,7 @@ const TYPES = {
   '.mp3': 'audio/mpeg',
   '.png': 'image/png',
   '.srt': 'application/x-subrip',
+  '.svg': 'image/svg+xml',
   '.ts': 'video/mp2t',
   '.vtt': 'text/vtt',
   '.webp': 'image/webp',

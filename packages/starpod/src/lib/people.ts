@@ -17,7 +17,7 @@ import { createDb } from '../db';
 import { HostOrGuest, Person } from '../db/schema';
 import { dasherize } from '../utils/dasherize';
 import { matchEach, type CastPerson } from './cast';
-import { getLoadableImage } from './remote-image';
+import { getLoadableImage, remoteSize, type RemoteSize } from './remote-image';
 import type { CastFile } from '../cast-file';
 import { getAllEpisodes, type Episode } from './rss';
 
@@ -144,13 +144,32 @@ export function peopleBySlug(): Promise<Map<string, Array<CastPerson>>> {
 }
 
 const photos = import.meta.glob<{ default: ImageMetadata }>(
-  '/src/img/people/*.{jpeg,jpg,png}'
+  '/src/img/people/*.{jpeg,jpg,png,webp}'
 );
+
+/**
+ * A person's photo, for Astro's images: the file in the site's
+ * src/img/people, or a URL Astro can load, with its size. Undefined, for the
+ * avatar, when there is no photo, no such file, or a URL that doesn't load.
+ */
+export async function photoOf(
+  img: string | null | undefined
+): Promise<ImageMetadata | (RemoteSize & { src: string; remote: true }) | undefined> {
+  if (!img) {
+    return undefined;
+  }
+  if (/^https?:\/\//i.test(img)) {
+    const size = await remoteSize(img);
+    return size && { ...size, src: img, remote: true };
+  }
+  return (await photos[`/src/img/people/${img}`]?.())?.default;
+}
+
 const faces = new Map<string, Promise<string>>();
 
 /**
  * A person's face, square at `size`: their photo (a file in src/img/people,
- * or the feed's image URL), else the avatar.
+ * or an image URL, as WebP; an SVG URL as it is), else the avatar.
  */
 export function faceOf(
   img: string | null | undefined,
@@ -161,13 +180,14 @@ export function faceOf(
     faces.set(
       key,
       (async () => {
-        const src = !img
-          ? undefined
-          : /^https?:\/\//i.test(img)
-            ? img
-            : (await photos[`/src/img/people/${img}`]?.())?.default;
+        const photo = await photoOf(img);
+        const src = photo && 'remote' in photo ? photo.src : photo;
         if (!src) {
           return avatar;
+        }
+        // An SVG scales itself, and Astro's image service can't convert it.
+        if (photo && 'remote' in photo && photo.format === 'svg') {
+          return photo.src;
         }
         try {
           return (

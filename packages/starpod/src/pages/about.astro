@@ -1,5 +1,4 @@
 ---
-import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
 
 import Layout from '../layouts/Layout.astro';
@@ -9,7 +8,8 @@ import Tiles from '../components/episode/Tiles.astro';
 import { ArrowOutIcon, GithubIcon, LinkIcon, XIcon } from '../components/icons';
 import { matchNames } from '../lib/cast';
 import { optimizeImage } from '../lib/optimize-episode-image';
-import { peopleBySlug } from '../lib/people';
+import { peopleBySlug, photoOf } from '../lib/people';
+import { fitWidth } from '../lib/remote-image';
 import { getAllEpisodes, getShowInfo, type Episode } from '../lib/rss';
 import starpodConfig from 'virtual:starpod/config';
 import LargePlatforms from 'virtual:starpod/components/LargePlatforms';
@@ -17,15 +17,6 @@ import LargePlatforms from 'virtual:starpod/components/LargePlatforms';
 import avatar from '../assets/avatar.svg?url';
 
 const { hosts } = starpodConfig;
-const images = import.meta.glob<{ default: ImageMetadata }>(
-  '/src/img/people/*.{jpeg,jpg,png}'
-);
-
-// Fall back to the packaged avatar, which follows light and dark, when the
-// site has not provided a photo in src/img/people yet.
-const hostImage = async (img: string) =>
-  (await images[`/src/img/people/${img}`]?.())?.default;
-
 const linksFor = (host: (typeof hosts)[number]) =>
   [
     host.twitter && { href: host.twitter, label: 'Twitter', Icon: XIcon },
@@ -90,7 +81,9 @@ const posters = await Promise.all(
     return {
       ...host,
       id: person?.id,
-      photo: await hostImage(host.img),
+      // A file in src/img/people or a URL; else the packaged avatar, which
+      // follows light and dark.
+      photo: await photoOf(host.img),
       voice: index < 2 ? index : undefined,
       count: theirs.length,
       stats: theirs.length
@@ -124,6 +117,19 @@ const together =
           .map(tile)
       )
     : [];
+
+const hostPhotoWidths = [320, 640, 960];
+const hostPhotoSizes =
+  '(min-width: 1380px) 380px, (min-width: 1030px) 36vw, (min-width: 710px) 46vw, 94vw';
+// A photo from a URL at most 960 wide, as a file's is, and never enlarged.
+const remotePhoto = (photo: { src: string; width: number; height: number }) => {
+  const size = fitWidth(photo, 960);
+  return {
+    src: photo.src,
+    ...size,
+    widths: [...hostPhotoWidths.filter((each) => each < size.width), size.width]
+  };
+};
 
 // The photo's lower third fades into the poster's ground (.ab-host-photo's
 // ::after); a hairline sits just inside it, above the picture.
@@ -172,14 +178,32 @@ const voiceName: Record<number, string> = {
                 data-props-for="img-color"
                 data-props-to=".ab-host"
               >
-                {host.photo ? (
+                {host.photo &&
+                'remote' in host.photo &&
+                host.photo.format === 'svg' ? (
+                  // An SVG scales itself, and Astro's image service can't
+                  // convert it: it is used as it is.
+                  <img
+                    alt=""
+                    class={hostPhoto}
+                    src={host.photo.src}
+                    {...fitWidth(host.photo, 960)}
+                  />
+                ) : host.photo && 'remote' in host.photo ? (
                   <Image
                     alt=""
                     class={hostPhoto}
-                    sizes="(min-width: 1380px) 380px, (min-width: 1030px) 36vw, (min-width: 710px) 46vw, 94vw"
+                    sizes={hostPhotoSizes}
+                    {...remotePhoto(host.photo)}
+                  />
+                ) : host.photo ? (
+                  <Image
+                    alt=""
+                    class={hostPhoto}
+                    sizes={hostPhotoSizes}
                     src={host.photo}
                     width={960}
-                    widths={[320, 640, 960]}
+                    widths={hostPhotoWidths}
                   />
                 ) : (
                   <img

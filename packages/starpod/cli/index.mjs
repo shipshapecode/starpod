@@ -196,7 +196,8 @@ export default defineStarpodConfig({
     {
       name: 'Your Name',
       bio: 'A short bio.',
-      // Drop a photo into src/img/people/ and reference its filename here.
+      // Drop a photo into src/img/people/ and reference its filename here,
+      // or give its URL. Leave img out to show the default avatar.
       img: 'your-name.jpg'
     }
   ],

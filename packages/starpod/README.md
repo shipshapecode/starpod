@@ -41,7 +41,7 @@ export default defineStarpodConfig({
     {
       name: 'Your Name',
       bio: 'A short bio.',
-      // A filename inside your site's src/img/people/
+      // Optional: a filename inside your site's src/img/people/, or a URL
       img: 'your-name.jpg'
     }
   ],
@@ -79,8 +79,9 @@ validates your config and lists every problem with its field path.
 
 - `blurb` — one-line tagline
 - `description` — a few sentences about the show
-- `hosts` — name, bio, image filename (from `src/img/people/`), and social
-  links per host
+- `hosts` — name, bio, optional photo, and social links per host. `img` is
+  an `http(s)` URL or the filename of a `.jpeg`, `.jpg`, `.png` or `.webp`
+  file in `src/img/people/`; leave it out for the default avatar
 - `platforms` — links to Apple Podcasts, Spotify, Overcast, Pocket Casts,
   and YouTube
 - `rssFeed` — the feed your episodes are read from at build time
