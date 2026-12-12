@@ -31,16 +31,6 @@ const list = (value: Node): Array<Node> =>
 /** An element's text, whether or not it has attributes. */
 const text = (value: Node) => value?.$text ?? value;
 
-const ITEM_FIELDS = [
-  'content:encoded',
-  'podcast:transcript',
-  'itunes:summary',
-  'itunes:duration',
-  'itunes:episode',
-  'itunes:episodeType',
-  'itunes:image'
-];
-
 export function parseFeed(xml: string) {
   const parsed = parser.parse(xml);
   const root = parsed.rss?.channel ?? parsed.feed;
@@ -58,25 +48,33 @@ export function parseFeed(xml: string) {
     items: list(channel.item ?? channel.entry).map((item: Node) => {
       const date = item.pubDate ?? item.created;
       const group = item['media:group'];
+      // A field rss-to-json kept only when it was there and not empty.
+      const field = (name: string): Node => item[name] || undefined;
+      const notes = field('content:encoded');
       return {
         // A Media RSS group's title and description come first, as they
-        // did in rss-to-json.
+        // did in rss-to-json; then a summary with attributes, the
+        // description, and last a plain summary.
         title: text(group?.['media:title']) ?? text(item.title),
         description:
-          text(group?.['media:description']) || item.summary?.$text || item.description,
+          text(group?.['media:description']) ||
+          item.summary?.$text ||
+          item.description ||
+          text(item.summary),
         published: date ? Date.parse(date) : Date.now(),
         enclosures: [
           ...list(item.enclosure),
           ...list(item['media:thumbnail']),
           ...list(item['media:content'])
         ],
-        ...Object.fromEntries(
-          ITEM_FIELDS.filter((field) => item[field]).map((field) => [
-            field.replace(':', '_'),
-            // Show notes are text even when they read as a number.
-            field === 'content:encoded' ? `${text(item[field])}` : item[field]
-          ])
-        )
+        // Show notes are text even when they read as a number.
+        content_encoded: notes === undefined ? undefined : `${text(notes)}`,
+        podcast_transcript: field('podcast:transcript'),
+        itunes_summary: field('itunes:summary'),
+        itunes_duration: field('itunes:duration'),
+        itunes_episode: field('itunes:episode'),
+        itunes_episodeType: field('itunes:episodeType'),
+        itunes_image: field('itunes:image')
       };
     })
   };

@@ -76,6 +76,12 @@ describe('parseFeed', () => {
     expect(item.description).toBe('Full notes');
   });
 
+  it('takes a plain summary when there is no description', () => {
+    const [item] = parseFeed(feed('<item><summary>Notes</summary></item>')).items;
+
+    expect(item.description).toBe('Notes');
+  });
+
   it('keeps show notes as text when they read as a number', () => {
     const [item] = parseFeed(
       feed('<item><content:encoded>&#49;</content:encoded><itunes:episode>7</itunes:episode></item>')
