@@ -18,9 +18,12 @@ const sizes = new Map<string, Promise<RemoteSize | undefined>>();
 
 export type RemoteSize = { width: number; height: number; format: string };
 
+const positive = (n: number) => Number.isFinite(n) && n > 0;
+
 /**
  * A remote image's size and format (`svg`, `png`, ...), read once per URL;
- * undefined when Astro cannot load it.
+ * undefined when Astro cannot load it or it has no area (an SVG can say
+ * `width="0"`).
  */
 export function remoteSize(src: string): Promise<RemoteSize | undefined> {
   if (!sizes.has(src)) {
@@ -28,7 +31,10 @@ export function remoteSize(src: string): Promise<RemoteSize | undefined> {
       src,
       Promise.race([
         inferRemoteSize(src).then(
-          ({ width, height, format }) => ({ width, height, format }),
+          ({ width, height, format }) =>
+            positive(width) && positive(height)
+              ? { width, height, format }
+              : undefined,
           () => undefined
         ),
         new Promise<undefined>((resolve) =>

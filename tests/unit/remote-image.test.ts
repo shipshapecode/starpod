@@ -17,6 +17,11 @@ const SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40"/></svg>';
 
 const ROUTES: Record<string, () => Response> = {
+  'https://art.example/flat.svg': () =>
+    new Response(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="0" height="40" viewBox="0 0 40 40"/>',
+      { headers: { 'content-type': 'image/svg+xml' } }
+    ),
   'https://art.example/face.svg': () =>
     new Response(SVG, { headers: { 'content-type': 'image/svg+xml' } }),
   'https://art.example/ep.png': () =>
@@ -144,6 +149,15 @@ describe('a face from a URL', () => {
       'https://art.example/face.svg'
     );
     expect(getImage).not.toHaveBeenCalled();
+  });
+
+  it('has no size, like a missing image, when it is 0 wide', async () => {
+    const { remoteSize } = await import('starpod/src/lib/remote-image');
+    expect(await remoteSize('https://art.example/flat.svg')).toBeUndefined();
+    expect(await remoteSize('https://art.example/face.svg')).toMatchObject({
+      width: 40,
+      height: 40
+    });
   });
 });
 
