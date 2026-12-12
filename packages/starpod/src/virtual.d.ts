@@ -1,5 +1,6 @@
 declare module 'virtual:starpod/config' {
-  const config: import('./utils/config').StarpodConfig;
+  /** The show's details; the site options are the named exports below. */
+  const config: import('./utils/config').StarpodShow;
   export default config;
   /** Whether the guests/sponsors database was enabled via integration options. */
   export const database: boolean;

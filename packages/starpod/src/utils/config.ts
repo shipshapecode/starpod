@@ -148,6 +148,15 @@ export type StarpodConfig = {
   head?: Array<HeadEntry>;
 };
 
+/**
+ * The show's own details: what `virtual:starpod/config` exports by default.
+ * The integration serves the site options as named exports instead.
+ */
+export type StarpodShow = Omit<
+  StarpodConfig,
+  'database' | 'cast' | 'components' | 'customCss' | 'head'
+>;
+
 const urlField = (name: string) =>
   pipe(string(`${name} must be a string`), url(`${name} must be a valid URL`));
 
@@ -207,7 +216,9 @@ const StarpodConfigSchema: GenericSchema<StarpodConfig> = object({
         OVERRIDABLE_COMPONENTS,
         `components can replace: ${OVERRIDABLE_COMPONENTS.join(', ')}`
       ),
-      string('a component override must be the path to a component')
+      // A value may be undefined, so `{ Hosts: enabled ? './x.astro' : undefined }`
+      // keeps the built-in component.
+      optional(string('a component override must be the path to a component'))
     )
   ),
   customCss: optional(

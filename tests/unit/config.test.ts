@@ -107,6 +107,15 @@ describe('defineStarpodConfig', () => {
     });
   });
 
+  it('keeps the built-in component for an override left undefined', () => {
+    const enabled = false;
+    const config = validateStarpodConfig({
+      ...validConfig,
+      components: { Hosts: enabled ? './src/components/MyHosts.astro' : undefined }
+    });
+    expect(config.components).toEqual({ Hosts: undefined });
+  });
+
   it('names the path of a bad option', () => {
     let message = '';
     try {
