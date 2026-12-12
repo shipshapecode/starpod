@@ -46,6 +46,12 @@ function scaffold(name: string, ...flags: Array<string>) {
 }
 
 describe('starpod new', () => {
+  it('keeps a local database and its .env out of git', () => {
+    const { read } = scaffold('ignored', '--database');
+    const ignored = read('.gitignore').split('\n');
+    expect(ignored).toEqual(expect.arrayContaining(['.env', '*.db', '*.db-journal', '*.db-shm', '*.db-wal']));
+  });
+
   it('depends on the starpod that created the site', () => {
     const { pkg } = scaffold('plain');
     expect(pkg.dependencies.starpod).toBe(`^${version}`);
