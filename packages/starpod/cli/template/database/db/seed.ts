@@ -2,14 +2,14 @@ import 'dotenv/config';
 
 import { sql } from 'drizzle-orm';
 
-import { createDb } from 'starpod/db';
+import { createDb } from '@starpod/turso/db';
 import {
   Episode,
   HostOrGuest,
   Person,
   Sponsor,
   SponsorForEpisode
-} from 'starpod/db/schema';
+} from '@starpod/turso/schema';
 import { getAllEpisodes } from 'starpod/src/lib/rss';
 
 import starpodConfig from '../starpod.config';

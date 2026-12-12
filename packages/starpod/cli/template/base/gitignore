@@ -16,5 +16,11 @@ pnpm-debug.log*
 .env
 .env.production
 
+# a local database (file:local.db) and its journal files
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+
 # macOS
 .DS_Store
