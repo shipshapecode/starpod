@@ -20,7 +20,9 @@ pnpm dev
 
 The scaffolder asks for your show's name, RSS feed and host, and generates a
 ready-to-deploy project. It deploys to any Node host by default; pass
-`--adapter vercel` for Vercel (see Deploying).
+`--adapter vercel` for Vercel (see Deploying). Pass `--database` to keep
+guests and sponsors in a Turso database, through `@starpod/turso` (see
+Guests and sponsors).
 
 ## Existing Astro project
 

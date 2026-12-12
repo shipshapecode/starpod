@@ -1,8 +1,8 @@
 import { defineConfig } from 'drizzle-kit';
 
 export default defineConfig({
-  // The schema ships with the starpod package.
-  schema: './node_modules/starpod/src/db/schema.ts',
+  // The tables ship with @starpod/turso.
+  schema: './node_modules/@starpod/turso/src/schema.ts',
   out: './drizzle',
   dialect: 'turso',
   dbCredentials: {

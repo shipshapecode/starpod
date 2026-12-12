@@ -191,19 +191,26 @@ jobs:
           path: playwright-report/
           retention-days: 30
 
-  # Builds a freshly scaffolded consumer project against the local package,
-  # once per adapter the scaffold writes. This exercises the
-  # installed-from-npm code path (JSX transform for node_modules sources, CJS
-  # interop, bundled assets, dependency pins) that the workspace build cannot
-  # see.
+  # Builds a freshly scaffolded consumer project against the local packages,
+  # once per adapter the scaffold writes and once with the guests & sponsors
+  # database. This exercises the installed-from-npm code path (JSX transform
+  # for node_modules sources, CJS interop, bundled assets, dependency pins)
+  # that the workspace build cannot see.
   scaffold:
-    name: scaffold (${{ matrix.adapter }})
+    name: scaffold (${{ matrix.adapter }}${{ matrix.database && ', database' || '' }})
     timeout-minutes: 20
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        adapter: [node, vercel]
+        include:
+          - adapter: node
+          - adapter: vercel
+          - adapter: node
+            database: true
+    env:
+      # Only the database variant's cast reads it.
+      ASTRO_DB_REMOTE_URL: file:/tmp/scaffold-smoke/local.db
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -213,10 +220,10 @@ jobs:
       # The fixture feed's answers (tests/fixture-site/feed/msw.mjs) need msw.
       - name: Install the fixture site's dependencies
         run: pnpm install --filter starpod-fixture-site
-      - name: Scaffold a project against the local package
+      - name: Scaffold a project against the local packages
         run: |
-          node packages/starpod/cli/index.mjs new /tmp/scaffold-smoke --yes --adapter ${{ matrix.adapter }} --name "Scaffold Smoke" --rss "https://feed.fixture.example/show.xml"
-          node -e "const fs=require('fs');const f='/tmp/scaffold-smoke/package.json';const p=JSON.parse(fs.readFileSync(f));p.dependencies.starpod='file:'+process.env.GITHUB_WORKSPACE+'/packages/starpod';fs.writeFileSync(f,JSON.stringify(p,null,2))"
+          node packages/starpod/cli/index.mjs new /tmp/scaffold-smoke --yes --adapter ${{ matrix.adapter }} ${{ matrix.database && '--database' || '' }} --name "Scaffold Smoke" --rss "https://feed.fixture.example/show.xml"
+          node -e "const fs=require('fs');const f='/tmp/scaffold-smoke/package.json';const p=JSON.parse(fs.readFileSync(f));const w=process.env.GITHUB_WORKSPACE+'/packages/';p.dependencies.starpod='file:'+w+'starpod';if(p.dependencies['@starpod/turso'])p.dependencies['@starpod/turso']='file:'+w+'turso';fs.writeFileSync(f,JSON.stringify(p,null,2))"
       - name: Install the scaffolded project
         working-directory: /tmp/scaffold-smoke
         run: pnpm install
@@ -228,13 +235,38 @@ jobs:
           path: /tmp/scaffold-smoke/node_modules/.astro
           key: scaffold-astro-assets-${{ github.run_id }}
           restore-keys: scaffold-astro-assets-
+      # One guest on one of the fixture show's episodes, so the build can
+      # show the cast came from the database.
+      - name: Seed a local database
+        if: matrix.database
+        working-directory: /tmp/scaffold-smoke
+        run: |
+          echo "export default [{ id: 'ada-guest', name: 'Ada Guest', img: null }];" > db/data/people.ts
+          echo "export default { 'colour-bars-and-other-quiet-pictures': [{ id: 'ada-guest' }] } as Record<string, Array<{ id: string; isHost?: boolean }>>;" > db/data/people-per-episode.ts
+          pnpm exec drizzle-kit push
+          NODE_OPTIONS="--import $GITHUB_WORKSPACE/tests/fixture-site/feed/msw.mjs" pnpm db:seed
+      - name: Type-check the scaffolded project
+        working-directory: /tmp/scaffold-smoke
+        run: pnpm exec astro check
+        env:
+          ASTRO_TELEMETRY_DISABLED: 1
       # Its feed is the fixture show's, answered in the build by MSW, so the
       # build needs no network beyond package installs and fonts.
       - name: Build the scaffolded project
         working-directory: /tmp/scaffold-smoke
-        run: NODE_OPTIONS="--import $GITHUB_WORKSPACE/tests/fixture-site/feed/msw.mjs" pnpm exec astro build
+        shell: bash
+        run: NODE_OPTIONS="--import $GITHUB_WORKSPACE/tests/fixture-site/feed/msw.mjs" pnpm exec astro build 2>&1 | tee build.log
         env:
           ASTRO_TELEMETRY_DISABLED: 1
+      - name: Verify the cast came from the database
+        if: matrix.database
+        working-directory: /tmp/scaffold-smoke
+        run: |
+          if grep -q '\[starpod\].*Turso' build.log; then
+            echo "::error::the build could not read the Turso cast"
+            exit 1
+          fi
+          grep -q 'Ada Guest' dist/client/colour-bars-and-other-quiet-pictures/index.html
       - name: Verify the Vercel output
         if: matrix.adapter == 'vercel'
         run: |

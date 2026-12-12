@@ -13,6 +13,7 @@ import {
   cpSync,
   existsSync,
   mkdirSync,
+  readFileSync,
   readdirSync,
   renameSync,
   writeFileSync
@@ -24,6 +25,20 @@ import { fileURLToPath } from 'node:url';
 
 const TEMPLATE_DIR = fileURLToPath(new URL('./template', import.meta.url));
 
+/**
+ * A new site depends on the starpod that created it, so the config shape the
+ * scaffold writes is the one the site installs.
+ */
+const STARPOD_VERSION = JSON.parse(
+  readFileSync(new URL('../package.json', import.meta.url), 'utf8')
+).version;
+
+/**
+ * @starpod/turso versions on its own, so this package can't read its version.
+ * Its 1.x line is the one for Starpod 3; move this when it takes a major.
+ */
+const TURSO_RANGE = '^1.0.0';
+
 const HELP = `starpod — podcast websites from an RSS feed
 
 Usage:
@@ -33,7 +48,7 @@ Options:
   --name "My Show"   Podcast name
   --rss <url>        RSS feed URL
   --adapter <name>   Where you deploy: node (default, any Node host) or vercel
-  --database         Enable the guests & sponsors database (Turso)
+  --database         Keep guests & sponsors in a Turso database (@starpod/turso)
   --yes              Skip prompts, accept defaults
 `;
 
@@ -133,7 +148,7 @@ async function collectAnswers() {
     ? true
     : skipPrompts
       ? false
-      : (await ask('Enable the guests & sponsors database (Turso)?', 'no'))
+      : (await ask('Keep guests & sponsors in a Turso database?', 'no'))
           .toLowerCase()
           .startsWith('y');
 
@@ -163,14 +178,17 @@ function generatePackageJson({ name, adapter, database }) {
     dependencies: {
       '@astrojs/preact': '^6.1.6',
       [adapterPackage]: adapterVersion,
+      ...(database && { '@starpod/turso': TURSO_RANGE }),
       astro: '^7.4.14',
       preact: '^10.29.2',
-      starpod: '^0.1.0'
+      starpod: `^${STARPOD_VERSION}`
     },
     devDependencies: {
       '@astrojs/check': '^0.9.12',
       sharp: '^0.34.5',
       typescript: '^5.9.3',
+      // db/seed.ts imports drizzle-orm's sql; @starpod/turso brings the
+      // database client and schema.
       ...(database && {
         dotenv: '^17.4.2',
         'drizzle-kit': '^0.31.10',
@@ -186,7 +204,7 @@ function generatePackageJson({ name, adapter, database }) {
 }
 
 function generateStarpodConfig({ name, rssFeed, database }) {
-  return `import { defineStarpodConfig } from 'starpod/config';
+  return `${database ? "import { tursoCast } from '@starpod/turso';\n" : ''}import { defineStarpodConfig } from 'starpod/config';
 
 export default defineStarpodConfig({
   blurb: 'A short one-line tagline for ${name}.',
@@ -217,13 +235,17 @@ export default defineStarpodConfig({
   // ],
 ${
   database
-    ? `  // Per-episode guests and sponsors from Turso. Requires
+    ? `  // Each episode's guests and sponsors, from the Turso database. Set
   // ASTRO_DB_REMOTE_URL and ASTRO_DB_APP_TOKEN (see .env.example).
-  database: true`
+  cast: tursoCast()`
     : `  // Options you can enable later:
-  // database: true, // per-episode guests/sponsors via Turso + Drizzle
+  // Each episode's guests and sponsors, from a JSON file (import castFile
+  // from 'starpod/cast') or a Turso database (tursoCast from @starpod/turso).
+  // Without one, episodes show the people their feed names, else the hosts.
+  // cast: castFile('./cast.json'),
   // components: { Hosts: './src/components/MyHosts.astro' },
-  // customCss: ['./src/styles/theme.css']`
+  // customCss: ['./src/styles/theme.css'],
+  // head: [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex' } }]`
 }
 });
 `;
@@ -279,7 +301,7 @@ async function main() {
   if (answers.database) {
     console.log('\nDatabase setup:');
     console.log('  1. Create a Turso database and copy .env.example to .env');
-    console.log('  2. pnpm db:push   (create the schema)');
+    console.log('  2. pnpm db:push   (create the tables)');
     console.log('  3. Edit db/data/*.ts, then pnpm db:seed');
   }
   console.log('');

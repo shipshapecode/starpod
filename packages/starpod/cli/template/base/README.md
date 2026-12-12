@@ -45,9 +45,13 @@ build.
 
 Add options to the config object in `starpod.config.ts`:
 
-- `database: true` — per-episode guests and sponsors stored in
-  [Turso](https://turso.tech) (see `.env.example`). When off, those sections
-  simply don't render.
+- `cast` — where each episode's guests and sponsors come from:
+  `castFile('./cast.json')` from `starpod/cast` for a JSON file, or
+  `tursoCast()` from [`@starpod/turso`](https://github.com/Skill-Issue-Studios-LLC/starpod/tree/main/packages/turso)
+  for a [Turso](https://turso.tech) database (see `.env.example`). Without
+  one, episodes show the people their feed's `<podcast:person>` tags name,
+  else the hosts, and no sponsors. See Guests and sponsors in the Starpod
+  README for the file's shape.
 - `components: { Hosts: './src/components/MyHosts.astro' }` — replace built-in
   components with your own. Overridable: Breadcrumbs, EpisodeList, Hosts,
   InfoCard, LargePlatforms, NotFoundContent, Platforms, ShowArtwork.
@@ -56,6 +60,8 @@ Add options to the config object in `starpod.config.ts`:
   `--font-ui`, `--r-card`, `--text-sm` and the rest) to restyle the site;
   the built-in CSS and the Tailwind utilities both read them. See Theming in
   the Starpod README for the full list.
+- `head: [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex' } }]`
+  — extra tags for every page's `<head>`, after Starpod's own.
 
 ## Custom pages
 
