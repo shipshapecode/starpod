@@ -1,26 +1,22 @@
 {
   "solution": {
     "starpod": {
-      "impact": "minor",
-      "oldVersion": "2.0.1",
-      "newVersion": "2.1.0",
+      "impact": "major",
+      "oldVersion": "2.1.0",
+      "newVersion": "3.0.0",
       "tagName": "latest",
       "constraints": [
         {
+          "impact": "major",
+          "reason": "Appears in changelog section :boom: Breaking Change"
+        },
+        {
           "impact": "minor",
           "reason": "Appears in changelog section :rocket: Enhancement"
-        },
-        {
-          "impact": "patch",
-          "reason": "Appears in changelog section :bug: Bug Fix"
-        },
-        {
-          "impact": "patch",
-          "reason": "Appears in changelog section :house: Internal"
         }
       ],
       "pkgJSONPath": "./packages/starpod/package.json"
     }
   },
-  "description": "## Release (2026-12-11)\n\n* starpod 2.1.0 (minor)\n\n#### :rocket: Enhancement\n* `starpod`\n  * [#138](https://github.com/Skill-Issue-Studios-LLC/starpod/pull/138) feat(search): show-notes search with Pagefind, word-start matching ([@RobbieTheWagner](https://github.com/RobbieTheWagner))\n  * [#137](https://github.com/Skill-Issue-Studios-LLC/starpod/pull/137) Let an episode link a sponsor through its own URL ([@RobbieTheWagner](https://github.com/RobbieTheWagner))\n\n#### :bug: Bug Fix\n* `starpod`\n  * [#135](https://github.com/Skill-Issue-Studios-LLC/starpod/pull/135) Fix /sitemap-index.xml 404 on Vercel ([@argyleink](https://github.com/argyleink))\n\n#### :house: Internal\n* `starpod`\n  * [#139](https://github.com/Skill-Issue-Studios-LLC/starpod/pull/139) Point links at the repo's new home ([@RobbieTheWagner](https://github.com/RobbieTheWagner))\n\n#### Committers: 2\n- Adam Argyle ([@argyleink](https://github.com/argyleink))\n- Robbie Wagner ([@RobbieTheWagner](https://github.com/RobbieTheWagner))\n"
+  "description": "## Release (2026-12-12)\n\n* starpod 3.0.0 (major)\n\n#### :boom: Breaking Change\n* `starpod`\n  * [#141](https://github.com/Skill-Issue-Studios-LLC/starpod/pull/141) Sponsor logos: square SVG or PNG, as a file or a URL ([@RobbieTheWagner](https://github.com/RobbieTheWagner))\n\n#### :rocket: Enhancement\n* `starpod`\n  * [#145](https://github.com/Skill-Issue-Studios-LLC/starpod/pull/145) Add a head option for extra tags in every page's <head> ([@RobbieTheWagner](https://github.com/RobbieTheWagner))\n  * [#144](https://github.com/Skill-Issue-Studios-LLC/starpod/pull/144) Parse feeds with fast-xml-parser 5, without rss-to-json ([@RobbieTheWagner](https://github.com/RobbieTheWagner))\n  * [#140](https://github.com/Skill-Issue-Studios-LLC/starpod/pull/140) Read guests and sponsors from a cast file, and give unnamed episodes the show's hosts ([@RobbieTheWagner](https://github.com/RobbieTheWagner))\n\n#### :house: Internal\n* [#143](https://github.com/Skill-Issue-Studios-LLC/starpod/pull/143) Update release-plan setup to the current template ([@RobbieTheWagner](https://github.com/RobbieTheWagner))\n\n#### Committers: 1\n- Robbie Wagner ([@RobbieTheWagner](https://github.com/RobbieTheWagner))\n"
 }

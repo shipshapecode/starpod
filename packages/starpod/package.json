@@ -1,7 +1,7 @@
 {
   "name": "starpod",
   "type": "module",
-  "version": "2.1.0",
+  "version": "3.0.0",
   "description": "Turn an RSS feed into a full podcast website. An Astro integration.",
   "repository": {
     "type": "git",
