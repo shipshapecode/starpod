@@ -73,9 +73,14 @@ export default defineConfig({
 
 ## Configuration
 
-Every config field is documented in the
-[`StarpodConfig` type](./src/utils/config.ts); `defineStarpodConfig`
-validates your config and lists every problem with its field path.
+`starpod()` takes one config object, the show's details and the site's
+options together. Keep it in `starpod.config.ts`, as above, or write it in
+the call. Every field is documented in the
+[`StarpodConfig` type](./src/utils/config.ts); `defineStarpodConfig` (and
+`starpod()` itself) validates the whole object and lists every problem with
+its field path.
+
+The show:
 
 - `blurb` — one-line tagline
 - `description` — a few sentences about the show
@@ -89,6 +94,14 @@ validates your config and lists every problem with its field path.
   `icon` is one of `external`, `heart`, `link`, `sponsor`, or `store`; it
   defaults to `external` for URLs and `link` for local pages.
 
+The site's options, all optional, are described under
+[Site options](#site-options): `database`, `cast`, `components`,
+`customCss` and `head`.
+
+Starpod 2 took the options as a second argument,
+`starpod(starpodConfig, { database: true })`. They now go in the config
+object, and a second argument fails the build with the new shape.
+
 ## Video
 
 Starpod is video-first with no setup. When an episode's feed item carries a
@@ -98,10 +111,14 @@ remembered. Episodes without video lead with their artwork and play the
 audio enclosure. Playback continues across pages: the video floats into a
 mini player when its stage scrolls away or the visitor navigates.
 
-## Integration options
+## Site options
 
-```js
-starpod(starpodConfig, {
+They go in the same object as the show's details:
+
+```ts
+export default defineStarpodConfig({
+  blurb: 'A one-line tagline for your show.',
+  // …the rest of the show's details…
   // Per-episode guests and sponsors stored in Turso (see Database below).
   database: true,
   // Or the same guests and sponsors from a JSON file (see Cast file below).
@@ -329,7 +346,7 @@ episode filter searches instantly only.
 ## Database (guests & sponsors)
 
 Optional, via [Turso](https://turso.tech) + Drizzle. Enable with
-`database: true`, set `ASTRO_DB_REMOTE_URL` and `ASTRO_DB_APP_TOKEN`, point
+`database: true` in your config, set `ASTRO_DB_REMOTE_URL` and `ASTRO_DB_APP_TOKEN`, point
 drizzle-kit at `./node_modules/starpod/src/db/schema.ts`, and seed with your
 own data (the scaffolder generates all of this — run
 `npx starpod new --database`). When disabled, episode pages show the people

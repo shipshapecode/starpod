@@ -244,8 +244,7 @@ the [`@bryanguffey/astro-standard-site` README](https://github.com/musicjunkieg/
 #### Configuring guests
 
 Per-episode guests and sponsors are optional, powered by Turso and Drizzle.
-Enable with `starpod(starpodConfig, { database: true })` in
-`astro.config.mjs` — see the
+Enable with `database: true` in `starpod.config.ts` — see the
 [package README](./packages/starpod/README.md#database-guests--sponsors) for
 setup. When disabled, episode pages simply render without those sections.
 

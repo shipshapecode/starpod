@@ -57,9 +57,11 @@ unless it says the site's `src/`.
 
 ### Key Configuration
 
-- `starpod.config.ts` — podcast metadata (hosts, platforms, RSS feed URL,
-  description). Uses `defineStarpodConfig()` from `src/utils/config.ts` for type
-  safety and validation.
+- `starpod.config.ts` — the one object `starpod()` takes: podcast metadata
+  (hosts, platforms, RSS feed URL, description, links) and the site's options
+  (`database`, `cast`, `components`, `customCss`, `head`). Uses
+  `defineStarpodConfig()` from `src/utils/config.ts` for type safety and
+  validation. `starpod()` refuses a second argument.
 - `astro.config.mjs` — Astro config. It picks the Vercel adapter when
   `VERCEL` is set and the Node adapter otherwise. The site always chooses
   the adapter; the integration only reads `config.adapter.name` in

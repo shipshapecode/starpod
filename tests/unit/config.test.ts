@@ -5,6 +5,7 @@ import {
   validateStarpodConfig,
   type StarpodConfig
 } from 'starpod/src/utils/config';
+import starpod from 'starpod/src/index';
 
 const validConfig: StarpodConfig = {
   blurb: 'A test show.',
@@ -86,5 +87,69 @@ describe('defineStarpodConfig', () => {
         hosts: [{ name: 'X', bio: '', img: '' }]
       })
     ).toThrow(/src\/img\/people/);
+  });
+
+  it('takes the site options in the same object', () => {
+    const config = defineStarpodConfig({
+      ...validConfig,
+      database: true,
+      cast: './cast.json',
+      components: { Hosts: './src/components/MyHosts.astro' },
+      customCss: ['./src/styles/theme.css'],
+      head: [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex' } }]
+    });
+    expect(config).toMatchObject({
+      database: true,
+      cast: './cast.json',
+      components: { Hosts: './src/components/MyHosts.astro' },
+      customCss: ['./src/styles/theme.css'],
+      head: [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex' } }]
+    });
+  });
+
+  it('names the path of a bad option', () => {
+    let message = '';
+    try {
+      validateStarpodConfig({
+        ...validConfig,
+        // @ts-expect-error: not a boolean
+        database: 'yes',
+        // @ts-expect-error: not a component Starpod has
+        components: { Sidebar: './src/components/Sidebar.astro' },
+        // @ts-expect-error: a path, not a list
+        customCss: './src/styles/theme.css',
+        head: [{ tag: 'meta', attrs: { name: 'description', content: 'Mine' } }]
+      });
+    } catch (error) {
+      message = (error as Error).message;
+    }
+    expect(message).toMatch(/  - database: database must be true or false/);
+    expect(message).toMatch(/  - components\.Sidebar: components can replace: Breadcrumbs/);
+    expect(message).toMatch(/  - customCss: customCss must be an array of paths/);
+    expect(message).toMatch(/  - head\.0: Starpod writes <meta name="description">/);
+  });
+});
+
+describe('starpod()', () => {
+  it('refuses a second argument, showing the one-object shape', () => {
+    expect(() =>
+      // @ts-expect-error: Starpod 2's options argument
+      starpod(validConfig, { database: true, head: [] })
+    ).toThrow(
+      /takes one config object[\s\S]*starpod\(\{\n    \.\.\.starpodConfig,\n    database: …,\n    head: …,\n  \}\)/
+    );
+  });
+
+  it('still asks for a config when given none', () => {
+    expect(() => starpod()).toThrow(/Missing podcast config/);
+  });
+
+  it('validates options passed in the one object', () => {
+    expect(() =>
+      starpod({
+        ...validConfig,
+        head: [{ tag: 'link', attrs: { rel: 'canonical', href: 'https://x.test' } }]
+      })
+    ).toThrow(/head\.0: Starpod writes <link rel="canonical">/);
   });
 });

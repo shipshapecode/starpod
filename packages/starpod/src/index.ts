@@ -18,22 +18,26 @@ import type { Plugin as VitePlugin } from 'vite';
 import { parse } from 'valibot';
 
 import { CastFileSchema, type CastFile } from './cast-file';
-import { validateHead, type HeadEntry } from './head';
 import { withTranscriptTimestamps } from './markdown-processor';
 import type { SearchRecord } from './pages/_starpod/search-records.json';
-import { validateStarpodConfig, type StarpodConfig } from './utils/config';
+import {
+  OVERRIDABLE_COMPONENTS,
+  validateStarpodConfig,
+  type OverridableComponent,
+  type StarpodConfig
+} from './utils/config';
 import {
   main as applyVercelMarkdownNegotiation,
   pagesToMarkdownPaths
 } from './vercel-md-negotiation.mjs';
 
 /**
- * Built-in components a site may replace via `options.components`. Each maps
- * to the default implementation shipped with the package; call sites import
- * them through `virtual:starpod/components/<Name>` so an override swaps the
- * module everywhere at once.
+ * Built-in components a site may replace via the `components` option. Each
+ * maps to the default implementation shipped with the package; call sites
+ * import them through `virtual:starpod/components/<Name>` so an override
+ * swaps the module everywhere at once.
  */
-const OVERRIDABLE_COMPONENTS = {
+const COMPONENT_PATHS: Record<OverridableComponent, string> = {
   Breadcrumbs: './components/Breadcrumbs.astro',
   EpisodeList: './components/EpisodeList.astro',
   Hosts: './components/Hosts.astro',
@@ -42,43 +46,7 @@ const OVERRIDABLE_COMPONENTS = {
   NotFoundContent: './components/NotFoundContent.astro',
   Platforms: './components/Platforms.astro',
   ShowArtwork: './components/ShowArtwork.astro'
-} as const;
-
-export type OverridableComponent = keyof typeof OVERRIDABLE_COMPONENTS;
-
-export interface StarpodOptions {
-  /**
-   * Enable the Turso/Drizzle database for per-episode guests and sponsors.
-   * Requires `ASTRO_DB_REMOTE_URL` and `ASTRO_DB_APP_TOKEN`. When disabled
-   * (the default), episode pages simply render without the guests and
-   * sponsors sections.
-   */
-  database?: boolean;
-  /**
-   * A file of every episode's guests and sponsors (see `src/cast-file.ts`),
-   * for a site without the database, e.g. `'./cast.json'`. Read when the
-   * site builds; resolved from the project root.
-   */
-  cast?: string;
-  /**
-   * Replace built-in components with your own, e.g.
-   * `{ Hosts: './src/components/MyHosts.astro' }`. Paths are resolved from
-   * the project root.
-   */
-  components?: Partial<Record<OverridableComponent, string>>;
-  /**
-   * Extra stylesheets loaded after the built-in styles, e.g.
-   * `['./src/styles/theme.css']`. Paths are resolved from the project root.
-   */
-  customCss?: string[];
-  /**
-   * Extra tags for every page's `<head>`, after Starpod's own, e.g.
-   * `[{ tag: 'meta', attrs: { name: 'robots', content: 'noindex' } }]`.
-   * A tag is `link`, `meta`, `noscript`, `script` or `style`; Starpod writes
-   * the title, description and social cards itself.
-   */
-  head?: Array<HeadEntry>;
-}
+};
 
 /** The cast file, parsed; a malformed one fails the build rather than dropping people. */
 function readCastFile(rootDir: string, path: string | undefined): CastFile | null {
@@ -106,7 +74,6 @@ const VIRTUAL_COMPONENT_PREFIX = 'virtual:starpod/components/';
  */
 function starpodVitePlugin(
   config: StarpodConfig,
-  options: StarpodOptions,
   root: URL,
   onVercel: () => boolean
 ): VitePlugin {
@@ -125,13 +92,13 @@ function starpodVitePlugin(
         const name = id.slice(
           VIRTUAL_COMPONENT_PREFIX.length
         ) as OverridableComponent;
-        const defaultPath = OVERRIDABLE_COMPONENTS[name];
+        const defaultPath = COMPONENT_PATHS[name];
         if (!defaultPath) {
           throw new Error(
-            `[starpod] Unknown component "${name}". Overridable components: ${Object.keys(OVERRIDABLE_COMPONENTS).join(', ')}`
+            `[starpod] Unknown component "${name}". Overridable components: ${OVERRIDABLE_COMPONENTS.join(', ')}`
           );
         }
-        const override = options.components?.[name];
+        const override = config.components?.[name];
         return override
           ? resolvePath(rootDir, override)
           : fileURLToPath(new URL(defaultPath, import.meta.url));
@@ -139,16 +106,25 @@ function starpodVitePlugin(
     },
     load(id) {
       if (id === RESOLVED_VIRTUAL_CONFIG_ID) {
+        // The show's details; the options below are served on their own.
+        const {
+          database,
+          cast,
+          components: _components,
+          customCss: _customCss,
+          head,
+          ...show
+        } = config;
         return [
-          `export default ${JSON.stringify(config)};`,
-          `export const database = ${options.database === true};`,
-          `export const castFile = ${JSON.stringify(readCastFile(rootDir, options.cast))};`,
+          `export default ${JSON.stringify(show)};`,
+          `export const database = ${database === true};`,
+          `export const castFile = ${JSON.stringify(readCastFile(rootDir, cast))};`,
           `export const vercel = ${onVercel()};`,
-          `export const head = ${JSON.stringify(options.head ?? [])};`
+          `export const head = ${JSON.stringify(head ?? [])};`
         ].join('\n');
       }
       if (id === RESOLVED_VIRTUAL_USER_CSS_ID) {
-        const imports = (options.customCss ?? []).map(
+        const imports = (config.customCss ?? []).map(
           (css) =>
             `import ${JSON.stringify(
               css.startsWith('.') ? resolvePath(rootDir, css) : css
@@ -317,10 +293,32 @@ Then pass it to the integration in astro.config.mjs:
   });
 `;
 
+/** Starpod 2's second argument, moved into the config: how to write it now. */
+function secondArgumentMessage(options: unknown): string {
+  const names =
+    options && typeof options === 'object' ? Object.keys(options) : [];
+  const moved = names.length
+    ? names.map((name) => `    ${name}: …,`).join('\n')
+    : '    database: true,\n    head: […],';
+  return `[starpod] starpod() takes one config object since Starpod 3.0; the second argument is gone.
+
+Move its options into the config, in starpod.config.ts or in the call:
+
+  starpod({
+    ...starpodConfig,
+${moved}
+  })
+`;
+}
+
 export default function starpod(
   config?: StarpodConfig,
-  options: StarpodOptions = {}
+  // Starpod 2 took options here; caught to say where they went.
+  ...removed: Array<never>
 ): AstroIntegration {
+  if (removed.length) {
+    throw new Error(secondArgumentMessage(removed[0]));
+  }
   if (!config) {
     // `astro add starpod` writes `starpod()` with no arguments; fail with
     // instructions rather than a crash deeper in the build.
@@ -329,7 +327,6 @@ export default function starpod(
   // Validated here too so configs that skipped defineStarpodConfig still
   // get checked.
   const starpodConfig = validateStarpodConfig(config);
-  const starpodOptions = { ...options, head: validateHead(options.head) };
   let projectRoot: URL;
   // The site picks its adapter in astro.config.mjs; Starpod only reads it.
   // Known once astro:config:done runs, before any module loads.
@@ -449,7 +446,6 @@ export default function starpod(
               tailwindcss(),
               starpodVitePlugin(
                 starpodConfig,
-                starpodOptions,
                 config.root,
                 () => onVercel
               )
@@ -495,5 +491,6 @@ export default function starpod(
 export {
   defineStarpodConfig,
   type Host,
+  type OverridableComponent,
   type StarpodConfig
 } from './utils/config';

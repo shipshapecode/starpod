@@ -1,16 +1,20 @@
 import {
   array,
+  boolean,
   minLength,
   nonEmpty,
   object,
   optional,
   picklist,
   pipe,
+  record,
   safeParse,
   string,
   url,
   type GenericSchema
 } from 'valibot';
+
+import { HeadSchema, type HeadEntry } from '../head';
 
 export type Host = {
   /**
@@ -60,6 +64,24 @@ export type NavLink = {
   icon?: NavLinkIcon;
 };
 
+/** Built-in components a site may replace through `components`. */
+export const OVERRIDABLE_COMPONENTS = [
+  'Breadcrumbs',
+  'EpisodeList',
+  'Hosts',
+  'InfoCard',
+  'LargePlatforms',
+  'NotFoundContent',
+  'Platforms',
+  'ShowArtwork'
+] as const;
+export type OverridableComponent = (typeof OVERRIDABLE_COMPONENTS)[number];
+
+/**
+ * Everything the `starpod()` integration takes, in one object: the show
+ * (blurb through links), where its guests and sponsors come from (database,
+ * cast), and the site (components, customCss, head).
+ */
 export type StarpodConfig = {
   /**
    * A very short tagline for your show. Generally, no more than one sentence. Less is more here.
@@ -93,6 +115,37 @@ export type StarpodConfig = {
    * store, or custom pages your site adds (like a sponsor page).
    */
   links?: Array<NavLink>;
+  /**
+   * Enable the Turso/Drizzle database for per-episode guests and sponsors.
+   * Requires `ASTRO_DB_REMOTE_URL` and `ASTRO_DB_APP_TOKEN`. When disabled
+   * (the default), episode pages simply render without the guests and
+   * sponsors sections.
+   */
+  database?: boolean;
+  /**
+   * A file of every episode's guests and sponsors (see `src/cast-file.ts`),
+   * for a site without the database, e.g. `'./cast.json'`. Read when the
+   * site builds; resolved from the project root.
+   */
+  cast?: string;
+  /**
+   * Replace built-in components with your own, e.g.
+   * `{ Hosts: './src/components/MyHosts.astro' }`. Paths are resolved from
+   * the project root.
+   */
+  components?: Partial<Record<OverridableComponent, string>>;
+  /**
+   * Extra stylesheets loaded after the built-in styles, e.g.
+   * `['./src/styles/theme.css']`. Paths are resolved from the project root.
+   */
+  customCss?: Array<string>;
+  /**
+   * Extra tags for every page's `<head>`, after Starpod's own, e.g.
+   * `[{ tag: 'meta', attrs: { name: 'robots', content: 'noindex' } }]`.
+   * A tag is `link`, `meta`, `noscript`, `script` or `style`; Starpod writes
+   * the title, description and social cards itself.
+   */
+  head?: Array<HeadEntry>;
 };
 
 const urlField = (name: string) =>
@@ -145,7 +198,22 @@ const StarpodConfigSchema: GenericSchema<StarpodConfig> = object({
     'platforms is required (an empty object is fine)'
   ),
   rssFeed: urlField('rssFeed'),
-  links: optional(array(NavLinkSchema, 'links must be an array'))
+  links: optional(array(NavLinkSchema, 'links must be an array')),
+  database: optional(boolean('database must be true or false')),
+  cast: optional(string('cast must be the path to a cast file')),
+  components: optional(
+    record(
+      picklist(
+        OVERRIDABLE_COMPONENTS,
+        `components can replace: ${OVERRIDABLE_COMPONENTS.join(', ')}`
+      ),
+      string('a component override must be the path to a component')
+    )
+  ),
+  customCss: optional(
+    array(string('every customCss entry must be a path'), 'customCss must be an array of paths')
+  ),
+  head: HeadSchema
 });
 
 /**

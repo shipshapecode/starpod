@@ -32,5 +32,10 @@ export default defineStarpodConfig({
   },
   // Never fetched: the build answers the fixture's URLs itself (feed/msw.mjs).
   rssFeed: `${ORIGINS.feed}/show.xml`,
-  links: [{ label: 'Store', href: 'https://example.com/store', icon: 'store' }]
+  links: [{ label: 'Store', href: 'https://example.com/store', icon: 'store' }],
+  database: true,
+  head: [
+    { tag: 'meta', attrs: { name: 'fixture-head', content: 'from the head option' } },
+    { tag: 'script', content: "document.documentElement.dataset.fixtureHead = 'ran';" }
+  ]
 });

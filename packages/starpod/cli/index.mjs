@@ -185,7 +185,7 @@ function generatePackageJson({ name, adapter, database }) {
   return JSON.stringify(pkg, null, 2) + '\n';
 }
 
-function generateStarpodConfig({ name, rssFeed }) {
+function generateStarpodConfig({ name, rssFeed, database }) {
   return `import { defineStarpodConfig } from 'starpod/config';
 
 export default defineStarpodConfig({
@@ -208,18 +208,28 @@ export default defineStarpodConfig({
     // pocketCasts: 'https://pca.st/...',
     // youtube: 'https://www.youtube.com/@yourshow'
   },
-  rssFeed: '${rssFeed}'
+  rssFeed: '${rssFeed}',
   // Extra navigation links, e.g. a merch store or custom pages you add to
   // src/pages/ (see "Custom pages" in the README):
   // links: [
   //   { label: 'Store', href: 'https://example.com/store' },
   //   { label: 'Become a sponsor', href: '/sponsor' }
-  // ]
+  // ],
+${
+  database
+    ? `  // Per-episode guests and sponsors from Turso. Requires
+  // ASTRO_DB_REMOTE_URL and ASTRO_DB_APP_TOKEN (see .env.example).
+  database: true`
+    : `  // Options you can enable later:
+  // database: true, // per-episode guests/sponsors via Turso + Drizzle
+  // components: { Hosts: './src/components/MyHosts.astro' },
+  // customCss: ['./src/styles/theme.css']`
+}
 });
 `;
 }
 
-function generateAstroConfig({ adapter, database }) {
+function generateAstroConfig({ adapter }) {
   return `${ADAPTERS[adapter].importLine}
 import { defineConfig } from 'astro/config';
 import starpod from 'starpod';
@@ -232,22 +242,8 @@ export default defineConfig({
   adapter: ${ADAPTERS[adapter].call},
   // Set this to your production URL.
   site: 'https://example.com',
-  integrations: [
-    starpod(starpodConfig${
-      database
-        ? `, {
-      // Per-episode guests and sponsors from Turso. Requires
-      // ASTRO_DB_REMOTE_URL and ASTRO_DB_APP_TOKEN (see .env.example).
-      database: true
-    }`
-        : `, {
-      // Options you can enable later:
-      // database: true, // per-episode guests/sponsors via Turso + Drizzle
-      // components: { Hosts: './src/components/MyHosts.astro' },
-      // customCss: ['./src/styles/theme.css']
-    }`
-    })
-  ]
+  // Starpod's options all live in starpod.config.ts.
+  integrations: [starpod(starpodConfig)]
 });
 `;
 }
