@@ -25,7 +25,8 @@ const cast: Cast = {
     { id: 'bolt', name: 'Bolt', url: 'https://bolt.test', img: 'bolt.png' }
   ],
   sponsorships: [
-    { episode: 'guid-1', sponsorId: 'acme' },
+    // An empty link is no link: the sponsor's own is used.
+    { episode: 'guid-1', sponsorId: 'acme', url: '' },
     { episode: 'guid-2', sponsorId: 'acme', url: null },
     { episode: 'two', sponsorId: 'bolt', url: 'https://bolt.test/?ep=two' },
     { episode: 'guid-gone', sponsorId: 'bolt' }

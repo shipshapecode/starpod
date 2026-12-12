@@ -110,6 +110,11 @@ function starpodVitePlugin(
         ].join('\n');
       }
       if (id === RESOLVED_VIRTUAL_CAST_ID) {
+        // The source's options may hold secrets; the dev server must never
+        // hand them to a browser.
+        if (this.environment?.config.consumer === 'client') {
+          this.error(`${VIRTUAL_CAST_ID} is server-only`);
+        }
         return castModule(config.cast, root);
       }
       if (id === RESOLVED_VIRTUAL_USER_CSS_ID) {

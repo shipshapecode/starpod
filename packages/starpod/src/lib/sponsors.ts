@@ -53,7 +53,7 @@ export function episodeSponsors(): Promise<Sponsors> {
         }
         continue;
       }
-      const entry = { ...sponsor, url: url ?? sponsor.url };
+      const entry = { ...sponsor, url: url || sponsor.url };
       placed.set(key, { sponsor: entry, own: Boolean(url) });
       bySlug.set(slug, [...(bySlug.get(slug) ?? []), entry]);
       presented.set(sponsorId, (presented.get(sponsorId) ?? 0) + 1);
