@@ -1,6 +1,19 @@
 import { describe, expect, it } from 'vitest';
 
-import { validateHead } from 'starpod/src/head';
+import { validateStarpodConfig, type StarpodConfig } from 'starpod/src/utils/config';
+
+const show: StarpodConfig = {
+  blurb: 'A test show.',
+  description: 'A show for testing Starpod.',
+  hosts: [{ name: 'Test Host', bio: 'Bio.', img: 'test-host.jpg' }],
+  platforms: {},
+  rssFeed: 'https://example.com/feed.xml'
+};
+
+/** The `head` option, checked as part of the whole config. */
+function validateHead(head: unknown) {
+  return validateStarpodConfig({ ...show, head } as StarpodConfig).head ?? [];
+}
 
 describe('the head option', () => {
   it('is empty when not given', () => {

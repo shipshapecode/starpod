@@ -7,16 +7,16 @@
 import {
   array,
   boolean,
+  check,
   type InferOutput,
   object,
   optional,
   picklist,
+  pipe,
   record,
-  safeParse,
   string,
   undefined_,
-  union,
-  unknown
+  union
 } from 'valibot';
 
 export const HEAD_TAGS = ['link', 'meta', 'noscript', 'script', 'style'] as const;
@@ -92,29 +92,19 @@ function conflict({ tag, attrs = {} }: HeadEntry): string | undefined {
   return undefined;
 }
 
-/** The `head` option, checked, with every problem in one readable error. */
-export function validateHead(head: unknown): Array<HeadEntry> {
-  const list = safeParse(optional(array(unknown()), []), head);
-  if (!list.success) {
-    throw new Error('[starpod] Invalid head option:\n  - head: must be an array of tags');
-  }
-  // Each entry on its own, so one that is malformed doesn't hide another's
-  // problem.
-  const entries: Array<HeadEntry> = [];
-  const problems = list.output.flatMap((entry, index) => {
-    const result = safeParse(HeadEntrySchema, entry);
-    if (!result.success) {
-      return result.issues.map((issue) => {
-        const path = [index, ...(issue.path?.map((segment) => segment.key) ?? [])].join('.');
-        return `  - head.${path}: ${issue.message}`;
-      });
-    }
-    entries.push(result.output);
-    const problem = conflict(result.output);
-    return problem ? [`  - head.${index}: ${problem}`] : [];
-  });
-  if (problems.length) {
-    throw new Error(`[starpod] Invalid head option:\n${problems.join('\n')}`);
-  }
-  return entries;
-}
+/**
+ * The `head` option's schema, part of the config's: each entry checked on
+ * its own, so one that is malformed doesn't hide another's problem.
+ */
+export const HeadSchema = optional(
+  array(
+    pipe(
+      HeadEntrySchema,
+      check(
+        (entry) => !conflict(entry),
+        (issue) => conflict(issue.input as HeadEntry) ?? ''
+      )
+    ),
+    'must be an array of tags'
+  )
+);

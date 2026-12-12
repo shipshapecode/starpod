@@ -43,7 +43,7 @@ build.
 
 ## Options
 
-Pass options as the second argument to `starpod()` in `astro.config.mjs`:
+Add options to the config object in `starpod.config.ts`:
 
 - `database: true` — per-episode guests and sponsors stored in
   [Turso](https://turso.tech) (see `.env.example`). When off, those sections
