@@ -20,7 +20,8 @@ npx starpod new my-podcast
 Or add Starpod to an existing Astro project — see the
 [package README](./packages/starpod/README.md) for the full guide,
 configuration reference, integration options (cast sources, component overrides,
-custom CSS), and custom-page docs.
+custom CSS, head tags), and custom-page docs. Upgrading a Starpod 2 site? See
+[Upgrading from 2.x to 3.0](./packages/starpod/README.md#upgrading-from-2x-to-30).
 
 ## This repository
 
@@ -29,8 +30,10 @@ This is a pnpm workspace:
 - [`packages/starpod`](./packages/starpod) — the `starpod` package: the Astro
   integration, the site engine (components, pages, player, search, LLM
   endpoints), and the `npx starpod new` scaffolder
+- [`packages/turso`](./packages/turso) — `@starpod/turso`, the cast source
+  that reads each episode's guests and sponsors from a Turso database
 - The repository root is [whiskey.fm](https://whiskey.fm) (Whiskey Web and
-  Whatnot), the reference site that consumes the package via `workspace:*`
+  Whatnot), the reference site that consumes both packages via `workspace:*`
 
 ```bash
 pnpm install
