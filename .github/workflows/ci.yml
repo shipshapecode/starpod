@@ -126,6 +126,14 @@ jobs:
           pnpm db:seed
       - name: Build the site
         run: pnpm build
+      # tursoCast() reads the database during the build; none of its
+      # settings may end up in the output.
+      - name: Check the build holds no credentials
+        run: |
+          if grep -rElI -e 'libsql://' -e 'eyJ[A-Za-z0-9_-]{10,}\.' -e "$ASTRO_DB_REMOTE_URL" dist/; then
+            echo "::error::the whiskey.fm build contains a database URL or a JWT"
+            exit 1
+          fi
 
   e2e:
     name: e2e (${{ matrix.project }})

@@ -54,6 +54,14 @@ describe('virtual:starpod/cast', () => {
     ).toEqual({ path: './a.json', n: [1] });
   });
 
+  it('keeps a "__proto__" key in the options as data', async () => {
+    const given = JSON.parse('{"__proto__":{"label":"x"},"label":"own"}');
+    const { options } = await (await load({ name: 'p', options: given })).default();
+    expect(Object.getPrototypeOf(options)).toBe(Object.prototype);
+    expect(Object.keys(options)).toEqual(['__proto__', 'label']);
+    expect(options.label).toBe('own');
+  });
+
   it('resolves a relative entrypoint from the root as a path, # and all', () => {
     const site = mkdtempSync(join(tmpdir(), 'starpod-cast-root-'));
 

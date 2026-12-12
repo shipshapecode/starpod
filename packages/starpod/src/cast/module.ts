@@ -25,8 +25,12 @@ export function castModule(source: CastSource | undefined, root: URL): string {
         ? resolve(fileURLToPath(root), entrypoint)
         : entrypoint;
   // Omitted options reach the loader as undefined, as CastLoader's type says.
+  // Others are parsed, not written as a literal, so a "__proto__" key stays
+  // data instead of setting the object's prototype.
   const options =
-    source.options === undefined ? 'undefined' : JSON.stringify(source.options);
+    source.options === undefined
+      ? 'undefined'
+      : `JSON.parse(${JSON.stringify(JSON.stringify(source.options))})`;
   return [
     `import load from ${JSON.stringify(specifier)};`,
     `export const name = ${JSON.stringify(source.name)};`,
