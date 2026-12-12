@@ -124,8 +124,9 @@ connection is configured in `src/db/index.ts`.
   `tailwind.css`; use those named steps rather than arbitrary values, and
   `var(--text-sm)` and the like in the stylesheets.
 - Video comes from the feed's `<podcast:alternateEnclosure>` (HLS or another
-  video type), and people from its `<podcast:person>` tags; `rss-to-json`
-  drops both, so `src/lib/feed-media.ts` scans the raw XML.
+  video type), and people from its `<podcast:person>` tags, which
+  `src/lib/feed-media.ts` scans from the raw XML; `src/lib/feed.ts` parses
+  the rest of the feed with `fast-xml-parser`.
   `/api/cues/[episode].json` serves timed transcript lines for the stage's
   live transcript (`src/lib/cues.ts`).
 - `src/lib/` — Core utilities: RSS fetching, image optimization, LLM content

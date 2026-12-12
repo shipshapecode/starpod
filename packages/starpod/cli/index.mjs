@@ -178,18 +178,8 @@ function generatePackageJson({ name, adapter, database }) {
         tsx: '^4.22.4'
       })
     },
-    // rss-to-json hardcodes its parser options, and newer fast-xml-parser
-    // versions enforce an entity-expansion limit that real podcast feeds
-    // exceed. Pin the version rss-to-json was built against.
-    // (pnpm reads `pnpm.overrides`; npm reads `overrides`.)
     pnpm: {
-      overrides: {
-        'fast-xml-parser': '4.5.4'
-      },
       onlyBuiltDependencies: ['@tailwindcss/oxide', 'esbuild', 'sharp']
-    },
-    overrides: {
-      'fast-xml-parser': '4.5.4'
     }
   };
   return JSON.stringify(pkg, null, 2) + '\n';
