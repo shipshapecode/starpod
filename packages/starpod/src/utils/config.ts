@@ -150,10 +150,7 @@ export type StarpodConfig = {
  * The show's own details: what `virtual:starpod/config` exports by default.
  * The integration serves the site options as named exports instead.
  */
-export type StarpodShow = Omit<
-  StarpodConfig,
-  'database' | 'cast' | 'components' | 'customCss' | 'head'
->;
+export type StarpodShow = Omit<StarpodConfig, 'cast' | 'components' | 'customCss' | 'head'>;
 
 const CAST_MESSAGE =
   "cast must be a cast source: castFile('./cast.json') from 'starpod/cast', or tursoCast() from '@starpod/turso'";
