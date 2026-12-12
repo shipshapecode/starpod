@@ -29,6 +29,11 @@ art "$files/art/episode-plum.png" 0x6a2a5a 1400
 node -e "require('sharp')({create:{width:1400,height:1400,channels:3,background:'#6a8a5a'}}).webp().toFile('$files/art/episode-sage.webp')"
 art "$files/art/episode-large.jpg" 0x2a3a7a 3000
 art "$files/art/person-feed.jpg" 0x7a3a5a 400
+# Ada's photo is a WebP, which src/img/people takes too; sharp encodes it.
 art "$people/ada-host.jpg" 0x2a4a8a 400
+node -e "require('sharp')('$people/ada-host.jpg').webp().toFile('$people/ada-host.webp')"
+rm "$people/ada-host.jpg"
 art "$people/grace-byte.jpg" 0x8a2a4a 400
+# Grace's config photo is a URL on the art host, as the hosted platform's are.
+art "$files/art/grace-host.jpg" 0x8a2a4a 400
 art "$people/casey-archer.jpg" 0x4a8a2a 400

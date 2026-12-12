@@ -1,5 +1,6 @@
 import {
   array,
+  check,
   minLength,
   nonEmpty,
   object,
@@ -22,9 +23,11 @@ export type Host = {
    */
   bio: string;
   /**
-   * A url to an image to use for the host
+   * The host's photo: an http(s) URL, or the filename of a .jpeg, .jpg,
+   * .png or .webp file in your site's src/img/people/ (e.g. "your-name.jpg").
+   * Leave it out to show the default avatar.
    */
-  img: string;
+  img?: string;
   /**
    * A url to the host's GitHub
    */
@@ -98,13 +101,34 @@ export type StarpodConfig = {
 const urlField = (name: string) =>
   pipe(string(`${name} must be a string`), url(`${name} must be a valid URL`));
 
+/** The extensions a photo in src/img/people can have. */
+const PEOPLE_PHOTO_EXTENSIONS = ['jpeg', 'jpg', 'png', 'webp'] as const;
+
+/**
+ * A host's `img`: an http(s) URL, or a bare filename with one of
+ * PEOPLE_PHOTO_EXTENSIONS, as src/img/people holds it.
+ */
+function isHostPhoto(img: string): boolean {
+  if (/^https?:\/\//i.test(img)) {
+    return URL.canParse(img);
+  }
+  const extension = /^[^/\\]+\.([a-z]+)$/.exec(img)?.[1];
+  return (
+    !img.startsWith('.') &&
+    (PEOPLE_PHOTO_EXTENSIONS as ReadonlyArray<string>).includes(extension ?? '')
+  );
+}
+
 const HostSchema: GenericSchema<Host> = object({
   name: pipe(string(), nonEmpty('every host needs a name')),
   bio: string('every host needs a bio (an empty string is fine)'),
-  img: pipe(
-    string(),
-    nonEmpty(
-      "every host needs an img — a filename inside your site's src/img/people/"
+  img: optional(
+    pipe(
+      string('host img must be a string'),
+      check(
+        isHostPhoto,
+        "host img must be an http(s) URL or the filename of a .jpeg, .jpg, .png or .webp file in your site's src/img/people/ (e.g. \"your-name.jpg\", no folders); leave img out to show the default avatar"
+      )
     )
   ),
   github: optional(urlField('host github')),

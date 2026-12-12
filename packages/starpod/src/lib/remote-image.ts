@@ -13,28 +13,34 @@ import type { UnresolvedImageTransform } from 'astro';
 
 const READ_TIMEOUT_MS = 10_000;
 
-const loadable = new Map<string, Promise<boolean>>();
+const sizes = new Map<string, Promise<RemoteSize | undefined>>();
 
-function canLoad(src: string): Promise<boolean> {
-  if (!loadable.has(src)) {
-    loadable.set(
+export type RemoteSize = { width: number; height: number };
+
+/**
+ * A remote image's size, read once per URL; undefined when Astro cannot
+ * load it.
+ */
+export function remoteSize(src: string): Promise<RemoteSize | undefined> {
+  if (!sizes.has(src)) {
+    sizes.set(
       src,
       Promise.race([
         inferRemoteSize(src).then(
-          () => true,
-          () => false
+          ({ width, height }) => ({ width, height }),
+          () => undefined
         ),
-        new Promise<boolean>((resolve) =>
-          setTimeout(() => resolve(false), READ_TIMEOUT_MS).unref()
+        new Promise<undefined>((resolve) =>
+          setTimeout(() => resolve(undefined), READ_TIMEOUT_MS).unref()
         )
       ])
     );
   }
-  return loadable.get(src)!;
+  return sizes.get(src)!;
 }
 
 export async function getLoadableImage(options: UnresolvedImageTransform) {
-  if (typeof options.src === 'string' && !(await canLoad(options.src))) {
+  if (typeof options.src === 'string' && !(await remoteSize(options.src))) {
     throw new Error(`Astro cannot load the image ${options.src}`);
   }
   return getImage(options);

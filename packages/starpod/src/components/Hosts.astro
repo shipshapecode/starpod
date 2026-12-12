@@ -1,10 +1,7 @@
 ---
-import type { ImageMetadata } from 'astro';
-import { Image } from 'astro:assets';
-
 import starpodConfig from 'virtual:starpod/config';
 
-import avatar from '../assets/avatar.svg?url';
+import { faceOf } from '../lib/people';
 
 export interface Props {
   /**
@@ -18,14 +15,9 @@ export interface Props {
 
 const { anchored } = Astro.props;
 const { hosts } = starpodConfig;
-const images = import.meta.glob<{ default: ImageMetadata }>(
-  '/src/img/people/*.{jpeg,jpg,png}'
-);
-
-// Fall back to the packaged avatar, which follows light and dark, when the
-// site has not provided a photo in src/img/people yet.
-const hostImage = (img: string) =>
-  images[`/src/img/people/${img}`] as (typeof images)[string] | undefined;
+// Each host's photo (a file in src/img/people or a URL), else the packaged
+// avatar, which follows light and dark.
+const faces = await Promise.all(hosts.map((host) => faceOf(host.img, 40)));
 
 const slot = anchored ? '--slot' : undefined;
 const on = anchored ? '' : undefined;
@@ -72,7 +64,6 @@ const credit =
     {
       hosts.map((host, index) => {
         const href = linkFor(host);
-        const photo = hostImage(host.img);
         const Row = href ? 'a' : 'div';
         return (
           <Row
@@ -94,23 +85,13 @@ const credit =
                 'data-⚓️-align-leading': on
               }}
             >
-              {photo ? (
-                <Image
-                  alt=""
-                  height={40}
-                  loading="lazy"
-                  src={photo()}
-                  width={40}
-                />
-              ) : (
-                <img
-                  alt=""
-                  height={40}
-                  loading="lazy"
-                  src={avatar}
-                  width={40}
-                />
-              )}
+              <img
+                alt=""
+                height={40}
+                loading="lazy"
+                src={faces[index]}
+                width={40}
+              />
             </span>
             <span
               class={

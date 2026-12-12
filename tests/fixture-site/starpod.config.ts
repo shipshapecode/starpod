@@ -9,7 +9,7 @@ export default defineStarpodConfig({
     {
       name: hosts.ada.name,
       bio: 'Hosts the fixture show.',
-      img: 'ada-host.jpg',
+      img: 'ada-host.webp',
       github: 'https://github.com/example',
       twitter: 'https://x.com/example',
       website: 'https://example.com/ada'
@@ -17,7 +17,8 @@ export default defineStarpodConfig({
     {
       name: hosts.grace.name,
       bio: 'Also hosts the fixture show.',
-      img: 'grace-byte.jpg',
+      // A URL, as the hosted platform passes every photo.
+      img: `${ORIGINS.art}/grace-host.jpg`,
       github: 'https://github.com/example',
       website: 'https://example.com/grace'
     }

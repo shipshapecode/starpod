@@ -32,8 +32,9 @@ Everything starts in `starpod.config.ts`: title blurb, description, hosts, and
 the RSS feed URL. The site rebuilds its episode pages from the feed on every
 build.
 
-- **Host photos** go in `src/img/people/` and are referenced by filename from
-  the `hosts` array in `starpod.config.ts`. A placeholder avatar is shown for
+- **Host photos** go in `src/img/people/` (`.jpeg`, `.jpg`, `.png` or
+  `.webp`) and are referenced by filename from the `hosts` array in
+  `starpod.config.ts`, or given as a URL. A placeholder avatar is shown for
   any missing photo.
 - **Favicons** and other static files go in `public/`.
 - **Transcripts**: drop `<episode-number>.md` files into

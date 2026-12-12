@@ -75,9 +75,11 @@ description:
 
 ##### hosts
 
-A list of your show's hosts and their info. `img` is a filename inside your
-site's `src/img/people/`; a placeholder avatar is shown when the file is
-missing.
+A list of your show's hosts and their info. `img` is the host's photo: either
+an `http(s)` URL, or the filename of a `.jpeg`, `.jpg`, `.png` or `.webp` file
+inside your site's `src/img/people/` (just the filename, no folders). It is
+optional: a placeholder avatar is shown when it is left out, or when the file
+or URL can't be loaded.
 
 **Example:**
 

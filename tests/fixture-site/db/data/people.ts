@@ -5,7 +5,7 @@ import { guests, hosts } from '../../feed/episodes';
  * src/img/people/; omit it to show the placeholder avatar.
  */
 const photos: Record<string, string> = {
-  [hosts.ada.id]: 'ada-host.jpg',
+  [hosts.ada.id]: 'ada-host.webp',
   [hosts.grace.id]: 'grace-byte.jpg',
   [guests.casey.id]: 'casey-archer.jpg'
 };
