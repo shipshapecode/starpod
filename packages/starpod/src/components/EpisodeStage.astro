@@ -18,11 +18,11 @@ export interface Props {
   episode: Episode;
   show: Show;
   /**
-   * The episode's hosts and guests, from the guests/sponsors database. Empty
-   * (or absent) when the database isn't enabled: no cast is shown.
+   * The episode's hosts and guests, from the cast source or the feed
+   * (src/lib/people.ts). Empty (or absent): no cast is shown.
    */
   people?: Array<CastPerson>;
-  /** The episode's sponsors from the database; the row hides when empty. */
+  /** The episode's sponsors from the cast source; the row hides when empty. */
   sponsors?: Array<{ id: string; img: string | null; name: string; url: string }>;
   /** `feature` on the home page (links on to the episode), `page` on its own page. */
   variant: 'feature' | 'page';

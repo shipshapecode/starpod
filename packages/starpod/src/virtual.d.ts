@@ -2,14 +2,20 @@ declare module 'virtual:starpod/config' {
   /** The show's details; the site options are the named exports below. */
   const config: import('./utils/config').StarpodShow;
   export default config;
-  /** Whether the guests/sponsors database was enabled via integration options. */
-  export const database: boolean;
-  /** The cast file named by the `cast` option, parsed; null without one. */
-  export const castFile: import('./cast-file').CastFile | null;
   /** Whether the site builds with the Vercel adapter. */
   export const vercel: boolean;
   /** Extra tags for every page's `<head>`, from the `head` option. */
   export const head: Array<import('./head').HeadEntry>;
+}
+
+declare module 'virtual:starpod/cast' {
+  /** The cast source's name, for messages; null without one. */
+  export const name: string | null;
+  /** 'slug' when the source's episode keys are always slugs. */
+  export const keys: 'slug' | undefined;
+  /** Runs the cast source's loader; null without a source. Unchecked. */
+  const loadCast: () => Promise<unknown>;
+  export default loadCast;
 }
 
 declare module 'virtual:starpod/user-css' {

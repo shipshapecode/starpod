@@ -1,0 +1,352 @@
+{
+  "people": [
+    {
+      "id": "ada-host",
+      "name": "AdaTheHost",
+      "img": "ada-host.jpg"
+    },
+    {
+      "id": "grace-byte",
+      "name": "Grace Byte",
+      "img": "grace-byte.jpg"
+    },
+    {
+      "id": "caseyarcher",
+      "name": "Casey Archer",
+      "img": "casey-archer.jpg"
+    },
+    {
+      "id": "devonray",
+      "name": "Devon Ray",
+      "img": null
+    },
+    {
+      "id": "priyanewcomer",
+      "name": "Priya Newcomer",
+      "img": null
+    },
+    {
+      "id": "jordankeller",
+      "name": "Jordan Keller",
+      "img": null
+    },
+    {
+      "id": "tesslovelace",
+      "name": "Tess Lovelace",
+      "img": null
+    },
+    {
+      "id": "samseeded",
+      "name": "Sam Seeded",
+      "img": null
+    },
+    {
+      "id": "robinrow",
+      "name": "Robin Row",
+      "img": null
+    }
+  ],
+  "appearances": [
+    {
+      "episode": "fixture-sections",
+      "personId": "ada-host",
+      "isHost": true
+    },
+    {
+      "episode": "fixture-sections",
+      "personId": "grace-byte",
+      "isHost": true
+    },
+    {
+      "episode": "fixture-sections",
+      "personId": "caseyarcher",
+      "isHost": false
+    },
+    {
+      "episode": "fixture-sections",
+      "personId": "devonray",
+      "isHost": false
+    },
+    {
+      "episode": "fixture-split",
+      "personId": "ada-host",
+      "isHost": true
+    },
+    {
+      "episode": "fixture-split",
+      "personId": "grace-byte",
+      "isHost": true
+    },
+    {
+      "episode": "fixture-first-timer",
+      "personId": "ada-host",
+      "isHost": true
+    },
+    {
+      "episode": "fixture-first-timer",
+      "personId": "jordankeller",
+      "isHost": true
+    },
+    {
+      "episode": "fixture-first-timer",
+      "personId": "priyanewcomer",
+      "isHost": false
+    },
+    {
+      "episode": "fixture-long-transcript",
+      "personId": "ada-host",
+      "isHost": true
+    },
+    {
+      "episode": "fixture-long-transcript",
+      "personId": "grace-byte",
+      "isHost": true
+    },
+    {
+      "episode": "fixture-long-transcript",
+      "personId": "tesslovelace",
+      "isHost": false
+    },
+    {
+      "episode": "fixture-ethics",
+      "personId": "ada-host",
+      "isHost": true
+    },
+    {
+      "episode": "fixture-ethics",
+      "personId": "grace-byte",
+      "isHost": true
+    },
+    {
+      "episode": "fixture-ethics",
+      "personId": "caseyarcher",
+      "isHost": false
+    },
+    {
+      "episode": "fixture-archive-30",
+      "personId": "ada-host",
+      "isHost": true
+    },
+    {
+      "episode": "fixture-archive-30",
+      "personId": "grace-byte",
+      "isHost": true
+    },
+    {
+      "episode": "fixture-archive-30",
+      "personId": "caseyarcher",
+      "isHost": false
+    },
+    {
+      "episode": "fixture-archive-58",
+      "personId": "ada-host",
+      "isHost": true
+    },
+    {
+      "episode": "fixture-archive-58",
+      "personId": "grace-byte",
+      "isHost": true
+    },
+    {
+      "episode": "fixture-archive-58",
+      "personId": "samseeded",
+      "isHost": false
+    },
+    {
+      "episode": "fixture-archive-53",
+      "personId": "ada-host",
+      "isHost": true
+    },
+    {
+      "episode": "fixture-archive-53",
+      "personId": "grace-byte",
+      "isHost": true
+    },
+    {
+      "episode": "fixture-archive-53",
+      "personId": "robinrow",
+      "isHost": false
+    },
+    {
+      "episode": "fixture-archive-48",
+      "personId": "ada-host",
+      "isHost": true
+    },
+    {
+      "episode": "fixture-archive-48",
+      "personId": "grace-byte",
+      "isHost": true
+    },
+    {
+      "episode": "fixture-archive-48",
+      "personId": "samseeded",
+      "isHost": false
+    },
+    {
+      "episode": "fixture-archive-43",
+      "personId": "ada-host",
+      "isHost": true
+    },
+    {
+      "episode": "fixture-archive-43",
+      "personId": "grace-byte",
+      "isHost": true
+    },
+    {
+      "episode": "fixture-archive-43",
+      "personId": "robinrow",
+      "isHost": false
+    },
+    {
+      "episode": "fixture-archive-38",
+      "personId": "ada-host",
+      "isHost": true
+    },
+    {
+      "episode": "fixture-archive-38",
+      "personId": "grace-byte",
+      "isHost": true
+    },
+    {
+      "episode": "fixture-archive-38",
+      "personId": "samseeded",
+      "isHost": false
+    },
+    {
+      "episode": "fixture-archive-33",
+      "personId": "ada-host",
+      "isHost": true
+    },
+    {
+      "episode": "fixture-archive-33",
+      "personId": "grace-byte",
+      "isHost": true
+    },
+    {
+      "episode": "fixture-archive-33",
+      "personId": "robinrow",
+      "isHost": false
+    },
+    {
+      "episode": "fixture-archive-28",
+      "personId": "ada-host",
+      "isHost": true
+    },
+    {
+      "episode": "fixture-archive-28",
+      "personId": "grace-byte",
+      "isHost": true
+    },
+    {
+      "episode": "fixture-archive-28",
+      "personId": "samseeded",
+      "isHost": false
+    },
+    {
+      "episode": "fixture-archive-23",
+      "personId": "ada-host",
+      "isHost": true
+    },
+    {
+      "episode": "fixture-archive-23",
+      "personId": "grace-byte",
+      "isHost": true
+    },
+    {
+      "episode": "fixture-archive-23",
+      "personId": "robinrow",
+      "isHost": false
+    },
+    {
+      "episode": "fixture-archive-18",
+      "personId": "ada-host",
+      "isHost": true
+    },
+    {
+      "episode": "fixture-archive-18",
+      "personId": "grace-byte",
+      "isHost": true
+    },
+    {
+      "episode": "fixture-archive-18",
+      "personId": "samseeded",
+      "isHost": false
+    },
+    {
+      "episode": "fixture-archive-13",
+      "personId": "ada-host",
+      "isHost": true
+    },
+    {
+      "episode": "fixture-archive-13",
+      "personId": "grace-byte",
+      "isHost": true
+    },
+    {
+      "episode": "fixture-archive-13",
+      "personId": "robinrow",
+      "isHost": false
+    },
+    {
+      "episode": "fixture-archive-8",
+      "personId": "ada-host",
+      "isHost": true
+    },
+    {
+      "episode": "fixture-archive-8",
+      "personId": "grace-byte",
+      "isHost": true
+    },
+    {
+      "episode": "fixture-archive-8",
+      "personId": "samseeded",
+      "isHost": false
+    },
+    {
+      "episode": "fixture-archive-3",
+      "personId": "ada-host",
+      "isHost": true
+    },
+    {
+      "episode": "fixture-archive-3",
+      "personId": "grace-byte",
+      "isHost": true
+    },
+    {
+      "episode": "fixture-archive-3",
+      "personId": "robinrow",
+      "isHost": false
+    }
+  ],
+  "sponsors": [
+    {
+      "id": "acme-fixtures",
+      "name": "Acme Fixtures",
+      "url": "https://example.com/acme",
+      "img": "acme-fixtures.svg"
+    },
+    {
+      "id": "plum-press",
+      "name": "Plum Press",
+      "url": "https://example.com/plum",
+      "img": "https://art.fixture.example/episode-plum.png"
+    }
+  ],
+  "sponsorships": [
+    {
+      "episode": "flogging-fixtures-with-casey-and-devon",
+      "sponsorId": "acme-fixtures",
+      "url": null
+    },
+    {
+      "episode": "splitting-the-stage-between-picture-and-words",
+      "sponsorId": "acme-fixtures",
+      "url": "https://example.com/acme?ep=split"
+    },
+    {
+      "episode": "splitting-the-stage-between-picture-and-words",
+      "sponsorId": "plum-press",
+      "url": null
+    }
+  ]
+}

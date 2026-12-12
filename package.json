@@ -29,6 +29,7 @@
     "@astrojs/preact": "^6.1.6",
     "@astrojs/vercel": "^12.0.0",
     "@bryanguffey/astro-standard-site": "^1.0.3",
+    "@starpod/turso": "workspace:*",
     "astro": "7.4.14",
     "drizzle-orm": "^0.45.2",
     "html-to-text": "^9.0.5",

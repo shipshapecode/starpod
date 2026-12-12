@@ -185,9 +185,9 @@ test('every toolbar control is one height', async ({ page }) => {
     .toEqual(new Set([40]));
 });
 
-test('filters by host or guest when the database is on', async ({ page }) => {
+test('filters by host or guest when the site has a cast', async ({ page }) => {
   const menu = page.locator('#xp-people');
-  test.skip((await menu.count()) === 0, 'No guests database for this site');
+  test.skip((await menu.count()) === 0, 'No cast for this site');
   const person = await menu
     .locator('input[value]:not([value=""])')
     .nth(3)
@@ -687,7 +687,7 @@ test('leaves keys to the widgets that take them', async ({ page }) => {
 
 test('finds a host or guest by name', async ({ page }) => {
   const menu = page.locator('#xp-people');
-  test.skip((await menu.count()) === 0, 'No guests database for this site');
+  test.skip((await menu.count()) === 0, 'No cast for this site');
   const option = menu.locator('label:has(input[value]:not([value=""]))').nth(3);
   const person = await option.locator('input').getAttribute('value');
   const name = (await option.locator('span:not([class])').textContent())!;

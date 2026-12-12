@@ -1,4 +1,4 @@
-import { featured, sponsor, sponsorEpisodeUrl, urlLogoSponsor } from '../../feed/episodes';
+import { featured, sponsor, sponsorEpisodeUrl, urlLogoSponsor } from '../feed/episodes';
 
 /**
  * Which sponsors ran on which episode, keyed by episode slug. The split

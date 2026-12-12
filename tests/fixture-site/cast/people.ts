@@ -1,4 +1,4 @@
-import { guests, hosts } from '../../feed/episodes';
+import { guests, hosts } from '../feed/episodes';
 
 /**
  * Guests (and hosts) who appear on episodes. `img` is a filename inside

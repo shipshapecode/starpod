@@ -1,3 +1,4 @@
+import { tursoCast } from '@starpod/turso';
 import { defineStarpodConfig } from 'starpod/config';
 
 export default defineStarpodConfig({
@@ -38,5 +39,5 @@ export default defineStarpodConfig({
     { label: 'Store', href: 'https://whiskey.fund/', icon: 'store' }
   ],
   // Per-episode guests and sponsors from Turso.
-  database: true
+  cast: tursoCast()
 });

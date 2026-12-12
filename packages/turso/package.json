@@ -1,0 +1,42 @@
+{
+  "name": "@starpod/turso",
+  "type": "module",
+  "version": "0.0.0",
+  "description": "A Starpod cast source: each episode's guests and sponsors from a Turso/libSQL database.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Skill-Issue-Studios-LLC/starpod.git",
+    "directory": "packages/turso"
+  },
+  "license": "MIT",
+  "keywords": [
+    "starpod",
+    "podcast",
+    "turso",
+    "libsql"
+  ],
+  "files": [
+    "src"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./db": "./src/db.ts",
+    "./schema": "./src/schema.ts"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.17.3",
+    "drizzle-orm": "^0.45.2"
+  },
+  "peerDependencies": {
+    "starpod": "workspace:^"
+  },
+  "devDependencies": {
+    "starpod": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": "^22.23.4"
+  }
+}

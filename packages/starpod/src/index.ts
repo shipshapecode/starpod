@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { readdir, readFile, rm } from 'node:fs/promises';
 import { resolve as resolvePath } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,9 +14,7 @@ import { fontProviders } from 'astro/config';
 import * as pagefind from 'pagefind';
 import type { Plugin as VitePlugin } from 'vite';
 
-import { parse } from 'valibot';
-
-import { CastFileSchema, type CastFile } from './cast-file';
+import { castModule } from './cast/module';
 import { withTranscriptTimestamps } from './markdown-processor';
 import type { SearchRecord } from './pages/_starpod/search-records.json';
 import {
@@ -48,21 +45,10 @@ const COMPONENT_PATHS: Record<OverridableComponent, string> = {
   ShowArtwork: './components/ShowArtwork.astro'
 };
 
-/** The cast file, parsed; a malformed one fails the build rather than dropping people. */
-function readCastFile(rootDir: string, path: string | undefined): CastFile | null {
-  if (!path) {
-    return null;
-  }
-  const file = resolvePath(rootDir, path);
-  try {
-    return parse(CastFileSchema, JSON.parse(readFileSync(file, 'utf8')));
-  } catch (error) {
-    throw new Error(`[starpod] The cast file ${file} could not be read.`, { cause: error });
-  }
-}
-
 const VIRTUAL_CONFIG_ID = 'virtual:starpod/config';
 const RESOLVED_VIRTUAL_CONFIG_ID = '\0' + VIRTUAL_CONFIG_ID;
+const VIRTUAL_CAST_ID = 'virtual:starpod/cast';
+const RESOLVED_VIRTUAL_CAST_ID = '\0' + VIRTUAL_CAST_ID;
 const VIRTUAL_USER_CSS_ID = 'virtual:starpod/user-css';
 const RESOLVED_VIRTUAL_USER_CSS_ID = '\0' + VIRTUAL_USER_CSS_ID;
 const VIRTUAL_COMPONENT_PREFIX = 'virtual:starpod/components/';
@@ -84,6 +70,9 @@ function starpodVitePlugin(
     resolveId(id) {
       if (id === VIRTUAL_CONFIG_ID) {
         return RESOLVED_VIRTUAL_CONFIG_ID;
+      }
+      if (id === VIRTUAL_CAST_ID) {
+        return RESOLVED_VIRTUAL_CAST_ID;
       }
       if (id === VIRTUAL_USER_CSS_ID) {
         return RESOLVED_VIRTUAL_USER_CSS_ID;
@@ -108,8 +97,7 @@ function starpodVitePlugin(
       if (id === RESOLVED_VIRTUAL_CONFIG_ID) {
         // The show's details; the options below are served on their own.
         const {
-          database,
-          cast,
+          cast: _cast,
           components: _components,
           customCss: _customCss,
           head,
@@ -117,11 +105,17 @@ function starpodVitePlugin(
         } = config;
         return [
           `export default ${JSON.stringify(show)};`,
-          `export const database = ${database === true};`,
-          `export const castFile = ${JSON.stringify(readCastFile(rootDir, cast))};`,
           `export const vercel = ${onVercel()};`,
           `export const head = ${JSON.stringify(head ?? [])};`
         ].join('\n');
+      }
+      if (id === RESOLVED_VIRTUAL_CAST_ID) {
+        // The source's options may hold secrets; the dev server must never
+        // hand them to a browser.
+        if (this.environment?.config.consumer === 'client') {
+          this.error(`${VIRTUAL_CAST_ID} is server-only`);
+        }
+        return castModule(config.cast, root);
       }
       if (id === RESOLVED_VIRTUAL_USER_CSS_ID) {
         const imports = (config.customCss ?? []).map(
@@ -299,7 +293,7 @@ function secondArgumentMessage(options: unknown): string {
     options && typeof options === 'object' ? Object.keys(options) : [];
   const moved = names.length
     ? names.map((name) => `    ${name}: …,`).join('\n')
-    : '    database: true,\n    head: […],';
+    : '    cast: …,\n    head: […],';
   return `[starpod] starpod() takes one config object since Starpod 3.0; the second argument is gone.
 
 Move its options into the config, in starpod.config.ts or in the call:

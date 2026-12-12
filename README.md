@@ -19,7 +19,7 @@ npx starpod new my-podcast
 
 Or add Starpod to an existing Astro project — see the
 [package README](./packages/starpod/README.md) for the full guide,
-configuration reference, integration options (database, component overrides,
+configuration reference, integration options (cast sources, component overrides,
 custom CSS), and custom-page docs.
 
 ## This repository
@@ -243,10 +243,13 @@ the [`@bryanguffey/astro-standard-site` README](https://github.com/musicjunkieg/
 
 #### Configuring guests
 
-Per-episode guests and sponsors are optional, powered by Turso and Drizzle.
-Enable with `database: true` in `starpod.config.ts` — see the
-[package README](./packages/starpod/README.md#database-guests--sponsors) for
-setup. When disabled, episode pages simply render without those sections.
+Per-episode guests and sponsors are optional. Set `cast` in
+`starpod.config.ts` to a cast source: `castFile('./cast.json')` from
+`starpod/cast`, or `tursoCast()` from `@starpod/turso` for a Turso database,
+which whiskey.fm uses. See the
+[package README](./packages/starpod/README.md#guests-and-sponsors). Without
+one, episodes show the people their feed names, else the hosts, and no
+sponsors.
 
 ### LLM Discovery Features
 

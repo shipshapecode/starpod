@@ -5,6 +5,7 @@ import {
   validateStarpodConfig,
   type StarpodConfig
 } from 'starpod/src/utils/config';
+import { castFile } from 'starpod/cast';
 import starpod from 'starpod/src/index';
 
 const validConfig: StarpodConfig = {
@@ -92,15 +93,13 @@ describe('defineStarpodConfig', () => {
   it('takes the site options in the same object', () => {
     const config = defineStarpodConfig({
       ...validConfig,
-      database: true,
-      cast: './cast.json',
+      cast: castFile('./cast.json'),
       components: { Hosts: './src/components/MyHosts.astro' },
       customCss: ['./src/styles/theme.css'],
       head: [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex' } }]
     });
     expect(config).toMatchObject({
-      database: true,
-      cast: './cast.json',
+      cast: { name: 'cast file', options: { path: './cast.json' } },
       components: { Hosts: './src/components/MyHosts.astro' },
       customCss: ['./src/styles/theme.css'],
       head: [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex' } }]
@@ -116,13 +115,32 @@ describe('defineStarpodConfig', () => {
     expect(config.components).toEqual({ Hosts: undefined });
   });
 
+  it('says what replaced database', () => {
+    expect(() =>
+      validateStarpodConfig({
+        ...validConfig,
+        // @ts-expect-error: removed in Starpod 3.0
+        database: true
+      })
+    ).toThrow(/  - database: database was removed in Starpod 3\.0; .*cast: tursoCast\(\) from '@starpod\/turso'/);
+  });
+
+  it('refuses cast options that are not JSON', () => {
+    expect(() =>
+      validateStarpodConfig({
+        ...validConfig,
+        cast: { name: 'mine', entrypoint: './cast.ts', options: { when: new Date() } as never }
+      })
+    ).toThrow(/  - cast\.options: cast\.options must be JSON/);
+  });
+
   it('names the path of a bad option', () => {
     let message = '';
     try {
       validateStarpodConfig({
         ...validConfig,
-        // @ts-expect-error: not a boolean
-        database: 'yes',
+        // @ts-expect-error: a path, not a cast source
+        cast: './cast.json',
         // @ts-expect-error: not a component Starpod has
         components: { Sidebar: './src/components/Sidebar.astro' },
         // @ts-expect-error: a path, not a list
@@ -132,7 +150,7 @@ describe('defineStarpodConfig', () => {
     } catch (error) {
       message = (error as Error).message;
     }
-    expect(message).toMatch(/  - database: database must be true or false/);
+    expect(message).toMatch(/  - cast: cast must be a cast source: castFile\('\.\/cast\.json'\)/);
     expect(message).toMatch(/  - components\.Sidebar: components can replace: Breadcrumbs/);
     expect(message).toMatch(/  - customCss: customCss must be an array of paths/);
     expect(message).toMatch(/  - head\.0: Starpod writes <meta name="description">/);

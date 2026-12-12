@@ -39,8 +39,8 @@ Whatnot podcast).
 
 ## Architecture
 
-Starpod ships as the `starpod` Astro integration in `packages/starpod/`. The
-repo root is the whiskey.fm reference site that consumes it: its config files,
+Starpod ships as the `starpod` Astro integration in `packages/starpod/`.
+`packages/turso/` is `@starpod/turso`, the Turso cast source. The repo root is the whiskey.fm reference site that consumes it: its config files,
 `db/seed.ts` and `db/data/`, and a `src/` holding only the sponsor page,
 images and transcripts. Below, `src/...` means `packages/starpod/src/...`
 unless it says the site's `src/`.
@@ -52,14 +52,15 @@ unless it says the site's `src/`.
   Node host
 - **Preact** for interactive components (player, search, contact form)
 - **Tailwind CSS v4** via Vite plugin
-- **Drizzle ORM** with Turso/libSQL for episode guests and sponsors
+- **Drizzle ORM** with Turso/libSQL for whiskey.fm's episode guests and
+  sponsors, in `@starpod/turso`
 - **Valibot** for config validation
 
 ### Key Configuration
 
 - `starpod.config.ts` — the one object `starpod()` takes: podcast metadata
   (hosts, platforms, RSS feed URL, description, links) and the site's options
-  (`database`, `cast`, `components`, `customCss`, `head`). Uses
+  (`cast`, `components`, `customCss`, `head`). Uses
   `defineStarpodConfig()` from `src/utils/config.ts` for type safety and
   validation. `starpod()` refuses a second argument.
 - `astro.config.mjs` — Astro config. It picks the Vercel adapter when
@@ -71,19 +72,25 @@ unless it says the site's `src/`.
   build resizes images with sharp and caches them in
   `node_modules/.astro/assets/`.
 - `drizzle.config.ts` — Drizzle Kit config for schema push, migrations, and
-  studio.
+  studio, on `@starpod/turso`'s schema.
 
 ### Data Flow
 
 Episodes are fetched from the RSS feed at build time via `src/lib/rss.ts`.
-Each episode's hosts and guests come from the database where it lists the
-episode (or, with the `cast` option, a JSON file of the same rows,
-`src/cast-file.ts`), else from the feed's `<podcast:person>` tags, else the
-config's `hosts` (`src/lib/people.ts`).
-Guest/sponsor data lives in `db/data/` as TypeScript files and is seeded to
-Turso via `db/seed.ts`. The DB schema is in `src/db/schema.ts` (Drizzle ORM)
-with tables: Episode, Person, HostOrGuest, Sponsor, SponsorForEpisode. The DB
-connection is configured in `src/db/index.ts`.
+Each episode's hosts and guests come from the site's cast source where it
+lists the episode, else from the feed's `<podcast:person>` tags, else the
+config's `hosts` (`src/lib/people.ts`); its sponsors come from the cast
+source alone (`src/lib/sponsors.ts`). A cast source (`src/cast/index.ts`,
+the `cast` option) names an entrypoint module whose default export loads a
+`Cast`; the integration serves it as `virtual:starpod/cast`, and
+`src/lib/cast-source.ts` loads it once and validates it. A cast names each
+episode by feed id (guid, else audio URL) or slug, feed id first.
+`castFile(path)` (`src/cast/file.ts`, from `starpod/cast`) reads a JSON
+file; `tursoCast()` (`packages/turso`) reads Turso. whiskey.fm uses Turso:
+its guest/sponsor data lives in `db/data/` as TypeScript files and is seeded
+via `db/seed.ts`. The schema is in `packages/turso/src/schema.ts` (Drizzle
+ORM) with tables: Episode, Person, HostOrGuest, Sponsor, SponsorForEpisode;
+`createDb` is in `packages/turso/src/db.ts`.
 
 ### Source Structure
 
@@ -145,8 +152,9 @@ connection is configured in `src/db/index.ts`.
   restart to take effect, since Astro's content render cache doesn't reload
   it on hot-reload.
 - `src/layouts/Layout.astro` — Single shared layout.
-- `src/db/` — Database schema (`schema.ts`) and connection (`index.ts`). The
-  site's `db/` holds the seed script (`seed.ts`) and static data files
+- `src/cast/` — the cast source types and schema (`index.ts`, exported as
+  `starpod/cast`) and `castFile()`'s loader (`file.ts`). The site's `db/`
+  holds whiskey.fm's seed script (`seed.ts`) and static data files
   (`data/`).
 
 ### Testing
@@ -165,8 +173,10 @@ connection is configured in `src/db/index.ts`.
   which every spec imports. Any other request fails the build or the test,
   except the build's requests to Google Fonts, which Astro's font resolver
   needs and `feed/msw.mjs` lets through.
-  The media is generated silence and colour bars (`feed/media.sh`). The
-  database is a local SQLite file seeded from its `db/data`.
+  The media is generated silence and colour bars (`feed/media.sh`). Its
+  guests and sponsors come from `castFile('./cast.json')`, which
+  `feed:write` also writes, from `tests/fixture-site/cast/`. The Turso source
+  is covered by `tests/unit/turso-cast.test.ts` and CI's whiskey-fm build.
 
 ### TypeScript
 

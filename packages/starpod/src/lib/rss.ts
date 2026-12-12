@@ -111,7 +111,7 @@ export interface Episode {
   // switch to audio.
   video?: FeedVideo;
   // The episode's hosts and guests from its `<podcast:person>` tags, when the
-  // feed names them (src/lib/people.ts prefers the guests database).
+  // feed names them (src/lib/people.ts prefers the cast source's).
   people?: Array<FeedPerson>;
   // A transcript referenced by the feed's `<podcast:transcript>` tag, if any.
   // Used as a fallback when no explicit markdown transcript is provided for the
