@@ -9,6 +9,7 @@ import { ArrowOutIcon, GithubIcon, LinkIcon, XIcon } from '../components/icons';
 import { matchNames } from '../lib/cast';
 import { optimizeImage } from '../lib/optimize-episode-image';
 import { peopleBySlug, photoOf } from '../lib/people';
+import { fitWidth } from '../lib/remote-image';
 import { getAllEpisodes, getShowInfo, type Episode } from '../lib/rss';
 import starpodConfig from 'virtual:starpod/config';
 import LargePlatforms from 'virtual:starpod/components/LargePlatforms';
@@ -122,12 +123,11 @@ const hostPhotoSizes =
   '(min-width: 1380px) 380px, (min-width: 1030px) 36vw, (min-width: 710px) 46vw, 94vw';
 // A photo from a URL at most 960 wide, as a file's is, and never enlarged.
 const remotePhoto = (photo: { src: string; width: number; height: number }) => {
-  const width = Math.min(960, photo.width);
+  const size = fitWidth(photo, 960);
   return {
     src: photo.src,
-    width,
-    height: Math.round((photo.height * width) / photo.width),
-    widths: [...hostPhotoWidths.filter((each) => each < width), width]
+    ...size,
+    widths: [...hostPhotoWidths.filter((each) => each < size.width), size.width]
   };
 };
 
@@ -178,7 +178,18 @@ const voiceName: Record<number, string> = {
                 data-props-for="img-color"
                 data-props-to=".ab-host"
               >
-                {host.photo && 'remote' in host.photo ? (
+                {host.photo &&
+                'remote' in host.photo &&
+                host.photo.format === 'svg' ? (
+                  // An SVG scales itself, and Astro's image service can't
+                  // convert it: it is used as it is.
+                  <img
+                    alt=""
+                    class={hostPhoto}
+                    src={host.photo.src}
+                    {...fitWidth(host.photo, 960)}
+                  />
+                ) : host.photo && 'remote' in host.photo ? (
                   <Image
                     alt=""
                     class={hostPhoto}

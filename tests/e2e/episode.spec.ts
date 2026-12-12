@@ -492,6 +492,27 @@ test.describe('episode page navigation', () => {
     });
   }
 
+  // Devon's photo is an SVG URL, which Astro's image service can't convert
+  // to WebP: the build keeps it as it is rather than failing.
+  test('shows a photo from an SVG URL as it is', async ({ page }) => {
+    await page.goto(page239);
+    const face = page
+      .locator('[data-ep-people] li', { hasText: guests.devon.name })
+      .locator('.person-face img');
+    await face.scrollIntoViewIfNeeded();
+    await expect(face).toHaveAttribute(
+      'src',
+      /^https:\/\/art\.fixture\.example\/devon-ray\.svg$/
+    );
+    await expect
+      .poll(() =>
+        face.evaluate(
+          (img: HTMLImageElement) => img.complete && img.naturalWidth > 0
+        )
+      )
+      .toBe(true);
+  });
+
   test('a person opens in place to their other episodes', async ({ page }) => {
     await page.goto(page239);
     const person = page.getByRole('button', { name: guests.casey.name });

@@ -169,7 +169,7 @@ const faces = new Map<string, Promise<string>>();
 
 /**
  * A person's face, square at `size`: their photo (a file in src/img/people,
- * or an image URL), else the avatar.
+ * or an image URL, as WebP; an SVG URL as it is), else the avatar.
  */
 export function faceOf(
   img: string | null | undefined,
@@ -184,6 +184,10 @@ export function faceOf(
         const src = photo && 'remote' in photo ? photo.src : photo;
         if (!src) {
           return avatar;
+        }
+        // An SVG scales itself, and Astro's image service can't convert it.
+        if (photo && 'remote' in photo && photo.format === 'svg') {
+          return photo.src;
         }
         try {
           return (
