@@ -25,7 +25,7 @@ import {
 
 import { hostVoices } from '../lib/cast';
 import { getShowInfo } from '../lib/rss';
-import starpodConfig, { vercel } from 'virtual:starpod/config';
+import starpodConfig, { head, vercel } from 'virtual:starpod/config';
 
 import '../styles/global.css';
 // Site-provided stylesheets from the integration's `customCss` option; loads
@@ -189,6 +189,8 @@ const publicationLinkTag =
     />
 
     {publicationLinkTag && <Fragment set:html={publicationLinkTag} />}
+
+    {head.map(({ tag: Tag, attrs, content }) => <Tag {...attrs} set:html={content} />)}
 
     <slot name="head" />
     <ClientRouter />

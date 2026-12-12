@@ -110,7 +110,9 @@ starpod(starpodConfig, {
   components: { Hosts: './src/components/MyHosts.astro' },
   // Stylesheets loaded after the built-in ones — set the theme's CSS
   // variables here (see Theming).
-  customCss: ['./src/styles/theme.css']
+  customCss: ['./src/styles/theme.css'],
+  // Extra tags for every page's <head> (see Head tags below).
+  head: [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex' } }]
 });
 ```
 
@@ -121,6 +123,27 @@ releases, so don't style against them.
 
 Overridable components: `Breadcrumbs`, `EpisodeList`, `Hosts`,
 `InfoCard`, `LargePlatforms`, `NotFoundContent`, `Platforms`, `ShowArtwork`.
+
+### Head tags
+
+`head` adds tags to every page's `<head>`, after the ones Starpod writes.
+Use it for an analytics snippet, a verification tag, or to keep search
+engines away while a site is unfinished. Each entry is a `tag` (`link`,
+`meta`, `noscript`, `script` or `style`), its `attrs`, and its `content`:
+
+```js
+head: [
+  { tag: 'meta', attrs: { name: 'robots', content: 'noindex' } },
+  { tag: 'script', attrs: { src: 'https://example.com/analytics.js', defer: true } },
+  { tag: 'script', content: "console.log('Hello from every page')" }
+]
+```
+
+Starpod writes each page's title, description, canonical link and social
+cards itself, so `head` can't replace them, and `title` and `base` aren't
+accepted. A script in `head` runs on the first page someone loads, not on
+each page they move to: to run on every page, listen for Astro's
+`astro:page-load` event.
 
 ### Overrides in the sidebar
 
