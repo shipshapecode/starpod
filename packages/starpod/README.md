@@ -650,17 +650,22 @@ In `db/seed.ts`, import from the new package:
 +} from '@starpod/turso/schema';
 ```
 
-In `drizzle.config.ts`, point `schema` at it:
+In `drizzle.config.ts`, point `schema` at it, and limit pushes to
+Starpod's tables:
 
 ```diff
 -  schema: './node_modules/starpod/src/db/schema.ts',
 +  schema: './node_modules/@starpod/turso/src/schema.ts',
++  tablesFilter: ['Episode', 'Person', 'HostOrGuest', 'Sponsor', 'SponsorForEpisode'],
 ```
 
+Without `tablesFilter`, `drizzle-kit push` compares the whole database
+with Starpod's schema and offers to drop any other table in it.
+
 The environment variables (`ASTRO_DB_REMOTE_URL`, `ASTRO_DB_APP_TOKEN`)
-are unchanged. Run `pnpm db:push` once: a database created before
-`SponsorForEpisode.url` existed gets the column, and any other database is
-left as it is. Without the column, `tursoCast()` can't read the database,
+are unchanged. With `tablesFilter` in place, run `pnpm db:push` once: it
+adds `SponsorForEpisode.url` if your database predates it, and changes
+nothing else. Without the column, `tursoCast()` can't read the database,
 so it logs a warning and the site builds without its guests and sponsors.
 If your seed doesn't write `SponsorForEpisode.url` either, see
 [Per-episode sponsor links](../turso/README.md#per-episode-sponsor-links).
