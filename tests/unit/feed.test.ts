@@ -82,6 +82,22 @@ describe('parseFeed', () => {
     expect(item.description).toBe('Notes');
   });
 
+  it("keeps the item's title when the group's is empty", () => {
+    const [item] = parseFeed(
+      feed('<item><title>Plain</title><media:group><media:title></media:title></media:group></item>')
+    ).items;
+
+    expect(item.title).toBe('Plain');
+  });
+
+  it('has no description from an empty or attribute-only summary', () => {
+    const items = parseFeed(
+      feed('<item><summary type="text"/></item><item><summary></summary></item>')
+    ).items;
+
+    expect(items.map((item) => item.description)).toEqual([undefined, undefined]);
+  });
+
   it('keeps show notes as text when they read as a number', () => {
     const [item] = parseFeed(
       feed('<item><content:encoded>&#49;</content:encoded><itunes:episode>7</itunes:episode></item>')

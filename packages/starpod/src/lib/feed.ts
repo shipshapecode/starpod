@@ -31,6 +31,14 @@ const list = (value: Node): Array<Node> =>
 /** An element's text, whether or not it has attributes. */
 const text = (value: Node) => value?.$text ?? value;
 
+/** An element's text if it has some: an empty or attribute-only one has none. */
+const textIn = (value: Node): string | undefined => {
+  const found = text(value);
+  return (typeof found === 'string' || typeof found === 'number') && `${found}` !== ''
+    ? `${found}`
+    : undefined;
+};
+
 export function parseFeed(xml: string) {
   const parsed = parser.parse(xml);
   const root = parsed.rss?.channel ?? parsed.feed;
@@ -55,12 +63,12 @@ export function parseFeed(xml: string) {
         // A Media RSS group's title and description come first, as they
         // did in rss-to-json; then a summary with attributes, the
         // description, and last a plain summary.
-        title: text(group?.['media:title']) ?? text(item.title),
+        title: textIn(group?.['media:title']) ?? text(item.title),
         description:
-          text(group?.['media:description']) ||
-          item.summary?.$text ||
-          item.description ||
-          text(item.summary),
+          textIn(group?.['media:description']) ??
+          textIn(item.summary?.$text) ??
+          item.description ??
+          textIn(item.summary),
         published: date ? Date.parse(date) : Date.now(),
         enclosures: [
           ...list(item.enclosure),
