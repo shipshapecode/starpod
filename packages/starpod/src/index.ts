@@ -18,6 +18,7 @@ import type { Plugin as VitePlugin } from 'vite';
 import { parse } from 'valibot';
 
 import { CastFileSchema, type CastFile } from './cast-file';
+import { validateHead, type HeadEntry } from './head';
 import { withTranscriptTimestamps } from './markdown-processor';
 import type { SearchRecord } from './pages/_starpod/search-records.json';
 import { validateStarpodConfig, type StarpodConfig } from './utils/config';
@@ -70,6 +71,13 @@ export interface StarpodOptions {
    * `['./src/styles/theme.css']`. Paths are resolved from the project root.
    */
   customCss?: string[];
+  /**
+   * Extra tags for every page's `<head>`, after Starpod's own, e.g.
+   * `[{ tag: 'meta', attrs: { name: 'robots', content: 'noindex' } }]`.
+   * A tag is `link`, `meta`, `noscript`, `script` or `style`; Starpod writes
+   * the title, description and social cards itself.
+   */
+  head?: Array<HeadEntry>;
 }
 
 /** The cast file, parsed; a malformed one fails the build rather than dropping people. */
@@ -135,7 +143,8 @@ function starpodVitePlugin(
           `export default ${JSON.stringify(config)};`,
           `export const database = ${options.database === true};`,
           `export const castFile = ${JSON.stringify(readCastFile(rootDir, options.cast))};`,
-          `export const vercel = ${onVercel()};`
+          `export const vercel = ${onVercel()};`,
+          `export const head = ${JSON.stringify(options.head ?? [])};`
         ].join('\n');
       }
       if (id === RESOLVED_VIRTUAL_USER_CSS_ID) {
@@ -320,6 +329,7 @@ export default function starpod(
   // Validated here too so configs that skipped defineStarpodConfig still
   // get checked.
   const starpodConfig = validateStarpodConfig(config);
+  const starpodOptions = { ...options, head: validateHead(options.head) };
   let projectRoot: URL;
   // The site picks its adapter in astro.config.mjs; Starpod only reads it.
   // Known once astro:config:done runs, before any module loads.
@@ -439,7 +449,7 @@ export default function starpod(
               tailwindcss(),
               starpodVitePlugin(
                 starpodConfig,
-                options,
+                starpodOptions,
                 config.root,
                 () => onVercel
               )
