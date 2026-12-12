@@ -4,6 +4,7 @@
  * the loader gives null, and people come from the feed and the configured
  * hosts.
  */
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import type { CastSource } from './index';
@@ -20,7 +21,7 @@ export function castModule(source: CastSource | undefined, root: URL): string {
     entrypoint instanceof URL
       ? fileURLToPath(entrypoint)
       : entrypoint.startsWith('.')
-        ? fileURLToPath(new URL(entrypoint, root))
+        ? resolve(fileURLToPath(root), entrypoint)
         : entrypoint;
   // Omitted options reach the loader as undefined, as CastLoader's type says.
   const options =

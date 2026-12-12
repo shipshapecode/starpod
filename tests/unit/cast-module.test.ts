@@ -53,4 +53,15 @@ describe('virtual:starpod/cast', () => {
       ).options
     ).toEqual({ path: './a.json', n: [1] });
   });
+
+  it('resolves a relative entrypoint from the root as a path, # and all', () => {
+    const site = mkdtempSync(join(tmpdir(), 'starpod-cast-root-'));
+
+    const module = castModule(
+      { name: 'local', entrypoint: './cast #1.mjs' },
+      pathToFileURL(`${site}/`)
+    );
+
+    expect(module).toContain(JSON.stringify(join(site, 'cast #1.mjs')));
+  });
 });
