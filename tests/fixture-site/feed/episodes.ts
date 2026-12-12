@@ -1,6 +1,6 @@
 /**
  * The fixture show: the one source for its feed (write-feed.ts writes
- * feed.xml and the transcripts from it), its seeded database (db/data) and
+ * feed.xml and the transcripts from it), its cast file (../cast) and
  * the e2e specs, which name episodes, people and words through this module.
  */
 import { dasherize } from '../../../packages/starpod/src/utils/dasherize';
@@ -94,13 +94,13 @@ export interface Episode extends FixtureEpisode {
   path: string;
 }
 
-/** The hosts, named alike in starpod.config.ts, the database and the feed. */
+/** The hosts, named alike in starpod.config.ts, the cast and the feed. */
 export const hosts = {
   ada: { id: 'ada-host', name: 'AdaTheHost', speaksAs: 'Ada Lovelace' },
   grace: { id: 'grace-byte', name: 'Grace Byte', speaksAs: 'Grace Byte' }
 };
 
-/** Guests, from the seeded database. */
+/** Guests, from the cast file. */
 export const guests = {
   /** On three episodes, the first guest alphabetically wherever they are. */
   casey: { id: 'caseyarcher', name: 'Casey Archer' },
@@ -259,7 +259,7 @@ const featuredEpisodes = {
   },
   /**
    * The split stage: video beside a long timed markdown transcript whose
-   * speakers are named as in the database, and a sponsor.
+   * speakers are named as in the cast, and a sponsor.
    */
   split: {
     guid: 'fixture-split',
@@ -357,7 +357,7 @@ const featuredEpisodes = {
     }
   },
   /**
-   * A short stage: audio only, nobody in the database, and a markdown
+   * A short stage: audio only, nobody in the cast, and a markdown
    * transcript without cues, so the live lines come from the feed's VTT.
    */
   shortStage: {

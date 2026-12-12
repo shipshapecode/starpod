@@ -56,8 +56,8 @@ jobs:
         run: pnpm test:unit run
 
   # The e2e suite's site: tests/fixture-site, a made-up show whose feed and
-  # media come from a host in the repo (tests/fixture-site/feed), with a
-  # database seeded from its db/data. Built once; every browser serves it.
+  # media come from a host in the repo (tests/fixture-site/feed), with its
+  # guests and sponsors from cast.json. Built once; every browser serves it.
   fixture-site:
     timeout-minutes: 10
     runs-on: ubuntu-24.04
@@ -95,8 +95,8 @@ jobs:
           retention-days: 1
 
   # whiskey.fm, the reference site at the repo root, built from its live feed
-  # so it can't break unseen. Its guests and sponsors come from a local
-  # database seeded from db/data, never the production one.
+  # so it can't break unseen. Its guests and sponsors come from tursoCast()
+  # on a local database seeded from db/data, never the production one.
   whiskey-fm:
     timeout-minutes: 15
     runs-on: ubuntu-latest

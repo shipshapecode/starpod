@@ -1,11 +1,13 @@
 /**
- * Writes the fixture feed and every transcript from episodes.ts. Run
+ * Writes the fixture feed and every transcript from episodes.ts, and the
+ * cast file from ../cast. Run
  * `pnpm feed:write` after changing the episodes; a unit test fails while the
  * files on disk and episodes.ts disagree.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
+import cast from '../cast';
 import {
   AUDIO,
   AUDIO_BYTES,
@@ -199,7 +201,11 @@ const SITE = new URL('../', import.meta.url);
 
 /** Every generated file, keyed by its path in the fixture site. */
 export function fixtureFiles(): Record<string, string> {
-  return { 'feed/files/feed.xml': feedXml(), ...transcriptFiles() };
+  return {
+    'feed/files/feed.xml': feedXml(),
+    'cast.json': `${JSON.stringify(cast, null, 2)}\n`,
+    ...transcriptFiles()
+  };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

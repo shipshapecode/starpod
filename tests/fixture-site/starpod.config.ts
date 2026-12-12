@@ -1,3 +1,4 @@
+import { castFile } from 'starpod/cast';
 import { defineStarpodConfig } from 'starpod/config';
 
 import { hosts, ORIGINS, show } from './feed/episodes';
@@ -33,7 +34,7 @@ export default defineStarpodConfig({
   // Never fetched: the build answers the fixture's URLs itself (feed/msw.mjs).
   rssFeed: `${ORIGINS.feed}/show.xml`,
   links: [{ label: 'Store', href: 'https://example.com/store', icon: 'store' }],
-  database: true,
+  cast: castFile('./cast.json'),
   head: [
     { tag: 'meta', attrs: { name: 'fixture-head', content: 'from the head option' } },
     { tag: 'script', content: "document.documentElement.dataset.fixtureHead = 'ran';" }

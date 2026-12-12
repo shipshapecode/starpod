@@ -6,9 +6,8 @@
   "scripts": {
     "astro": "astro",
     "build": "astro check && pnpm build:site",
-    "build:site": "pnpm db && rm -f node_modules/.astro/data-store.json && ASTRO_DB_REMOTE_URL=file:fixture.db ASTRO_TELEMETRY_DISABLED=1 NODE_OPTIONS='--import ./feed/msw.mjs' astro build",
-    "db": "rm -f fixture.db && drizzle-kit push --force && tsx --import ./feed/msw.mjs db/seed.ts",
-    "dev": "pnpm db && ASTRO_DB_REMOTE_URL=file:fixture.db ASTRO_TELEMETRY_DISABLED=1 NODE_OPTIONS='--import ./feed/msw.mjs' astro dev",
+    "build:site": "rm -f node_modules/.astro/data-store.json && ASTRO_TELEMETRY_DISABLED=1 NODE_OPTIONS='--import ./feed/msw.mjs' astro build",
+    "dev": "ASTRO_TELEMETRY_DISABLED=1 NODE_OPTIONS='--import ./feed/msw.mjs' astro dev",
     "feed:write": "tsx feed/write-feed.ts",
     "media": "bash feed/media.sh",
     "start": "node --import ./feed/msw.mjs dist/server/entry.mjs"
@@ -22,8 +21,6 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "drizzle-kit": "^0.31.10",
-    "drizzle-orm": "^0.45.2",
     "msw": "^2.15.0",
     "sharp": "^0.34.5",
     "tsx": "^4.22.4",

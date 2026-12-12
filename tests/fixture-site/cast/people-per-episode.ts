@@ -4,7 +4,7 @@ import {
   featured,
   guests,
   hosts
-} from '../../feed/episodes';
+} from '../feed/episodes';
 
 type Cast = Array<{ id: string; isHost?: boolean }>;
 
@@ -16,7 +16,7 @@ const rotation = [guests.sam, guests.robin];
 
 /**
  * Who appears on which episode, keyed by episode slug. Episodes the
- * database doesn't list take their people from the feed, or have none.
+ * cast doesn't list take their people from the feed, or have none.
  */
 export default {
   [featured.sections.slug]: [
