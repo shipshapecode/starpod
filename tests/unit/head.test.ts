@@ -89,4 +89,18 @@ describe('the head option', () => {
   it('says so when head is not a list', () => {
     expect(() => validateHead({ tag: 'meta' })).toThrow(/head: must be an array of tags/);
   });
+
+  it('refuses an attribute set twice in different cases', () => {
+    expect(() =>
+      validateHead([
+        { tag: 'meta', attrs: { name: 'description', NAME: 'robots', content: 'Mine' } }
+      ])
+    ).toThrow('  - head.0: sets name more than once, in different cases');
+  });
+
+  it('checks only the attributes that reach the page', () => {
+    const head = [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex', charset: undefined } }];
+
+    expect(validateHead(head)).toEqual(head);
+  });
 });

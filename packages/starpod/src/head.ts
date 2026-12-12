@@ -40,11 +40,25 @@ const OWN_META_NAMES = new Set([
 ]);
 const OWN_LINK_RELS = new Set(['apple-touch-icon', 'canonical', 'icon', 'manifest', 'sitemap']);
 
-/** Which of Starpod's own tags an entry would repeat, if any. */
-function repeats({ tag, attrs = {} }: HeadEntry): string | undefined {
+/**
+ * What's wrong with an otherwise valid entry, if anything: an attribute set
+ * twice in different cases (the browser keeps the first), or a tag Starpod
+ * writes itself.
+ */
+function conflict({ tag, attrs = {} }: HeadEntry): string | undefined {
+  // Only the attributes that reach the page: Astro leaves out undefined and
+  // false ones.
+  const written = Object.entries(attrs).filter(
+    ([, value]) => value !== undefined && value !== false
+  );
+  const names = written.map(([name]) => name.toLowerCase());
+  const twice = names.find((name, index) => names.indexOf(name) !== index);
+  if (twice) {
+    return `sets ${twice} more than once, in different cases`;
+  }
   // HTML attribute names, and the values compared here, ignore case.
   const attributes = new Map(
-    Object.entries(attrs).map(([name, value]) => [
+    written.map(([name, value]) => [
       name.toLowerCase(),
       typeof value === 'string' ? value.trim().toLowerCase() : value
     ])
@@ -53,26 +67,27 @@ function repeats({ tag, attrs = {} }: HeadEntry): string | undefined {
     const found = attributes.get(name);
     return typeof found === 'string' ? found : '';
   };
+  const own = (markup: string) => `Starpod writes ${markup} itself, from your show's details`;
   if (tag === 'meta') {
     const name = value('name');
     const property = value('property');
     if (attributes.has('charset')) {
-      return '<meta charset>';
+      return own('<meta charset>');
     }
     if (OWN_META_NAMES.has(name) || name.startsWith('twitter:')) {
-      return `<meta name="${name}">`;
+      return own(`<meta name="${name}">`);
     }
     if (property.startsWith('og:')) {
-      return `<meta property="${property}">`;
+      return own(`<meta property="${property}">`);
     }
   }
   if (tag === 'link') {
     // `rel` is a list of relations separated by spaces.
-    const own = value('rel')
+    const rel = value('rel')
       .split(/\s+/)
-      .find((rel) => OWN_LINK_RELS.has(rel));
-    if (own) {
-      return `<link rel="${own}">`;
+      .find((relation) => OWN_LINK_RELS.has(relation));
+    if (rel) {
+      return own(`<link rel="${rel}">`);
     }
   }
   return undefined;
@@ -96,8 +111,8 @@ export function validateHead(head: unknown): Array<HeadEntry> {
       });
     }
     entries.push(result.output);
-    const own = repeats(result.output);
-    return own ? [`  - head.${index}: Starpod writes ${own} itself, from your show's details`] : [];
+    const problem = conflict(result.output);
+    return problem ? [`  - head.${index}: ${problem}`] : [];
   });
   if (problems.length) {
     throw new Error(`[starpod] Invalid head option:\n${problems.join('\n')}`);
