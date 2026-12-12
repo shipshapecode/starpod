@@ -9,6 +9,9 @@ API).
 
 The reference deployment is [whiskey.fm](https://whiskey.fm).
 
+Upgrading a Starpod 2 site? See
+[Upgrading from 2.x to 3.0](#upgrading-from-2x-to-30).
+
 ## New project
 
 ```bash
@@ -100,12 +103,9 @@ The site's options, all optional, are described under
 [Site options](#site-options): `cast`, `components`, `customCss` and
 `head`.
 
-Starpod 2 took the options as a second argument,
-`starpod(starpodConfig, { database: true })`. They now go in the config
-object, and a second argument fails the build with the new shape.
-`database: true` became `cast: tursoCast()`, and `cast: './cast.json'`
-became `cast: castFile('./cast.json')` (see
-[Guests and sponsors](#guests-and-sponsors)).
+Starpod 2 took the site's options as a second argument to `starpod()`.
+[Upgrading from 2.x to 3.0](#upgrading-from-2x-to-30) shows how to move
+them.
 
 ## Video
 
@@ -562,6 +562,175 @@ release. The stable surface is `starpod`, `starpod/cast`, `starpod/config`,
 `starpod/content`, `starpod/layout`,
 `starpod/components/AdPackageCard`, `starpod/components/PageHeader`, and
 `starpod/rss`.
+
+## Upgrading from 2.x to 3.0
+
+Starpod 3.0 moves every option into one config object, and it gets each
+episode's guests and sponsors from a cast source, with the Turso database
+in its own package, `@starpod/turso`. The feed, pages, transcripts,
+component overrides and theme work as before. Do the steps that apply to
+your site, then run `pnpm build`: Starpod checks the whole config and names
+anything still in the 2.x shape.
+
+### 1. Update Starpod
+
+`pnpm update` stays within 2.x, so ask for 3.0:
+
+```bash
+pnpm add starpod@^3.0.0
+```
+
+This also fixes the range in sites that `npx starpod new` created before
+3.0, which depend on `starpod: ^0.1.0`.
+
+### 2. Move the options into the config object
+
+`starpod()` takes one object now. Move what you passed as the second
+argument into `starpod.config.ts`, next to the show's details. Before:
+
+```js
+// astro.config.mjs
+integrations: [
+  starpod(starpodConfig, {
+    database: true,
+    components: { Hosts: './src/components/MyHosts.astro' },
+    customCss: ['./src/styles/theme.css']
+  })
+]
+```
+
+After:
+
+```js
+// astro.config.mjs
+integrations: [starpod(starpodConfig)]
+```
+
+```ts
+// starpod.config.ts
+import { tursoCast } from '@starpod/turso';
+import { defineStarpodConfig } from 'starpod/config';
+
+export default defineStarpodConfig({
+  // …the show's details, as before…
+  cast: tursoCast(), // see step 3
+  components: { Hosts: './src/components/MyHosts.astro' },
+  customCss: ['./src/styles/theme.css']
+});
+```
+
+`components` and `customCss` move unchanged. `database` and `cast` change
+shape: steps 3 and 4 cover them. A second argument now fails the build with
+a message that shows where its options go.
+
+### 3. Database sites: install `@starpod/turso`
+
+If you had `database: true`, the Turso code now lives in
+[`@starpod/turso`](../turso/README.md):
+
+```bash
+pnpm add @starpod/turso
+```
+
+In `starpod.config.ts`, replace `database: true` with `cast: tursoCast()`,
+imported from `@starpod/turso`, as in step 2.
+
+In `db/seed.ts`, import from the new package:
+
+```diff
+-import { createDb } from 'starpod/db';
++import { createDb } from '@starpod/turso/db';
+ import {
+   Episode,
+   HostOrGuest,
+   Person,
+   Sponsor,
+   SponsorForEpisode
+-} from 'starpod/db/schema';
++} from '@starpod/turso/schema';
+```
+
+In `drizzle.config.ts`, point `schema` at it, and limit pushes to
+Starpod's tables:
+
+```diff
+-  schema: './node_modules/starpod/src/db/schema.ts',
++  schema: './node_modules/@starpod/turso/src/schema.ts',
++  tablesFilter: ['Episode', 'Person', 'HostOrGuest', 'Sponsor', 'SponsorForEpisode'],
+```
+
+Without `tablesFilter`, `drizzle-kit push` compares the whole database
+with Starpod's schema and offers to drop any other table in it.
+
+The environment variables (`ASTRO_DB_REMOTE_URL`, `ASTRO_DB_APP_TOKEN`)
+are unchanged. With `tablesFilter` in place, run `pnpm db:push` once: it
+adds `SponsorForEpisode.url` if your database predates it, and changes
+nothing else. Without the column, `tursoCast()` can't read the database,
+so it logs a warning and the site builds without its guests and sponsors.
+If your seed doesn't write `SponsorForEpisode.url` either, see
+[Per-episode sponsor links](../turso/README.md#per-episode-sponsor-links).
+
+### 4. Cast-file sites: use `castFile()`
+
+If you had `cast: './cast.json'`, wrap the path:
+
+```ts
+import { castFile } from 'starpod/cast';
+
+export default defineStarpodConfig({
+  // …
+  cast: castFile('./cast.json')
+});
+```
+
+The file's format is unchanged. A sponsorship may now carry its own `url`,
+used on that episode instead of the sponsor's (see [Cast file](#cast-file)).
+
+### 5. Drop the `fast-xml-parser` override
+
+Starpod parses feeds with fast-xml-parser 5 and no longer needs version
+4.5.4 pinned. Delete the override from your `package.json`, from both
+places it can be, then run `pnpm install`:
+
+```diff
+   "pnpm": {
+-    "overrides": {
+-      "fast-xml-parser": "4.5.4"
+-    },
+     "onlyBuiltDependencies": ["@tailwindcss/oxide", "esbuild", "sharp"]
+-  },
+-  "overrides": {
+-    "fast-xml-parser": "4.5.4"
+   }
+```
+
+### 6. Optional: new in 3.0
+
+- **Host photos.** A host's `img` can be a URL as well as a filename in
+  `src/img/people/`, `.webp` files work, and `img` can be left out to show
+  the default avatar.
+- **Head tags.** `head` adds tags to every page's `<head>`, such as an
+  analytics script or a verification `meta` (see [Head tags](#head-tags)).
+
+### What else changed
+
+- **Turso failures warn.** When the database is out of reach or
+  `ASTRO_DB_REMOTE_URL` isn't set, the build warns and the site builds
+  without its guests and sponsors. In 2.x a sponsors query that failed
+  failed the build.
+- **Sponsor counts.** The number of episodes shown for each sponsor counts
+  only episodes in the feed. With Turso it used to count every
+  `SponsorForEpisode` row.
+- **Unknown component names fail.** A `components` key that isn't one of
+  the overridable components fails validation instead of being ignored.
+- **Reserved head tags.** `head` refuses `title`, `base`, and any tag that
+  would repeat one Starpod writes, such as the description `meta` or the
+  canonical link.
+- **Stricter host photos.** A host's `img` must be an `http(s)` URL or a
+  bare filename ending in `.jpeg`, `.jpg`, `.png` or `.webp`, in lower
+  case. 2.x accepted any filename and showed the avatar when it didn't
+  match a photo; 3.0 fails validation, so rename a file such as `Ada.JPG`
+  to `Ada.jpg`.
 
 ## License
 

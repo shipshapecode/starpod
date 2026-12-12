@@ -94,7 +94,9 @@ from `db/data/`.
 
 ## Upgrading from Starpod 2
 
-Starpod 2 shipped the database in `starpod` itself. In Starpod 3:
+Starpod 2 shipped the database in `starpod` itself. In Starpod 3 (the
+full guide is
+[Upgrading from 2.x to 3.0](../starpod/README.md#upgrading-from-2x-to-30)):
 
 1. `pnpm add @starpod/turso`.
 2. In `starpod.config.ts`, replace `database: true` with
