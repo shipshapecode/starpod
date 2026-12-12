@@ -27,4 +27,35 @@ describe('the head option', () => {
       /head\.0\.attrs\.content/
     );
   });
+
+  it("refuses tags that would repeat Starpod's own, naming each", () => {
+    expect(() =>
+      validateHead([
+        { tag: 'meta', attrs: { name: 'Description', content: 'Mine' } },
+        { tag: 'meta', attrs: { property: 'og:image', content: 'https://x.test/a.png' } },
+        { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary' } },
+        { tag: 'link', attrs: { rel: 'canonical', href: 'https://x.test' } },
+        { tag: 'meta', attrs: { charset: 'utf-8' } }
+      ])
+    ).toThrow(
+      [
+        'head.0: Starpod writes <meta name="description">',
+        'head.1: Starpod writes <meta property="og:image">',
+        'head.2: Starpod writes <meta name="twitter:card">',
+        'head.3: Starpod writes <link rel="canonical">',
+        'head.4: Starpod writes <meta charset>'
+      ]
+        .map((line) => `  - ${line} itself, from your show's details`)
+        .join('\n')
+    );
+  });
+
+  it('takes other meta and link tags', () => {
+    const head = [
+      { tag: 'meta', attrs: { name: 'robots', content: 'noindex' } },
+      { tag: 'link', attrs: { rel: 'preconnect', href: 'https://x.test' } }
+    ];
+
+    expect(validateHead(head)).toEqual(head);
+  });
 });
